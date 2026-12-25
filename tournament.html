@@ -1216,6 +1216,26 @@
           </div>
         </div>
 
+        <div class="panel">
+          <h2 class="panel-title">Синхронизация 2 ноутов (мод v0.4.0)</h2>
+          <p class="panel-sub">Кнопки шлют команду обоим ноутам (если в моде выключен Offline Mode). После финальной попытки ноуты сами пришлют итог сюда.</p>
+          <div class="cta-row">
+            <button type="button" class="btn-primary" id="syncStartBtn">Старт 3:00</button>
+            <button type="button" class="btn-tonal" id="syncOtBtn">+1:00 ОТ</button>
+            <button type="button" class="btn-surface" id="syncResetBtn">Сброс ноутов</button>
+          </div>
+          <div class="input-row">
+            <div class="admin-match" id="syncLap1Box">
+              <div class="admin-match-top"><span>Ноут 1 (lap1)</span><span id="syncLap1Time">—</span></div>
+              <div style="font-size:15px; font-weight:700;" id="syncLap1Val">Ожидание</div>
+            </div>
+            <div class="admin-match" id="syncLap2Box">
+              <div class="admin-match-top"><span>Ноут 2 (lap2)</span><span id="syncLap2Time">—</span></div>
+              <div style="font-size:15px; font-weight:700;" id="syncLap2Val">Ожидание</div>
+            </div>
+          </div>
+        </div>
+
         <div class="split-grid">
           <div class="panel">
             <h2 class="panel-title">Запись из бота (/tour)</h2>
@@ -1558,6 +1578,25 @@
       const st = data.state || {};
       const regs = Array.isArray(data.regs) ? data.regs : [];
 
+      const sync = st.gdSync || {};
+      const resMap = sync.results || {};
+      for (const [key, valId, timeId] of [['lap1', 'syncLap1Val', 'syncLap1Time'], ['lap2', 'syncLap2Val', 'syncLap2Time']]) {
+        const r = resMap[key];
+        const valEl = document.getElementById(valId);
+        const timeEl = document.getElementById(timeId);
+        if (!valEl || !timeEl) continue;
+        if (!r) {
+          valEl.textContent = 'Ожидание';
+          valEl.style.color = '';
+          timeEl.textContent = sync.cmd && sync.cmd !== 'idle' ? sync.cmd : '—';
+        } else {
+          const base = r.completed ? `100% WIN • ${r.attempts || 0} поп.` : `${r.bestPercent || 0}% • ${r.attempts || 0} поп.`;
+          valEl.textContent = r.hasWatchedMod ? `${base} [MOD]` : base;
+          valEl.style.color = r.completed ? 'var(--ok)' : (r.hasWatchedMod ? 'var(--warn)' : '');
+          timeEl.textContent = r.levelId ? `ID ${r.levelId}` : 'готов';
+        }
+      }
+
       if (document.activeElement.id !== 'admRoundLabel') {
         document.getElementById('admRoundLabel').value = st.gdRoundLabel || '';
       }
@@ -1805,6 +1844,19 @@
         showToast(err.message, 'err');
       }
     });
+
+    async function sendSyncCmd(cmd, label) {
+      try {
+        await apiPostAdmin({ action: 'sync_cmd', cmd, durationSec: 180 });
+        showToast(label, 'ok');
+        await refreshAll(true);
+      } catch (err) {
+        showToast(err.message, 'err');
+      }
+    }
+    document.getElementById('syncStartBtn').addEventListener('click', () => sendSyncCmd('start', 'Команда Старт 3:00 отправлена'));
+    document.getElementById('syncOtBtn').addEventListener('click', () => sendSyncCmd('ot', 'Команда +1:00 отправлена'));
+    document.getElementById('syncResetBtn').addEventListener('click', () => sendSyncCmd('reset', 'Команда Сброс отправлена'));
 
     document.getElementById('addRegBtn').addEventListener('click', async () => {
       const name = document.getElementById('addRegName').value.trim();
