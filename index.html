@@ -1,0 +1,3724 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>mskmeetsgmd &bull; сходка москва</title>
+  <meta name="description" content="Последняя сходка московских гдшеров в этом году — ТЦ Мандарин (м. Пятницкое шоссе), 27 декабря 2026 в 14:00.">
+  <meta name="theme-color" content="#03050a">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://moscow.qualby.ru/">
+  <meta property="og:title" content="КОНЕЦ СВЕТА В МИТИНО • 27 декабря 14:00">
+  <meta property="og:description" content="Последняя сходка московских гдшеров в этом году — ТЦ Мандарин (м. Пятницкое шоссе).">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2303050a' stroke='%233b82f6' stroke-width='2.5'/%3E%3Cline x1='16' y1='16' x2='16' y2='7' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='16' y1='16' x2='22' y2='16' stroke='%234f8cff' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%233b82f6'/%3E%3C/svg%3E">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..600;1,400..600&display=swap" rel="stylesheet">
+
+  <style>
+    @font-face {
+      font-family: 'Unbounded';
+      font-style: normal;
+      font-weight: 700 900;
+      font-display: swap;
+      src: url('assets/unbounded-cyrillic.woff2') format('woff2');
+      unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+    }
+
+    @font-face {
+      font-family: 'Unbounded';
+      font-style: normal;
+      font-weight: 700 900;
+      font-display: swap;
+      src: url('assets/unbounded-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+
+    @font-face {
+      font-family: 'Onest';
+      font-style: normal;
+      font-weight: 400 600;
+      font-display: swap;
+      src: url('assets/onest-cyrillic.woff2') format('woff2');
+      unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+    }
+
+    @font-face {
+      font-family: 'Onest';
+      font-style: normal;
+      font-weight: 400 600;
+      font-display: swap;
+      src: url('assets/onest-latin.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    :root {
+      /* Благородная красновато-кремовая гамма в духе герба Москвы */
+      --bg: #f5eceb;
+      --window-bg: #fdfbfb;
+      --tab-bar-bg: #ebdcdc;
+      --tab-inactive: #dfcfcf;
+      --tab-active: #fdfbfb;
+      --border: #ddcaca;
+      --border-dark: #c9b1b1;
+      --card-bg: #faf3f3;
+      --text-main: #2a1e1f;
+      --text-secondary: #665052;
+      --text-tertiary: #8c7375;
+      
+      /* Московский рубиновый цвет */
+      --accent: #9b1c20;
+      --accent-soft: #b5272c;
+      --accent-subtle: #fbeeed;
+      --pill-bg: #f4e6e6;
+      --pill-border: #e6cece;
+      
+      --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
+      --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, monospace;
+      --radius: 6px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      min-height: 100vh;
+      width: 100vw;
+      overflow-x: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      position: relative;
+    }
+
+    /* Окно браузера */
+    .browser-window {
+      background: var(--window-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 16px 42px rgba(60, 24, 28, 0.09);
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    /* Верхняя панель: кнопки окна + вкладки */
+    .browser-top {
+      background: var(--tab-bar-bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-end;
+      padding: 8px 12px 0;
+      user-select: none;
+      cursor: grab;
+      gap: 12px;
+    }
+
+    .browser-top:active {
+      cursor: grabbing;
+    }
+
+    .window-controls {
+      display: flex;
+      gap: 6px;
+      padding-bottom: 10px;
+      padding-left: 2px;
+    }
+
+    .win-btn {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      cursor: pointer;
+    }
+    .btn-close { background: #d9786c; }
+    .btn-min { background: #e0b764; }
+    .btn-max { background: #88bd82; }
+
+    /* Вкладки браузера */
+    .browser-tabs {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      flex: 1;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+    }
+
+    .browser-tabs::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    .browser-tab {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      background: var(--tab-inactive);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+      font-family: var(--font-mono);
+      text-transform: lowercase;
+    }
+
+    .browser-tab:hover {
+      background: #e8d7d7;
+      color: var(--text-main);
+    }
+
+    .browser-tab.active {
+      background: var(--tab-active);
+      color: var(--text-main);
+      border-color: var(--border);
+      font-weight: 600;
+      position: relative;
+      margin-bottom: -1px;
+      padding-bottom: 7px;
+    }
+
+    .tab-close-icon {
+      font-size: 10px;
+      opacity: 0.5;
+    }
+
+    /* Адресная строка браузера */
+    .browser-toolbar {
+      background: var(--tab-active);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 6px;
+      color: var(--text-tertiary);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: inherit;
+      padding: 2px 4px;
+      border-radius: 3px;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-main);
+      background: rgba(0, 0, 0, 0.04);
+    }
+
+    .url-bar {
+      flex: 1;
+      background: #f7eded;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+    }
+
+    .url-lock {
+      color: var(--accent);
+      width: 11px;
+      height: 11px;
+      stroke-width: 2;
+    }
+
+    .url-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Содержимое окна — типографика Lora */
+    .browser-content {
+      font-family: var(--font-serif);
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: var(--text-main);
+      overflow-y: auto;
+      padding: 28px 30px;
+      flex: 1;
+      position: relative;
+    }
+
+    .browser-content::-webkit-scrollbar {
+      width: 6px;
+    }
+    .browser-content::-webkit-scrollbar-thumb {
+      background-color: var(--border);
+      border-radius: 3px;
+    }
+
+    /* Плавная анимация перелистывания */
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.22s ease-out, transform 0.22s ease-out;
+    }
+
+    .tab-panel.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+      animation: tabFadeSlide 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes tabFadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Вкладка 1: Главная информация */
+    .main-meta {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+    }
+
+    .meta-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: lowercase;
+      color: var(--text-tertiary);
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .meta-sub-accent {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* Статусные бейджи */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      font-weight: 500;
+      text-transform: lowercase;
+      letter-spacing: 0.02em;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .status-badge.status-upcoming {
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--text-secondary);
+    }
+
+    .status-badge.status-active {
+      background: #fdf0f0;
+      border: 1px solid #f0b8b8;
+      color: #9b1c20;
+    }
+
+    .status-badge.status-none {
+      background: #f0e6e6;
+      border: 1px solid #ded0d0;
+      color: var(--text-tertiary);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+      background-color: var(--accent);
+    }
+
+    .live-indicator .pulse-dot,
+    .status-active .pulse-dot {
+      background-color: #d32027;
+      box-shadow: 0 0 0 0 rgba(211, 32, 39, 0.7);
+      animation: pulseLive 1.4s infinite cubic-bezier(0.4, 0, 0.6, 1);
+    }
+
+    .status-upcoming .pulse-dot {
+      background-color: var(--accent);
+    }
+
+    .status-none .pulse-dot {
+      background-color: var(--text-tertiary);
+    }
+
+    @keyframes pulseLive {
+      0% {
+        box-shadow: 0 0 0 0 rgba(211, 32, 39, 0.7);
+        transform: scale(0.95);
+      }
+      70% {
+        box-shadow: 0 0 0 7px rgba(211, 32, 39, 0);
+        transform: scale(1.1);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(211, 32, 39, 0);
+        transform: scale(0.95);
+      }
+    }
+
+    .main-title {
+      font-size: 23px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.35;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      text-transform: lowercase;
+    }
+
+    .main-date {
+      font-style: italic;
+      color: var(--text-secondary);
+      font-size: 14px;
+      text-transform: lowercase;
+    }
+
+    /* Блок состояний: таймер / live-карточка / режим ожидания */
+    .state-container {
+      width: 100%;
+    }
+
+    /* Блок обратного отсчета — строго по центру */
+    .countdown-section {
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    /* Карточки состояний (Live и Режим ожидания) */
+    .status-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .status-card-active {
+      background: linear-gradient(135deg, #fdf6f6 0%, #faf0f0 100%);
+      border-color: #e8c4c4;
+      box-shadow: 0 4px 18px rgba(155, 28, 32, 0.05);
+    }
+
+    .status-card-none {
+      background: var(--card-bg);
+      border-color: var(--border);
+    }
+
+    .live-card-head, .none-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      flex-wrap: wrap;
+    }
+
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: lowercase;
+      letter-spacing: 0.03em;
+    }
+
+    .live-timer-text {
+      color: var(--text-secondary);
+      font-style: italic;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .none-indicator {
+      font-weight: 500;
+      color: var(--text-tertiary);
+      letter-spacing: 0.03em;
+    }
+
+    .none-subtext {
+      color: var(--text-tertiary);
+      font-style: italic;
+    }
+
+    .status-card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .status-card-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.35;
+      text-transform: lowercase;
+    }
+
+    .status-card-desc {
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    .status-card-actions {
+      margin-top: 2px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .status-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-decoration: none;
+      transition: background 0.15s ease, transform 0.1s ease;
+      cursor: pointer;
+    }
+
+    .status-action-btn:hover {
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .countdown-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: lowercase;
+      color: var(--text-tertiary);
+      margin-bottom: 10px;
+    }
+
+    .countdown-grid {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      font-family: var(--font-mono);
+    }
+
+    .countdown-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 44px;
+    }
+
+    .countdown-val {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .countdown-sub {
+      font-size: 10px;
+      color: var(--text-tertiary);
+      text-transform: lowercase;
+      margin-top: 3px;
+    }
+
+    /* Плашка со списком участников под таймером */
+    .participants-bar {
+      border: 1px solid var(--border);
+      background: #faf4f4;
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .participants-bar-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-tertiary);
+      text-transform: lowercase;
+      white-space: nowrap;
+    }
+
+    .pills-container {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 6px;
+      flex: 1;
+      line-height: 1.5;
+    }
+
+    .user-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      text-transform: lowercase;
+    }
+
+    .user-pill-tag {
+      color: var(--text-secondary);
+    }
+
+    .user-pill-sep {
+      color: var(--text-tertiary);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .user-pill-more {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-tertiary);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .user-pill-more:hover {
+      color: var(--accent);
+    }
+
+    /* Блок локации */
+    .location-bar {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      background: var(--card-bg);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .location-bar.is-active-meetup {
+      border-color: #e5baba;
+      background: #fdf5f5;
+    }
+
+    .location-live-badge {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      padding: 1px 5px;
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: 10px;
+      margin-left: 5px;
+      text-transform: lowercase;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    .participants-placeholder, .location-placeholder {
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: var(--text-tertiary);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .location-bar-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-tertiary);
+      text-transform: lowercase;
+      white-space: nowrap;
+      margin-top: 3px;
+    }
+
+    .location-content {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .location-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .point-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      text-transform: lowercase;
+    }
+
+    /* Кружок метро Серпуховско-Тимирязевской линии 9 */
+    .metro-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-transform: lowercase;
+    }
+
+    .metro-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background-color: #999999;
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .location-desc {
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      line-height: 1.4;
+    }
+
+    /* 3 Раздельные плашки в ряд */
+    .contact-row-triplet {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .contact-card-sep {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      background: var(--card-bg);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 80px;
+    }
+
+    .contact-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-tertiary);
+      text-transform: lowercase;
+    }
+
+    .contact-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      text-transform: lowercase;
+    }
+
+    .contact-link {
+      font-size: 13px;
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(155, 28, 32, 0.35);
+      width: fit-content;
+      transition: border-color 0.15s ease;
+      text-transform: lowercase;
+    }
+
+    .contact-link:hover {
+      border-bottom-color: var(--accent);
+    }
+
+    /* Вкладка 2: Таблица участников */
+    .tab-section-header {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      text-transform: lowercase;
+    }
+
+    .participants-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-transform: lowercase;
+    }
+
+    .participants-table th {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      text-align: left;
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      text-transform: lowercase;
+    }
+
+    .participants-table td {
+      padding: 10px;
+      border-bottom: 1px solid #ebdada;
+    }
+
+    .participants-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .role-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--accent);
+      background: var(--accent-subtle);
+      border: 1px solid rgba(155, 28, 32, 0.15);
+      padding: 2px 6px;
+      border-radius: 3px;
+      text-transform: lowercase;
+    }
+
+    .participants-note {
+      font-style: italic;
+      color: var(--text-secondary);
+      font-size: 13px;
+      padding-top: 10px;
+      line-height: 1.5;
+      text-transform: lowercase;
+    }
+
+    /* Вкладка 3: Информация и правила */
+    .info-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .info-subhead {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      text-transform: lowercase;
+      border-left: 3px solid var(--accent);
+      padding-left: 8px;
+      margin-top: 4px;
+    }
+
+    .info-list {
+      list-style-type: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-left: 4px;
+    }
+
+    .info-list li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      text-transform: lowercase;
+    }
+
+    .info-list li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+    }
+
+    /* Подвал окна */
+    .window-bottom {
+      border-top: 1px solid var(--border);
+      background: var(--tab-bar-bg);
+      padding: 6px 14px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-tertiary);
+      text-transform: lowercase;
+    }
+
+    /* Мобильная адаптация */
+    @media (max-width: 680px) {
+      body {
+        padding: 8px;
+        align-items: center;
+      }
+
+      .browser-window {
+        position: static !important;
+        transform: none !important;
+        left: auto !important;
+        top: auto !important;
+        max-height: 94vh;
+      }
+
+      .browser-top {
+        cursor: default;
+      }
+
+      .browser-content {
+        padding: 20px 16px;
+        gap: 18px;
+      }
+
+      .location-bar {
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .location-bar-label {
+        margin-top: 0;
+      }
+
+      .contact-row-triplet {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Пасхалка: окно митино.pdf */
+    .easter-window {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 380px;
+      max-width: 90vw;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: popIn 0.18s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translate(-50%, -46%) scale(0.96); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    .easter-header {
+      background: var(--tab-bar-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    .easter-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      text-transform: lowercase;
+    }
+
+    .easter-close {
+      cursor: pointer;
+      color: var(--text-tertiary);
+      font-size: 14px;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 3px;
+    }
+
+    .easter-close:hover {
+      color: var(--accent);
+      background: var(--accent-subtle);
+    }
+
+    .easter-body {
+      padding: 28px 20px;
+      text-align: center;
+      font-size: 15px;
+      color: var(--text-main);
+      font-family: var(--font-serif);
+      font-style: italic;
+    }
+
+    /* Мгновенная раскладка состояний до первого рендера страницы (защита от FOUC/мигания) */
+    #stateUpcomingSection,
+    #stateActiveSection,
+    #stateNoneSection {
+      display: none;
+    }
+
+    html[data-status="upcoming"] #stateUpcomingSection {
+      display: flex !important;
+    }
+    html[data-status="active"] #stateActiveSection {
+      display: flex !important;
+    }
+    html[data-status="none"] #stateNoneSection {
+      display: flex !important;
+    }
+
+    /* ========================================================================
+       РЕЖИМ EVENT: ЧЁРНО-СИНЯЯ ТЕМА «КОНЕЦ СВЕТА» + МОНУМЕНТАЛЬНЫЙ ФИНАЛ
+       (изолировано под html[data-status="event"], не затрагивает обычный сайт)
+       ======================================================================== */
+    .event-bg-vignette,
+    #eventFxCanvas,
+    .event-bell-flash,
+    .audio-toggle-btn,
+    .event-top-bar,
+    .event-overview-panel,
+    .cat-finale {
+      display: none;
+    }
+
+    html[data-status="event"] {
+      --bg: #04060a;
+      --window-bg: #080b12;
+      --tab-bar-bg: #05080f;
+      --tab-inactive: #0c111d;
+      --tab-active: #080b12;
+      --border: #17233b;
+      --border-dark: #223557;
+      --card-bg: #0c1220;
+      --text-main: #f1f5ff;
+      --text-secondary: #8ea4c8;
+      --text-tertiary: #52678a;
+      --accent: #2563eb;
+      --accent-soft: #4f8cff;
+      --accent-subtle: rgba(37, 99, 235, 0.14);
+      --pill-bg: #0c1220;
+      --pill-border: #17233b;
+      --font-display: 'Unbounded', system-ui, -apple-system, sans-serif;
+      --font-serif: 'Onest', system-ui, -apple-system, sans-serif;
+    }
+
+    html[data-status="event"] .event-bg-vignette {
+      display: block;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 70% 45% at 50% 0%, rgba(37, 99, 235, 0.16) 0%, transparent 70%),
+        radial-gradient(circle at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.82) 100%);
+    }
+
+    html[data-status="event"] #eventFxCanvas {
+      display: block;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    html[data-status="event"] .event-bell-flash {
+      display: block;
+      position: fixed;
+      inset: 0;
+      background: rgba(37, 99, 235, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    html[data-status="event"] .event-bell-flash.active {
+      animation: eventFlashOut 0.55s ease-out forwards;
+    }
+
+    html[data-status="event"] .event-bell-flash.blast {
+      background: #e0edff;
+      animation: eventBlastFlash 0.9s ease-out forwards;
+    }
+
+    @keyframes eventFlashOut {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes eventBlastFlash {
+      0% { opacity: 1; }
+      35% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+
+    /* В режиме event: полноэкранная композиция в духе Doomsdale Clock (без окна браузера) */
+    html[data-status="event"] body {
+      align-items: stretch;
+      justify-content: flex-start;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    html[data-status="event"] .browser-window {
+      position: relative !important;
+      left: auto !important;
+      top: auto !important;
+      width: 100%;
+      max-width: none;
+      min-height: 100vh;
+      max-height: none;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    html[data-status="event"] .browser-top,
+    html[data-status="event"] .browser-toolbar,
+    html[data-status="event"] .window-bottom,
+    html[data-status="event"] .event-top-bar {
+      display: none !important;
+    }
+
+    html[data-status="event"] .browser-content {
+      padding: 0;
+      overflow: visible;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    html[data-status="event"] #tab-overview.active {
+      flex: 1;
+      min-height: 100vh;
+    }
+
+    html[data-status="event"] #tab-participants.active,
+    html[data-status="event"] #tab-rules.active {
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 84px 24px 40px;
+      position: relative;
+      z-index: 12;
+    }
+
+    /* Кнопка возврата на главный экран часов со вкладок участники/информация */
+    .ev-subpage-back {
+      display: none;
+    }
+
+    html[data-status="event"] .ev-subpage-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 0 0 6px;
+      margin-bottom: 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--accent-soft);
+      cursor: pointer;
+      width: fit-content;
+    }
+
+    html[data-status="event"] .ev-subpage-back:hover {
+      color: #ffffff;
+      border-bottom-color: var(--accent-soft);
+    }
+
+    /* Главная сцена Doomsdale Clock */
+    html[data-status="event"] .event-overview-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      text-align: left;
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      padding: 36px 44px 32px;
+      gap: 24px;
+      overflow: hidden;
+    }
+
+    /* Левый верхний угол: массивный заголовок + иконки управления как на Doomsdale Clock */
+    .ev-corner-top {
+      position: relative;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      max-width: 520px;
+    }
+
+    .ev-title-lockup {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+    }
+
+    .ev-title-line1,
+    .ev-title-line2 {
+      font-family: var(--font-display);
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #ffffff;
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+      white-space: nowrap;
+    }
+
+    .ev-title-line1 {
+      font-size: clamp(26px, 3.85vw, 54px);
+    }
+
+    .ev-title-row2 {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: nowrap;
+    }
+
+    .ev-title-line2 {
+      font-size: clamp(26px, 3.85vw, 54px);
+      color: #ffffff;
+    }
+
+    .ev-icon-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding-top: 2px;
+    }
+
+    .ev-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: color 0.15s ease, transform 0.12s ease;
+    }
+
+    .ev-icon-btn:hover {
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .ev-icon-btn.is-playing {
+      color: var(--accent-soft);
+    }
+
+    .ev-icon-btn svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .ev-subtitle {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .ev-tour-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 13px 20px;
+      border-radius: 999px;
+      background: #2563eb;
+      color: #f4f7ff;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+      box-shadow: 0 8px 28px rgba(37, 99, 235, 0.34);
+      transition: transform 0.14s ease, filter 0.16s ease, box-shadow 0.16s ease;
+      -webkit-tap-highlight-color: transparent;
+      width: fit-content;
+      max-width: 100%;
+    }
+    .ev-tour-cta:hover {
+      filter: brightness(1.09);
+      box-shadow: 0 10px 34px rgba(59, 130, 246, 0.45);
+      transform: translateY(-1px);
+    }
+    .ev-tour-cta:active {
+      transform: scale(0.97);
+    }
+    .ev-tour-cta svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+    .ev-tour-cta-meta {
+      font-family: var(--font-ui, 'Onest', sans-serif);
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0.88;
+      white-space: nowrap;
+    }
+
+    /* Средняя зона левой колонки: участники шрифтом Unbounded */
+    .ev-roster-block {
+      position: relative;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      max-width: 440px;
+      width: 100%;
+      margin: auto 0;
+      padding: 12px 0;
+    }
+
+    .ev-roster-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+    }
+
+    .ev-roster-list {
+      display: flex;
+      flex-direction: column;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 7px 28px;
+      max-height: 210px;
+      width: 100%;
+    }
+
+    .ev-roster-nick {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      color: #eef4ff;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .ev-roster-nick:hover {
+      color: var(--accent-soft);
+    }
+
+    /* Левый нижний угол: локация, метро, контакты (границы только внутренние) */
+    .ev-corner-bottom {
+      position: relative;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 12px;
+      max-width: 500px;
+      width: 100%;
+    }
+
+    .ev-location-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      width: 100%;
+    }
+
+    .ev-location-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ev-place-name {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .ev-place-sub {
+      font-family: var(--font-serif);
+      font-style: normal;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .ev-metro-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-main);
+      padding: 3px 8px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: rgba(8, 12, 22, 0.85);
+    }
+
+    .ev-meta-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(23, 35, 59, 0.75);
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    /* ОГРОМНЫЙ ЦИФЕРБЛАТ DOOMSDALE CLOCK СПРАВА */
+    .doomsdale-clock-stage {
+      position: fixed;
+      right: -11vw;
+      top: 52%;
+      transform: translateY(-50%);
+      width: min(106vh, 66vw);
+      height: min(106vh, 66vw);
+      z-index: 6;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .doomsdale-dial-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* Встроенное цифровое табло внутри циферблата */
+    .doomsdale-flap-readout {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-9deg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      z-index: 7;
+      user-select: none;
+    }
+
+    .flap-label {
+      font-family: var(--font-mono);
+      font-size: clamp(9px, 0.9vw, 11px);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      opacity: 0.85;
+    }
+
+    .flap-row {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .flap-cell {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: clamp(19px, 2.2vw, 30px);
+      height: clamp(26px, 3vw, 40px);
+      background: rgba(11, 18, 36, 0.92);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 2px;
+      font-family: var(--font-mono);
+      font-size: clamp(14px, 1.9vw, 25px);
+      font-weight: 700;
+      color: #eef4ff;
+      font-variant-numeric: tabular-nums;
+      position: relative;
+    }
+
+    .flap-cell::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.55);
+    }
+
+    .flap-cell.is-sep {
+      min-width: 10px;
+      background: transparent;
+      border-color: transparent;
+      color: #60a5fa;
+    }
+
+    .flap-cell.is-sep::after {
+      display: none;
+    }
+
+    .flap-cell.is-dim {
+      color: #60a5fa;
+      background: rgba(10, 18, 40, 0.72);
+      border-color: rgba(59, 130, 246, 0.24);
+    }
+
+    .flap-divider {
+      width: 100%;
+      height: 1px;
+      background: rgba(79, 140, 255, 0.35);
+      margin: 6px 0;
+    }
+
+    /* Стрелки поверх табло */
+    .doomsdale-hands-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 8;
+      overflow: visible;
+    }
+
+    .ev-title-lockup.glitch-tick {
+      animation: evRawGlitch 0.24s steps(2, end);
+    }
+
+    html[data-status="event"] .browser-window.rumble {
+      animation: eventBellRumble 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    html[data-status="event"] .browser-window.pre-explode {
+      animation: eventHeavyShake 0.65s linear infinite;
+    }
+
+    html[data-status="event"] .browser-window.exploded {
+      animation: eventWindowExplode 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+      pointer-events: none;
+    }
+
+    @media (max-width: 860px) {
+      html[data-status="event"] .browser-window {
+        overflow: visible;
+      }
+
+      html[data-status="event"] .event-overview-panel {
+        padding: 24px 20px 28px;
+        gap: 20px;
+        overflow: visible;
+      }
+
+      .doomsdale-clock-stage {
+        position: relative;
+        right: auto;
+        top: auto;
+        transform: none;
+        width: min(92vw, 420px);
+        height: min(92vw, 420px);
+        margin: 4px auto;
+      }
+
+      .ev-roster-block,
+      .ev-corner-bottom {
+        max-width: none;
+      }
+
+      .ev-roster-list {
+        max-height: none;
+        flex-direction: row;
+        gap: 8px 18px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .ev-title-line1,
+      .ev-title-line2 {
+        font-size: clamp(20px, 6.2vw, 30px);
+      }
+
+      .ev-title-row2 {
+        gap: 10px;
+      }
+
+      .ev-icon-strip {
+        gap: 8px;
+      }
+
+      .ev-icon-btn svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .flap-cell {
+        min-width: 17px;
+        height: 24px;
+        font-size: 13px;
+      }
+
+      .flap-cell.is-sep {
+        min-width: 7px;
+      }
+    }
+
+    @keyframes eventBellRumble {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(calc(var(--shake, 3px) * -1), var(--shake, 2px)); }
+      50% { transform: translate(var(--shake, 3px), calc(var(--shake, 2px) * -1)); }
+      75% { transform: translate(calc(var(--shake, 2px) * -1), calc(var(--shake, 1px) * -1)); }
+      100% { transform: translate(0, 0); }
+    }
+
+    @keyframes eventHeavyShake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-8px, 5px) rotate(-0.8deg); }
+      40% { transform: translate(9px, -6px) rotate(0.9deg); }
+      60% { transform: translate(-7px, -4px) rotate(-0.7deg); }
+      80% { transform: translate(8px, 6px) rotate(0.8deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    @keyframes eventWindowExplode {
+      0% { transform: scale(1) rotate(0deg); opacity: 1; filter: brightness(1); }
+      30% { transform: scale(1.07) rotate(-1.5deg); opacity: 1; filter: brightness(2.6); }
+      100% { transform: scale(1.42) rotate(6deg); opacity: 0; filter: brightness(3); }
+    }
+
+    html[data-status="event"] .btn-close { background: #1e3a8a; border-color: rgba(255, 255, 255, 0.08); }
+    html[data-status="event"] .btn-min { background: #2563eb; border-color: rgba(255, 255, 255, 0.08); }
+    html[data-status="event"] .btn-max { background: #60a5fa; border-color: rgba(255, 255, 255, 0.08); }
+
+    html[data-status="event"] .browser-tab:hover {
+      background: #121a2d;
+      color: var(--text-main);
+    }
+
+    html[data-status="event"] .nav-btn:hover {
+      background: rgba(79, 140, 255, 0.12);
+    }
+
+    html[data-status="event"] .url-bar {
+      background: #05070c;
+    }
+
+    html[data-status="event"] .url-lock {
+      color: var(--accent-soft);
+    }
+
+    html[data-status="event"] .audio-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #0d1422;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      border-radius: 4px;
+      width: 26px;
+      height: 24px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    html[data-status="event"] .audio-toggle-btn:hover {
+      border-color: var(--accent-soft);
+      color: var(--text-main);
+    }
+
+    html[data-status="event"] .audio-toggle-btn.is-playing {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    html[data-status="event"] .audio-toggle-btn svg {
+      width: 13px;
+      height: 13px;
+      display: block;
+    }
+
+    html[data-status="event"] .participants-table td {
+      border-bottom-color: #131e33;
+    }
+
+    html[data-status="event"] .contact-link {
+      color: var(--accent-soft);
+      border-bottom-color: rgba(79, 140, 255, 0.35);
+    }
+
+    html[data-status="event"] .contact-link:hover {
+      color: #ffffff;
+      border-bottom-color: #ffffff;
+    }
+
+    html[data-status="event"] .role-badge {
+      color: var(--accent-soft);
+      border-color: rgba(79, 140, 255, 0.28);
+    }
+
+    /* Скрываем стандартную раскладку вкладки 1 и показываем монументальный ивент */
+    html[data-status="event"] #tab-overview > .main-meta,
+    html[data-status="event"] #tab-overview > .state-container,
+    html[data-status="event"] #tab-overview > #participantsBar,
+    html[data-status="event"] #tab-overview > #locationBar,
+    html[data-status="event"] #tab-overview > #contactsTriplet {
+      display: none !important;
+    }
+
+    @keyframes evRawGlitch {
+      0% { transform: translate(-3px, 0); color: #93c5fd; }
+      50% { transform: translate(3px, -1px); color: #2563eb; }
+      100% { transform: translate(0, 0); color: #ffffff; }
+    }
+
+    /* Финал после взрыва таймера: кот на экране */
+    html[data-status="event"] .cat-finale.visible {
+      display: flex;
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: #030407;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 16px;
+      text-align: center;
+      animation: evCatReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes evCatReveal {
+      from { opacity: 0; transform: scale(1.16); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .cat-frame {
+      max-width: 420px;
+      width: 100%;
+      border: 2px solid var(--accent-soft);
+      border-radius: 6px;
+      overflow: hidden;
+      background: #000000;
+    }
+
+    .cat-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 55vh;
+      object-fit: cover;
+    }
+
+    .cat-caption {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .cat-sub {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .cat-back-btn {
+      margin-top: 4px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .cat-back-btn:hover {
+      border-color: var(--accent-soft);
+      color: var(--accent-soft);
+    }
+
+    @media (max-width: 680px) {
+      .ev-title { font-size: 23px; }
+      .ev-num { font-size: 28px; }
+      .ev-sep { font-size: 20px; transform: translateY(-7px); }
+      .ev-unit-group { min-width: 52px; }
+    }
+  </style>
+
+  <!-- Загружаем конфигурацию в head для мгновенного применения статуса до парсинга DOM -->
+  <script src="meetup_data.js"></script>
+  <script>
+    function normalizeMeetupStatus(raw) {
+      var s = String(raw || '').toLowerCase().trim();
+      if (['event', 'ивент', 'событие'].indexOf(s) !== -1) return 'event';
+      if (['active', 'идет', 'live', 'сейчас', 'current', 'проходит'].indexOf(s) !== -1) return 'active';
+      if (['none', 'нет', 'idle', 'отменена', 'пусто', 'empty', 'ожидание'].indexOf(s) !== -1) return 'none';
+      return 'upcoming';
+    }
+
+    function detectInitialStatus() {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var urlStatus = params.get('status') || params.get('mode');
+        if (urlStatus) return normalizeMeetupStatus(urlStatus);
+      } catch (e) {}
+
+      var baseStatus = 'upcoming';
+      if (typeof MEETUP_DATA !== 'undefined' && MEETUP_DATA.status) {
+        baseStatus = normalizeMeetupStatus(MEETUP_DATA.status);
+      }
+
+      if (baseStatus !== 'none' && baseStatus !== 'event' && typeof MEETUP_DATA !== 'undefined') {
+        var targetStr = (MEETUP_DATA.upcoming && MEETUP_DATA.upcoming.targetTime) || MEETUP_DATA.targetTime;
+        if (targetStr) {
+          var targetMs = new Date(targetStr).getTime();
+          var nowMs = Date.now();
+          if (!isNaN(targetMs)) {
+            var diffHours = (nowMs - targetMs) / (1000 * 60 * 60);
+            if (diffHours >= 10) return 'none';
+            else if (diffHours >= 0) return 'active';
+          }
+        }
+      }
+      return baseStatus;
+    }
+
+    try {
+      var initialSt = detectInitialStatus();
+      document.documentElement.setAttribute('data-status', initialSt);
+      if (initialSt === 'event') {
+        var evCfg = (typeof MEETUP_DATA !== 'undefined' && MEETUP_DATA.event) || {};
+        var preloads = [
+          { href: 'assets/unbounded-cyrillic.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
+          { href: 'assets/unbounded-latin.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
+          { href: 'assets/onest-cyrillic.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
+          { href: 'assets/onest-latin.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
+          { href: (evCfg.audio && evCfg.audio.src) || 'assets/event-final-hours.mp3', as: 'audio' },
+          { href: (evCfg.finale && evCfg.finale.image) || 'assets/event-cat.jpg', as: 'image' }
+        ];
+        for (var i = 0; i < preloads.length; i++) {
+          var l = document.createElement('link');
+          l.rel = 'preload';
+          l.href = preloads[i].href;
+          l.as = preloads[i].as;
+          if (preloads[i].type) l.type = preloads[i].type;
+          if (preloads[i].crossOrigin) l.crossOrigin = preloads[i].crossOrigin;
+          document.head.appendChild(l);
+        }
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body>
+
+  <!-- Фоновые слои и финал режима event (скрыты в обычных режимах) -->
+  <div class="event-bg-vignette" aria-hidden="true"></div>
+  <canvas id="eventFxCanvas" aria-hidden="true"></canvas>
+  <div class="event-bell-flash" id="eventBellFlash" aria-hidden="true"></div>
+
+  <!-- Окно браузера -->
+  <div class="browser-window" id="browserWindow">
+    
+    <!-- Верхняя панель с вкладками -->
+    <div class="browser-top" id="browserHeader">
+      <div class="window-controls">
+        <span class="win-btn btn-close" onclick="centerWindow()" title="закрыть"></span>
+        <span class="win-btn btn-min" onclick="centerWindow()" title="свернуть"></span>
+        <span class="win-btn btn-max" onclick="centerWindow()" title="центрировать"></span>
+      </div>
+
+      <div class="browser-tabs">
+        <div class="browser-tab active" data-tab="tab-overview" onclick="switchTab('tab-overview', this)">
+          <span>сходка</span>
+          <span class="tab-close-icon">&times;</span>
+        </div>
+        <div class="browser-tab" data-tab="tab-participants" onclick="switchTab('tab-participants', this)">
+          <span>участники</span>
+          <span class="tab-close-icon">&times;</span>
+        </div>
+        <div class="browser-tab" data-tab="tab-rules" onclick="switchTab('tab-rules', this)">
+          <span>информация</span>
+          <span class="tab-close-icon">&times;</span>
+        </div>
+        <a class="browser-tab" href="tournament.html" style="text-decoration: none;">
+          <span>турнир</span>
+          <span class="tab-close-icon">&nearr;</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Адресная строка браузера -->
+    <div class="browser-toolbar">
+      <div class="nav-buttons">
+        <button type="button" class="nav-btn" title="назад">&larr;</button>
+        <button type="button" class="nav-btn" title="вперед">&rarr;</button>
+        <button type="button" class="nav-btn" title="обновить" onclick="location.reload()">&#8635;</button>
+      </div>
+
+      <div class="url-bar">
+        <svg class="url-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span class="url-text" id="urlDisplay">https://mskmeethub.pages.dev/</span>
+      </div>
+    </div>
+
+    <!-- Внутреннее содержимое страниц -->
+    <div class="browser-content">
+
+      <!-- Вкладка 1: Сходка -->
+      <div class="tab-panel active" id="tab-overview">
+        <!-- Особая вёрстка режима event по референсу Doomsdale Clock -->
+        <div class="event-overview-panel" id="eventOverviewPanel">
+          <!-- Левый верх: крупный 2-строчный заголовок + иконки управления -->
+          <div class="ev-corner-top">
+            <div class="ev-title-lockup" id="evTitle">
+              <div class="ev-title-line1" id="evTitleLine1">КОНЕЦ СВЕТА</div>
+              <div class="ev-title-row2">
+                <div class="ev-title-line2" id="evTitleLine2">В МИТИНО</div>
+                <div class="ev-icon-strip">
+                  <button class="ev-icon-btn is-playing" id="audioToggleBtn" type="button" title="включить / выключить звук" aria-label="звук" onclick="toggleEventAudio(event)">
+                    <svg id="audioIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                      <line x1="23" y1="9" x2="17" y2="15"></line>
+                      <line x1="17" y1="9" x2="23" y2="15"></line>
+                    </svg>
+                    <svg id="audioIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    </svg>
+                  </button>
+                  <button class="ev-icon-btn" type="button" title="участники" aria-label="участники" onclick="switchTab('tab-participants', null)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="9" cy="7" r="4"></circle>
+                      <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                  </button>
+                  <button class="ev-icon-btn" type="button" title="информация и правила" aria-label="информация" onclick="switchTab('tab-rules', null)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="12" y1="16" x2="12" y2="12"></line>
+                      <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                  </button>
+                  <a class="ev-icon-btn is-playing" href="tournament.html" title="турнир по GD и сетка" aria-label="турнир" style="text-decoration: none;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                      <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                      <path d="M4 22h16"></path>
+                      <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                      <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                      <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+                    </svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div class="ev-subtitle" id="evSubtitle">27 ДЕКАБРЯ 2026 &bull; 14:00 &bull; ПОСЛЕДНЯЯ СХОДКА ГОДА</div>
+            <a class="ev-tour-cta" href="tournament.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                <path d="M4 22h16"></path>
+                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+              </svg>
+              <span>Турнир по GD</span>
+              <span class="ev-tour-cta-meta">сетка 16 &rarr;</span>
+            </a>
+          </div>
+
+          <!-- Огромный аналоговый + цифровой циферблат Doomsdale Clock справа -->
+          <div class="doomsdale-clock-stage" aria-label="Часы обратного отсчёта">
+            <svg class="doomsdale-dial-svg" viewBox="0 0 600 600" id="doomsdaleDialSvg">
+              <defs>
+                <radialGradient id="dialGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.22"/>
+                  <stop offset="68%" stop-color="#0a1633" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#03050a" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <circle cx="300" cy="300" r="286" fill="url(#dialGlow)" stroke="#3b82f6" stroke-width="2" stroke-opacity="0.72"/>
+              <g id="doomsdaleTicks"></g>
+              <path id="doomsdaleWaveRing" fill="none" stroke="#3b82f6" stroke-width="1.6" stroke-opacity="0.58"/>
+            </svg>
+
+            <!-- Встроенное перекидное табло внутри часов -->
+            <div class="doomsdale-flap-readout">
+              <div class="flap-label">СЕЙЧАС</div>
+              <div class="flap-row" id="flapNowTime"></div>
+              <div class="flap-row" id="flapNowDate"></div>
+              <div class="flap-divider"></div>
+              <div class="flap-label">ОСТАЛОСЬ</div>
+              <div class="flap-row" id="flapRemTime"></div>
+              <div class="flap-row" id="flapTargetDate"></div>
+            </div>
+
+            <!-- Стрелки часов (центрированы по оси 300, 300) -->
+            <svg class="doomsdale-hands-svg" viewBox="0 0 600 600">
+              <!-- Часовая стрелка (полая белая как на референсе) -->
+              <g id="ddHourHand" transform="rotate(0 300 300)">
+                <polygon points="300,322 292,300 296,186 300,168 304,186 308,300" fill="#04070f" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="miter"/>
+              </g>
+              <!-- Минутная стрелка (длинная белая) -->
+              <g id="ddMinuteHand" transform="rotate(0 300 300)">
+                <polygon points="300,338 292,300 295,92 300,68 305,92 308,300" fill="#ffffff"/>
+              </g>
+              <!-- Секундная стрелка (тонкая синяя с кружком на конце) -->
+              <g id="ddSecondHand" transform="rotate(0 300 300)">
+                <line x1="300" y1="344" x2="300" y2="80" stroke="#4f8cff" stroke-width="2.6"/>
+                <circle cx="300" cy="80" r="8" fill="#3b82f6" stroke="#dbeafe" stroke-width="1.8"/>
+              </g>
+              <circle cx="300" cy="300" r="14" fill="#3b82f6" stroke="#dbeafe" stroke-width="2"/>
+            </svg>
+          </div>
+
+          <!-- Средняя зона: участники шрифтом Unbounded -->
+          <div class="ev-roster-block" id="evRosterBlock">
+            <div class="ev-roster-head">
+              <span id="evRosterCount">УЧАСТНИКИ</span>
+            </div>
+            <div class="ev-roster-list" id="evParticipantsInline"></div>
+          </div>
+
+          <!-- Левый низ: локация, метро и контакты -->
+          <div class="ev-corner-bottom">
+            <div class="ev-location-block">
+              <div class="ev-location-head">
+                <div class="ev-place-name" id="evPlaceName">ТЦ МАНДАРИН</div>
+                <div class="ev-metro-pill" id="evMetroPill">
+                  <span class="metro-circle" id="evMetroCircle">3</span>
+                  <span id="evMetroName">м. Пятницкое шоссе</span>
+                </div>
+              </div>
+              <div class="ev-place-sub" id="evPlaceSub">встреча на фудкорте &bull; Пятницкое шоссе, д. 39</div>
+            </div>
+
+            <div class="ev-meta-footer">
+              <span>организатор: <a class="contact-link" id="evOrganizerLink" href="https://t.me/qualbyy" target="_blank" rel="noopener">@qualbyy</a></span>
+              <span>чат: <a class="contact-link" id="evChatLink" href="https://t.me/mskmeethub" target="_blank" rel="noopener">@mskmeethub</a></span>
+              <span>турнир: <a class="contact-link" href="tournament.html">сетка 16 &rarr;</a></span>
+            </div>
+          </div>
+        </div>
+        <div class="main-meta">
+          <div class="meta-sub">
+            <span id="cityText">москва</span> &bull; <span class="meta-sub-accent" id="eventTypeText">сходка</span>
+            <span class="status-badge" id="statusBadge">
+              <span class="pulse-dot"></span>
+              <span id="statusBadgeText"></span>
+            </span>
+          </div>
+          <h1 class="main-title" id="eventTitle"></h1>
+          <div class="main-date" id="eventDate"></div>
+        </div>
+
+        <!-- Центральный блок состояний: Таймер / Live / Режим ожидания -->
+        <div class="state-container">
+          <!-- 1. Состояние: сходка запланирована (Таймер) -->
+          <div class="countdown-section" id="stateUpcomingSection" style="display: none;">
+            <div class="countdown-label" id="countdownLabel">до начала встречи осталось:</div>
+            <div class="countdown-grid">
+              <div class="countdown-col">
+                <span class="countdown-val" id="cnt-days">00</span>
+                <span class="countdown-sub">дней</span>
+              </div>
+              <div class="countdown-col">
+                <span class="countdown-val" id="cnt-hours">00</span>
+                <span class="countdown-sub">часов</span>
+              </div>
+              <div class="countdown-col">
+                <span class="countdown-val" id="cnt-mins">00</span>
+                <span class="countdown-sub">минут</span>
+              </div>
+              <div class="countdown-col">
+                <span class="countdown-val" id="cnt-secs">00</span>
+                <span class="countdown-sub">секунд</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Состояние: сходка идет прямо сейчас (Live) -->
+          <div class="status-card status-card-active" id="stateActiveSection" style="display: none;">
+            <div class="live-card-head">
+              <span class="live-indicator"><span class="pulse-dot"></span> сходка в процессе</span>
+              <span class="live-timer-text" id="liveElapsedText">встреча в самом разгаре</span>
+            </div>
+            <div class="status-card-body">
+              <div class="status-card-title" id="liveTitle">сходка идет прямо сейчас!</div>
+              <div class="status-card-desc" id="liveDesc">мы уже собрались на месте встречи. присоединяйтесь к нам на локации или напишите организаторам, если не можете нас найти.</div>
+            </div>
+            <div class="status-card-actions">
+              <a class="status-action-btn" id="liveChatBtn" href="https://t.me/mskmeethub" target="_blank" rel="noopener">написать в чат сообщества &rarr;</a>
+            </div>
+          </div>
+
+          <!-- 3. Состояние: пока сходок не планируется (None) -->
+          <div class="status-card status-card-none" id="stateNoneSection" style="display: none;">
+            <div class="none-card-head">
+              <span class="none-indicator">[ режим ожидания ]</span>
+              <span class="none-subtext">анонс появится здесь</span>
+            </div>
+            <div class="status-card-body">
+              <div class="status-card-title" id="noneTitle">пока сходок не планируется</div>
+              <div class="status-card-desc" id="noneDesc">мы готовим следующую встречу. любой желающий может предложить сходку: если дата и место наберут 6+ голосов в чате, мы объявим сходку официально!</div>
+            </div>
+            <div class="status-card-actions">
+              <a class="status-action-btn" id="noneActionBtn" href="https://t.me/mskmeethub" target="_blank" rel="noopener">предложить сходку в telegram &rarr;</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Плашка участников под таймером (ники в виде пилюль) -->
+        <div class="participants-bar" id="participantsBar">
+          <span class="participants-bar-label" id="participantsBarLabel">участники:</span>
+          <div class="pills-container" id="pillsBarContainer">
+            <!-- Заполняется динамически -->
+          </div>
+          <div class="participants-placeholder" id="participantsPlaceholder" style="display: none;">
+            запись откроется после официального анонса даты в нашей telegram-группе
+          </div>
+        </div>
+
+        <!-- Блок локации: ТРЦ, метро и описание встречи -->
+        <div class="location-bar" id="locationBar">
+          <span class="location-bar-label" id="locationLabel">локация:</span>
+          <div class="location-content" id="locationContent">
+            <div class="location-main">
+              <span class="point-title" id="locationPlace"></span>
+              <span class="metro-tag" id="locationMetroTag" style="display: none;">
+                <span class="metro-circle" id="locationMetroCircle"></span>
+                <span id="locationMetroName"></span>
+              </span>
+            </div>
+            <div class="location-desc" id="locationDesc"></div>
+          </div>
+          <div class="location-placeholder" id="locationPlaceholder" style="display: none;">
+            локация будет определена вместе с анонсом следующей сходки
+          </div>
+        </div>
+
+        <!-- Раздельные плашки контактов -->
+        <div class="contact-row-triplet" id="contactsTriplet">
+          <!-- Плашка qualbyy -->
+          <div class="contact-card-sep">
+            <span class="contact-tag">администратор</span>
+            <span class="contact-name">qualbyy</span>
+            <a class="contact-link" href="https://t.me/qualbyy" target="_blank" rel="noopener">@qualbyy</a>
+          </div>
+
+          <!-- Плашка группы -->
+          <div class="contact-card-sep">
+            <span class="contact-tag">координация</span>
+            <span class="contact-name">хаб сходок мск</span>
+            <a class="contact-link" href="https://t.me/mskmeethub" target="_blank" rel="noopener">@mskmeethub &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Вкладка 2: Участники -->
+      <div class="tab-panel" id="tab-participants">
+        <button class="ev-subpage-back" type="button" onclick="switchTab('tab-overview', null)">&larr; вернуться к часам</button>
+        <div class="tab-section-header">список подтверждённых участников</div>
+        <table class="participants-table">
+          <thead>
+            <tr>
+              <th style="width: 40px;">#</th>
+              <th>имя / никнейм</th>
+              <th style="width: 140px;">статус</th>
+            </tr>
+          </thead>
+          <tbody id="participantsTableBody">
+            <!-- Заполняется скриптом -->
+          </tbody>
+        </table>
+        <div class="participants-note">
+          запись на сходку происходит в нашей <a class="contact-link" href="https://t.me/mskmeethub" target="_blank" rel="noopener">telegram-группе</a>
+        </div>
+      </div>
+
+      <!-- Вкладка 3: Информация (правила, сторонние организаторы, админы) -->
+      <div class="tab-panel" id="tab-rules">
+        <button class="ev-subpage-back" type="button" onclick="switchTab('tab-overview', null)">&larr; вернуться к часам</button>
+        <div class="tab-section-header">информация и правила</div>
+        <div id="infoSectionsContainer" style="display: flex; flex-direction: column; gap: 18px;">
+          <!-- Заполняется скриптом из meetup_data.js -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Нижняя полоса окна -->
+    <div class="window-bottom">
+      <a class="contact-link" href="https://t.me/mskmeethub" target="_blank" rel="noopener">t.me/mskmeethub</a>
+      <span id="winFooterText">разработано <a class="contact-link" href="https://t.me/qualbyy" target="_blank" rel="noopener">qualbyy</a> &bull; 2026</span>
+    </div>
+
+  </div>
+
+  <!-- Финал после окончания таймера в режиме event -->
+  <div class="cat-finale" id="catFinale">
+    <div class="cat-frame">
+      <img id="catFinaleImg" src="assets/event-cat.jpg" alt="кот">
+    </div>
+    <div class="cat-caption" id="catFinaleTitle">СХОДКА НАЧАЛАСЬ</div>
+    <div class="cat-sub" id="catFinaleSub">ТЦ Мандарин (м. Пятницкое шоссе) &bull; фудкорт &bull; @mskmeethub</div>
+    <button class="cat-back-btn" type="button" onclick="restoreEventWindow()">вернуть окно</button>
+  </div>
+
+  <script>
+    // 1. Плавное переключение вкладок браузера
+    function switchTab(panelId, tabEl) {
+      document.querySelectorAll('.browser-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.event-nav-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === panelId));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+      if (tabEl) {
+        tabEl.classList.add('active');
+      } else {
+        const found = document.querySelector(`.browser-tab[data-tab="${panelId}"]`);
+        if (found) found.classList.add('active');
+      }
+
+      const targetPanel = document.getElementById(panelId);
+      if (targetPanel) {
+        targetPanel.classList.add('active');
+      }
+
+      const siteOrigin = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : 'https://moscow.qualby.ru';
+      const urlText = document.getElementById('urlDisplay');
+      if (urlText) {
+        if (panelId === 'tab-overview') {
+          urlText.textContent = `${siteOrigin}/`;
+        } else if (panelId === 'tab-participants') {
+          urlText.textContent = `${siteOrigin}/#participants`;
+        } else if (panelId === 'tab-rules') {
+          urlText.textContent = `${siteOrigin}/#info`;
+        }
+      }
+    }
+
+    // 2. Управление статусами и состояниями сайта
+    let currentStatus = 'upcoming';
+    let countdownInterval = null;
+    let liveElapsedInterval = null;
+    let cachedParticipants = null;
+
+    function normalizeStatus(raw) {
+      return normalizeMeetupStatus(raw);
+    }
+
+    function getInitialStatus() {
+      return detectInitialStatus();
+    }
+
+    // Программное переключение статуса (из консоли или при необходимости)
+    window.setSiteStatus = function(newStatus) {
+      currentStatus = normalizeStatus(newStatus);
+      document.documentElement.setAttribute('data-status', currentStatus);
+      renderData();
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Вспомогательная функция формата: ник (@тег)
+    function formatParticipantName(p, withLink = false) {
+      if (!p) return '';
+      if (typeof p === 'string') return escapeHtml(p);
+      const name = escapeHtml(p.name || 'аноним');
+      if (!p.tag) return name;
+      const rawTag = String(p.tag);
+      const tag = escapeHtml(rawTag.startsWith('@') ? rawTag : `@${rawTag}`);
+      const cleanUser = rawTag.replace(/^@/, '').replace(/[^a-zA-Z0-9_]/g, '');
+      if (withLink && cleanUser) {
+        return `${name} (<a href="https://t.me/${encodeURIComponent(cleanUser)}" target="_blank" rel="noopener noreferrer" class="contact-link" style="font-size:inherit;">${tag}</a>)`;
+      }
+      return `${name} (${tag})`;
+    }
+
+    // 3. Наполнение данными всех состояний
+    function renderData() {
+      if (typeof MEETUP_DATA === 'undefined') return;
+
+      const st = currentStatus;
+      document.documentElement.setAttribute('data-status', st);
+      const data = MEETUP_DATA;
+      const statusData = (data[st] && typeof data[st] === 'object') ? data[st] : {};
+
+      // 1. Бейдж статуса в мета-строке
+      const badgeEl = document.getElementById('statusBadge');
+      const badgeTextEl = document.getElementById('statusBadgeText');
+      if (badgeEl && badgeTextEl) {
+        badgeEl.className = 'status-badge status-' + st;
+        if (st === 'active') {
+          badgeTextEl.textContent = statusData.badge || 'сходка идет сейчас';
+        } else if (st === 'none') {
+          badgeTextEl.textContent = statusData.badge || 'пока сходок нет';
+        } else {
+          badgeTextEl.textContent = statusData.badge || 'сходка запланирована';
+        }
+      }
+
+      // 2. Вкладка окна браузера
+      const mainTabSpan = document.querySelector('.browser-tab[data-tab="tab-overview"] span');
+      if (mainTabSpan) {
+        if (st === 'event') mainTabSpan.textContent = statusData.tabTitle || 'ивент';
+        else if (st === 'active') mainTabSpan.textContent = 'сходка • live';
+        else if (st === 'none') mainTabSpan.textContent = 'хаб сходок';
+        else mainTabSpan.textContent = 'сходка';
+      }
+
+      // 3. Заголовок и подзаголовок даты
+      const titleEl = document.getElementById('eventTitle');
+      const dateEl = document.getElementById('eventDate');
+
+      if (titleEl) {
+        if (st === 'active') {
+          titleEl.textContent = statusData.title || 'сходка московских гдшеров идет прямо сейчас!';
+        } else if (st === 'none') {
+          titleEl.textContent = statusData.title || 'следующая сходка пока не назначена';
+        } else {
+          titleEl.textContent = statusData.title || data.title || 'следущая сходка московских гдшеров проходит...';
+        }
+      }
+
+      if (dateEl) {
+        if (st === 'active') {
+          dateEl.textContent = statusData.startedText || `сходка началась сегодня в ${statusData.timeText || data.timeText || '14:00'}`;
+        } else if (st === 'none') {
+          dateEl.textContent = statusData.dateText || 'дата и время определятся позже';
+        } else {
+          const dt = statusData.dateText || data.dateText;
+          const tm = statusData.timeText || data.timeText;
+          dateEl.textContent = (dt && tm) ? `в ${dt} в ${tm}` : (dt || '');
+        }
+      }
+
+      // 4. Переключение центральных блоков: Upcoming / Active / None
+      const secUpcoming = document.getElementById('stateUpcomingSection');
+      const secActive = document.getElementById('stateActiveSection');
+      const secNone = document.getElementById('stateNoneSection');
+
+      if (secUpcoming) secUpcoming.style.display = (st === 'upcoming') ? 'flex' : 'none';
+      if (secActive) secActive.style.display = (st === 'active') ? 'flex' : 'none';
+      if (secNone) secNone.style.display = (st === 'none') ? 'flex' : 'none';
+
+      // 4.1. Наполнение состояния ACTIVE (Live)
+      if (st === 'active' && secActive) {
+        const liveTitle = document.getElementById('liveTitle');
+        const liveDesc = document.getElementById('liveDesc');
+        const liveChatBtn = document.getElementById('liveChatBtn');
+        if (liveTitle) liveTitle.textContent = statusData.liveBannerTitle || 'встреча в самом разгаре!';
+        if (liveDesc) liveDesc.textContent = statusData.liveBannerText || 'мы уже собрались на месте встречи. присоединяйтесь к нам на локации или напишите организаторам, если не можете нас найти.';
+        if (liveChatBtn) {
+          liveChatBtn.textContent = statusData.chatButtonText || 'написать в чат сообщества →';
+          liveChatBtn.href = statusData.chatButtonUrl || data.communityUrl || 'https://t.me/mskmeethub';
+        }
+        updateLiveTimer(statusData.targetTime || data.targetTime);
+      } else {
+        if (liveElapsedInterval) clearInterval(liveElapsedInterval);
+      }
+
+      // 4.2. Наполнение состояния NONE (Ожидание)
+      if (st === 'none' && secNone) {
+        const noneTitle = document.getElementById('noneTitle');
+        const noneDesc = document.getElementById('noneDesc');
+        const noneBtn = document.getElementById('noneActionBtn');
+        if (noneTitle) noneTitle.textContent = statusData.placeholderTitle || 'активных анонсов пока нет';
+        if (noneDesc) noneDesc.textContent = statusData.placeholderText || 'мы готовим следующую встречу. любой желающий может предложить сходку: если дата и место наберут 6+ голосов в чате, мы объявим её официально!';
+        if (noneBtn) {
+          noneBtn.textContent = statusData.buttonText || 'предложить сходку в telegram →';
+          noneBtn.href = statusData.buttonUrl || data.communityUrl || 'https://t.me/mskmeethub';
+        }
+      }
+
+      // 4.3. Наполнение состояния UPCOMING (Таймер)
+      if (st === 'upcoming') {
+        const targetTimeStr = statusData.targetTime || data.targetTime;
+        startCountdownTimer(targetTimeStr);
+      } else {
+        if (countdownInterval) clearInterval(countdownInterval);
+      }
+
+      // 5. Отрисовка локации
+      renderLocation(st, statusData, data);
+
+      // 6. Отрисовка участников
+      const fallbackParts = (st === 'event' && Array.isArray(statusData.participants) && statusData.participants.length)
+        ? statusData.participants
+        : data.participants;
+      renderParticipants(cachedParticipants || fallbackParts, st);
+
+      // 7. Отрисовка контактов
+      renderContacts(data.contacts, st);
+
+      // 8. Отрисовка правил и информации
+      renderInfoSections(data.infoSections, data.notes);
+
+      // 9. Режим особого ивента (эффекты, таймер, музыка, взрыв + кот)
+      if (st === 'event') {
+        initEventMode(statusData, data);
+      } else {
+        stopEventMode();
+      }
+    }
+
+    // Карта официальных цветов линий Московского Метро
+    const MOSCOW_METRO_COLORS = {
+      '1': '#EF1E25',   // Сокольническая (красная)
+      '2': '#2DBE2C',   // Замоскворецкая (зеленая)
+      '3': '#0078BF',   // Арбатско-Покровская (синяя)
+      '4': '#00BFFF',   // Филевская (голубая)
+      '4а': '#00BFFF',  // Филевская ветка
+      '5': '#8D5B2D',   // Кольцевая (коричневая)
+      '6': '#ED9121',   // Калужско-Рижская (оранжевая)
+      '7': '#800080',   // Таганско-Краснопресненская (фиолетовая)
+      '8': '#FFD702',   // Калининская (желтая)
+      '8а': '#FFD702',  // Солнцевская
+      '9': '#999999',   // Серпуховско-Тимирязевская (серая)
+      '10': '#99CC00',  // Люблинско-Дмитровская (салатовая)
+      '11': '#82C0C0',  // Большая кольцевая (бирюзовая)
+      '11а': '#82C0C0', // БКЛ
+      '12': '#A1B3D4',  // Бутовская (серо-голубая)
+      '13': '#9999FF',  // Монорельс
+      '14': '#FFFFFF',  // МЦК (белый с красным контуром)
+      '15': '#DE64A1',  // Некрасовская (розовая)
+      '16': '#1E2560',  // Троицкая (изумрудно-синяя)
+      'д1': '#F6A600',  // МЦД-1 (физтех/одинцово)
+      'd1': '#F6A600',
+      'д2': '#E74280',  // МЦД-2 (нахабино/подольск)
+      'd2': '#E74280',
+      'д3': '#E95D0F',  // МЦД-3 (зеленоград/раменское)
+      'd3': '#E95D0F',
+      'д4': '#40B286',  // МЦД-4 (железнодорожная/апрелевка)
+      'd4': '#40B286'
+    };
+
+    function getMetroColor(lineRaw, fallbackColor) {
+      if (!lineRaw) return fallbackColor || '#999999';
+      const clean = String(lineRaw).toLowerCase().trim().replace(/^м\./, '').replace(/^линия\s*/, '');
+      return MOSCOW_METRO_COLORS[clean] || fallbackColor || '#999999';
+    }
+
+    // Отрисовка локации
+    function renderLocation(st, statusData, rootData) {
+      const locBar = document.getElementById('locationBar');
+      const locContent = document.getElementById('locationContent');
+      const locPlaceholder = document.getElementById('locationPlaceholder');
+      const locLabel = document.getElementById('locationLabel');
+      const placeEl = document.getElementById('locationPlace');
+      const metroTag = document.getElementById('locationMetroTag');
+      const metroCircle = document.getElementById('locationMetroCircle');
+      const metroName = document.getElementById('locationMetroName');
+      const descEl = document.getElementById('locationDesc');
+
+      if (!locBar) return;
+
+      locBar.classList.toggle('is-active-meetup', st === 'active');
+
+      if (st === 'none') {
+        if (locLabel) locLabel.textContent = 'локация:';
+        if (locContent) locContent.style.display = 'none';
+        if (locPlaceholder) {
+          locPlaceholder.style.display = 'block';
+          locPlaceholder.textContent = statusData.locationNotice || 'локация будет объявлена вместе с анонсом следующей сходки';
+        }
+        return;
+      }
+
+      if (locPlaceholder) locPlaceholder.style.display = 'none';
+      if (locContent) locContent.style.display = 'flex';
+
+      const loc = (st === 'active' && statusData.location) 
+        ? statusData.location 
+        : (statusData.location || rootData.location || (rootData.upcoming && rootData.upcoming.location) || {});
+      if (locLabel) {
+        if (st === 'active') {
+          locLabel.innerHTML = 'точка сбора: <span class="location-live-badge">мы здесь</span>';
+        } else {
+          locLabel.textContent = 'локация:';
+        }
+      }
+
+      if (placeEl) placeEl.textContent = loc.place || 'локация уточняется';
+      if (descEl) descEl.textContent = loc.description || '';
+
+      if (loc.metro && loc.metro.name) {
+        if (metroTag) metroTag.style.display = 'inline-flex';
+        if (metroName) metroName.textContent = `м. ${loc.metro.name}`;
+        if (metroCircle) {
+          metroCircle.textContent = loc.metro.line || '';
+          const mColor = getMetroColor(loc.metro.line, loc.metro.color);
+          metroCircle.style.backgroundColor = mColor;
+          // Белый или светлый текст в зависимости от яркости
+          metroCircle.style.color = (['14', '8', '8а'].includes(String(loc.metro.line))) ? '#1a1a1a' : '#ffffff';
+        }
+      } else {
+        if (metroTag) metroTag.style.display = 'none';
+      }
+    }
+
+    // Отрисовка участников
+    function renderParticipants(list, st = currentStatus) {
+      const participants = list || (typeof MEETUP_DATA !== 'undefined' ? MEETUP_DATA.participants : []) || [];
+      cachedParticipants = participants;
+
+      const pillsContainer = document.getElementById('pillsBarContainer');
+      const pillsPlaceholder = document.getElementById('participantsPlaceholder');
+      const barLabel = document.getElementById('participantsBarLabel');
+
+      if (barLabel) {
+        if (st === 'active') barLabel.textContent = 'на сходке:';
+        else barLabel.textContent = 'участники:';
+      }
+
+      const partsBar = document.getElementById('participantsBar');
+      if (partsBar) {
+        partsBar.style.display = (st === 'none') ? 'none' : 'flex';
+      }
+
+      if (st === 'none') {
+        if (pillsContainer) pillsContainer.style.display = 'none';
+        if (pillsPlaceholder) {
+          pillsPlaceholder.style.display = 'none';
+        }
+      } else {
+        if (pillsPlaceholder) pillsPlaceholder.style.display = 'none';
+        if (pillsContainer) {
+          pillsContainer.style.display = 'flex';
+          pillsContainer.innerHTML = '';
+          participants.forEach((p, idx) => {
+            if (idx > 0) {
+              const sep = document.createElement('span');
+              sep.className = 'user-pill-sep';
+              sep.textContent = '•';
+              pillsContainer.appendChild(sep);
+            }
+            const a = document.createElement('span');
+            a.className = 'user-pill';
+            const label = formatParticipantName(p, false);
+            a.innerHTML = `<span class="user-pill-tag">${label}</span>`;
+            pillsContainer.appendChild(a);
+          });
+
+          if (participants.length > 0) {
+            const sep = document.createElement('span');
+            sep.className = 'user-pill-sep';
+            sep.textContent = '•';
+            pillsContainer.appendChild(sep);
+          }
+
+          const moreLink = document.createElement('span');
+          moreLink.className = 'user-pill-more';
+          moreLink.textContent = 'все участники →';
+          moreLink.onclick = () => switchTab('tab-participants', null);
+          pillsContainer.appendChild(moreLink);
+        }
+      }
+
+      // Список участников в средней зоне режима event (шрифтом Unbounded, вертикально в 1-2 колонки)
+      const evInline = document.getElementById('evParticipantsInline');
+      const evCount = document.getElementById('evRosterCount');
+      if (evCount) {
+        evCount.textContent = participants.length ? `УЧАСТНИКИ (${participants.length})` : 'УЧАСТНИКИ';
+      }
+      if (evInline) {
+        evInline.innerHTML = '';
+        if (!participants.length) {
+          evInline.innerHTML = `<span style="font-family:var(--font-serif);font-size:13px;color:var(--text-tertiary);">запись открыта в telegram-группе</span>`;
+        } else {
+          participants.slice(0, 16).forEach((p) => {
+            const name = typeof p === 'string' ? p : (p.name || p.tag || 'аноним');
+            const rawTag = typeof p === 'object' && p && p.tag ? String(p.tag).replace(/^@/, '') : '';
+            if (rawTag) {
+              const a = document.createElement('a');
+              a.className = 'ev-roster-nick';
+              a.href = `https://t.me/${rawTag}`;
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+              a.textContent = name;
+              evInline.appendChild(a);
+            } else {
+              const span = document.createElement('span');
+              span.className = 'ev-roster-nick';
+              span.textContent = name;
+              evInline.appendChild(span);
+            }
+          });
+        }
+      }
+
+      // Таблица участников (вкладка 2)
+      const pBody = document.getElementById('participantsTableBody');
+      if (pBody) {
+        pBody.innerHTML = '';
+        if (st === 'none') {
+          const tr = document.createElement('tr');
+          const groupUrl = (typeof MEETUP_DATA !== 'undefined' && MEETUP_DATA.communityUrl) || 'https://t.me/mskmeethub';
+          tr.innerHTML = `
+            <td colspan="3" style="text-align: center; padding: 26px 14px; color: var(--text-tertiary); font-style: italic; font-family: var(--font-serif); line-height: 1.5;">
+              на данный момент активных сходок нет, поэтому список участников пуст.<br>
+              следите за анонсами и опросами в нашей <a class="contact-link" href="${groupUrl}" target="_blank" rel="noopener">telegram-группе</a>.
+            </td>
+          `;
+          pBody.appendChild(tr);
+        } else if (!participants.length) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td colspan="3" style="text-align: center; padding: 22px 14px; color: var(--text-tertiary); font-style: italic; font-family: var(--font-serif);">
+              список участников пока пуст. будьте первым, кто запишется!
+            </td>
+          `;
+          pBody.appendChild(tr);
+        } else {
+          participants.forEach((p, idx) => {
+            const tr = document.createElement('tr');
+            const display = formatParticipantName(p, true);
+            tr.innerHTML = `
+              <td style="color: var(--text-tertiary); font-family: var(--font-mono); font-size: 11px;">${idx + 1}</td>
+              <td style="font-weight: 500;">${display}</td>
+              <td><span class="role-badge">${escapeHtml(p.status || 'участник')}</span></td>
+            `;
+            pBody.appendChild(tr);
+          });
+        }
+      }
+    }
+
+    // Отрисовка контактов
+    function renderContacts(contactsList, st = currentStatus) {
+      const container = document.getElementById('contactsTriplet');
+      if (!container) return;
+      
+      let contacts = contactsList || (typeof MEETUP_DATA !== 'undefined' ? MEETUP_DATA.contacts : []) || [];
+      
+      // Когда сходок нет (st === 'none'): qualbyy — просто администратор, организатор — прочерк
+      if (st === 'none') {
+        contacts = [
+          {
+            role: "администратор",
+            name: "qualbyy",
+            tag: "@qualbyy",
+            url: "https://t.me/qualbyy"
+          },
+          {
+            role: "организатор",
+            name: "—",
+            tag: "не назначен",
+            url: ""
+          },
+          {
+            role: "координация",
+            name: "хаб сходок мск",
+            tag: "@mskmeethub",
+            url: "https://t.me/mskmeethub"
+          }
+        ];
+      }
+      
+      if (!contacts.length) return;
+
+      container.innerHTML = '';
+      contacts.forEach(c => {
+        const card = document.createElement('div');
+        card.className = 'contact-card-sep';
+        
+        let role = c.role || 'контакт';
+        // Пометка "на связи" только фактическому организатору
+        const isOrganizer = role.toLowerCase().includes('организатор');
+        if (st === 'active' && isOrganizer) {
+          role += ' • на связи';
+        }
+
+        const tag = c.tag || '';
+        const hasUrl = Boolean(c.url && c.url !== '#');
+        const rawUrl = hasUrl ? c.url : (tag.startsWith('@') ? `https://t.me/${encodeURIComponent(tag.replace(/^@/, ''))}` : '#');
+        const safeUrl = /^https?:\/\//i.test(rawUrl) ? escapeHtml(rawUrl) : '#';
+        const safeTag = escapeHtml(tag);
+        const safeRole = escapeHtml(role);
+        const safeName = escapeHtml(c.name || '—');
+        const arrow = (c.role === 'координация' || !c.role) ? ' &rarr;' : '';
+
+        const linkHtml = (hasUrl || tag.startsWith('@')) && safeUrl !== '#'
+          ? `<a class="contact-link" href="${safeUrl}" target="_blank" rel="noopener">${safeTag}${arrow}</a>`
+          : `<span class="contact-link" style="opacity: 0.6; cursor: default;">${safeTag}</span>`;
+
+        card.innerHTML = `
+          <span class="contact-tag">${safeRole}</span>
+          <span class="contact-name">${safeName}</span>
+          ${linkHtml}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Отрисовка правил и информации
+    function renderInfoSections(infoSections, notes) {
+      const infoContainer = document.getElementById('infoSectionsContainer');
+      if (!infoContainer) return;
+      infoContainer.innerHTML = '';
+
+      const sections = infoSections || [
+        {
+          title: "краткий свод правил на сходке",
+          items: notes || []
+        }
+      ];
+
+      sections.forEach(sec => {
+        const block = document.createElement('div');
+        block.className = 'info-block';
+        
+        const h = document.createElement('div');
+        h.className = 'info-subhead';
+        h.textContent = sec.title;
+        block.appendChild(h);
+
+        const ul = document.createElement('ul');
+        ul.className = 'info-list';
+        (sec.items || []).forEach(item => {
+          const li = document.createElement('li');
+          li.textContent = item;
+          ul.appendChild(li);
+        });
+        block.appendChild(ul);
+
+        infoContainer.appendChild(block);
+      });
+    }
+
+    // Таймер обратного отсчета для UPCOMING
+    function startCountdownTimer(targetTimeStr) {
+      if (countdownInterval) clearInterval(countdownInterval);
+      if (!targetTimeStr) return;
+
+      const target = new Date(targetTimeStr).getTime();
+
+      function tick() {
+        const diff = target - new Date().getTime();
+
+        if (diff <= 0) {
+          // Если пользователь явно форсировал ?status=upcoming, не переключаем принудительно в active
+          let isForcedUpcoming = false;
+          try {
+            const params = new URLSearchParams(window.location.search);
+            const urlStatus = params.get('status') || params.get('mode');
+            if (urlStatus && normalizeStatus(urlStatus) === 'upcoming') {
+              isForcedUpcoming = true;
+            }
+          } catch (e) {}
+
+          if (isForcedUpcoming) {
+            const cd = document.getElementById('cnt-days');
+            const ch = document.getElementById('cnt-hours');
+            const cm = document.getElementById('cnt-mins');
+            const cs = document.getElementById('cnt-secs');
+            if (cd) cd.textContent = '00';
+            if (ch) ch.textContent = '00';
+            if (cm) cm.textContent = '00';
+            if (cs) cs.textContent = '00';
+            return;
+          }
+
+          // Время наступило — переключаем в live режим
+          clearInterval(countdownInterval);
+          currentStatus = 'active';
+          renderData();
+          return;
+        }
+
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+        const cd = document.getElementById('cnt-days');
+        const ch = document.getElementById('cnt-hours');
+        const cm = document.getElementById('cnt-mins');
+        const cs = document.getElementById('cnt-secs');
+        if (cd) cd.textContent = String(d).padStart(2, '0');
+        if (ch) ch.textContent = String(h).padStart(2, '0');
+        if (cm) cm.textContent = String(m).padStart(2, '0');
+        if (cs) cs.textContent = String(s).padStart(2, '0');
+      }
+
+      tick();
+      countdownInterval = setInterval(tick, 1000);
+    }
+
+    // Счетчик продолжительности встречи для ACTIVE (Live)
+    function updateLiveTimer(targetTimeStr) {
+      if (liveElapsedInterval) clearInterval(liveElapsedInterval);
+      const liveElapsedEl = document.getElementById('liveElapsedText');
+      if (!liveElapsedEl) return;
+
+      function tickLive() {
+        if (!targetTimeStr) {
+          liveElapsedEl.textContent = 'встреча в самом разгаре';
+          return;
+        }
+        const diff = new Date().getTime() - new Date(targetTimeStr).getTime();
+        if (diff > 0) {
+          const h = Math.floor(diff / (1000 * 60 * 60));
+          const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+          if (h > 0) {
+            liveElapsedEl.textContent = `продолжается уже: ${h} ч ${m} мин`;
+          } else {
+            liveElapsedEl.textContent = `продолжается уже: ${m} мин`;
+          }
+        } else {
+          liveElapsedEl.textContent = 'начинается с минуты на минуту';
+        }
+      }
+
+      tickLive();
+      liveElapsedInterval = setInterval(tickLive, 30000);
+    }
+
+    // 4. Позиционирование и перемещение окна на ПК
+    const win = document.getElementById('browserWindow');
+    const header = document.getElementById('browserHeader');
+
+    function centerWindow() {
+      if (currentStatus === 'event' || window.innerWidth <= 680) return;
+      const x = Math.max(16, Math.floor((window.innerWidth - win.offsetWidth) / 2));
+      const y = Math.max(16, Math.floor((window.innerHeight - win.offsetHeight) / 2));
+      win.style.left = x + 'px';
+      win.style.top = y + 'px';
+    }
+
+    let isDrag = false;
+    let sX = 0, sY = 0, initX = 0, initY = 0;
+
+    header.addEventListener('mousedown', (e) => {
+      if (currentStatus === 'event' || window.innerWidth <= 680) return;
+      if (e.target.closest('.browser-tab') || e.target.closest('.win-btn')) return;
+
+      isDrag = true;
+      sX = e.clientX;
+      sY = e.clientY;
+      const r = win.getBoundingClientRect();
+      initX = r.left;
+      initY = r.top;
+      win.style.left = initX + 'px';
+      win.style.top = initY + 'px';
+
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', onUp);
+      e.preventDefault();
+    });
+
+    function onMove(e) {
+      if (!isDrag) return;
+      win.style.left = (initX + (e.clientX - sX)) + 'px';
+      win.style.top = (initY + (e.clientY - sY)) + 'px';
+    }
+
+    function onUp() {
+      isDrag = false;
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+    }
+
+    // =========================================================================
+    // 4.5. РЕЖИМ EVENT: КОНЕЦ СВЕТА, ЭСКАЛАЦИЯ ЗА 7 ДНЕЙ, МОЛНИИ/ГРОМ/КОМЕТЫ, ВЗРЫВ + КОТ
+    // =========================================================================
+    const eventState = {
+      active: false,
+      initialized: false,
+      rafId: null,
+      timerId: null,
+      fxTimeoutId: null,
+      intensity: 0,
+      exploded: false,
+      audioEl: null,
+      audioCtx: null,
+      audioOn: false,
+      audioTargetVol: 0.35,
+      fadeTimerId: null,
+      interactBound: false,
+      shards: [],
+      comets: [],
+      bolts: [],
+      ash: []
+    };
+
+    function getEventAudioCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!eventState.audioCtx) eventState.audioCtx = new Ctx();
+      if (eventState.audioCtx.state === 'suspended') eventState.audioCtx.resume().catch(() => {});
+      return eventState.audioCtx;
+    }
+
+    function playEventThunder(power) {
+      if (!eventState.audioOn) return;
+      try {
+        const ctxA = getEventAudioCtx();
+        if (!ctxA) return;
+        const p = Math.max(0.2, Math.min(1, power || 0.5));
+        const dur = 1.5 + p * 1.4;
+        const bufSize = Math.floor(ctxA.sampleRate * dur);
+        const buf = ctxA.createBuffer(1, bufSize, ctxA.sampleRate);
+        const data = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < bufSize; i++) {
+          const white = Math.random() * 2 - 1;
+          last = (last + 0.04 * white) / 1.04;
+          data[i] = last * 3.5;
+        }
+        const noise = ctxA.createBufferSource();
+        noise.buffer = buf;
+
+        const filter = ctxA.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(160 + p * 180, ctxA.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(48, ctxA.currentTime + dur);
+
+        const gain = ctxA.createGain();
+        const now = ctxA.currentTime;
+        const vol = 0.2 + p * 0.24;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.06);
+        gain.gain.exponentialRampToValueAtTime(vol * 0.45, now + 0.35);
+        gain.gain.linearRampToValueAtTime(vol * 0.6, now + 0.55);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctxA.destination);
+        noise.start(now);
+        noise.stop(now + dur);
+      } catch (e) {}
+    }
+
+    function updateEventAudioUI() {
+      const btn = document.getElementById('audioToggleBtn');
+      const iconOn = document.getElementById('audioIconOn');
+      const iconOff = document.getElementById('audioIconOff');
+      if (btn) btn.classList.toggle('is-playing', eventState.audioOn);
+      if (iconOn) iconOn.style.display = eventState.audioOn ? 'block' : 'none';
+      if (iconOff) iconOff.style.display = eventState.audioOn ? 'none' : 'block';
+    }
+
+    function startEventAudio(withFade) {
+      if (!eventState.audioEl) return Promise.reject(new Error('no audio'));
+      if (eventState.fadeTimerId) clearInterval(eventState.fadeTimerId);
+      const targetVol = eventState.audioTargetVol;
+      eventState.audioEl.volume = withFade ? 0.01 : targetVol;
+      const playPromise = eventState.audioEl.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        return playPromise.then(() => {
+          eventState.audioOn = true;
+          updateEventAudioUI();
+          getEventAudioCtx();
+          if (withFade) {
+            let step = 0;
+            const steps = 20;
+            eventState.fadeTimerId = setInterval(() => {
+              step++;
+              if (!eventState.audioEl || !eventState.audioOn) {
+                clearInterval(eventState.fadeTimerId);
+                return;
+              }
+              eventState.audioEl.volume = Math.min(targetVol, (targetVol * step) / steps);
+              if (step >= steps) clearInterval(eventState.fadeTimerId);
+            }, 60);
+          }
+          return true;
+        }).catch(() => {
+          // Браузер заблокировал autoplay до первого жеста — оставляем звук включённым по умолчанию
+          let wasMuted = false;
+          try { wasMuted = sessionStorage.getItem('mskEventMuted') === '1'; } catch (e) {}
+          eventState.audioOn = !wasMuted;
+          updateEventAudioUI();
+          return false;
+        });
+      }
+      eventState.audioOn = true;
+      updateEventAudioUI();
+      return Promise.resolve(true);
+    }
+
+    function pauseEventAudio() {
+      if (eventState.fadeTimerId) clearInterval(eventState.fadeTimerId);
+      if (eventState.audioEl) {
+        try { eventState.audioEl.pause(); } catch (e) {}
+      }
+      eventState.audioOn = false;
+      updateEventAudioUI();
+    }
+
+    window.toggleEventAudio = function(e) {
+      if (e) e.stopPropagation();
+      const isPlaying = !!(eventState.audioEl && !eventState.audioEl.paused && !eventState.audioEl.ended);
+      if (isPlaying) {
+        pauseEventAudio();
+        try { sessionStorage.setItem('mskEventMuted', '1'); } catch (err) {}
+      } else {
+        try { sessionStorage.removeItem('mskEventMuted'); } catch (err) {}
+        startEventAudio(true);
+      }
+    };
+
+    function buildBoltSegments(x1, y1, x2, y2, depth) {
+      if (depth === 0) return [{ x1, y1, x2, y2 }];
+      const mx = (x1 + x2) / 2 + (Math.random() - 0.5) * (depth * 24);
+      const my = (y1 + y2) / 2 + (Math.random() - 0.5) * (depth * 8);
+      return buildBoltSegments(x1, y1, mx, my, depth - 1).concat(
+        buildBoltSegments(mx, my, x2, y2, depth - 1)
+      );
+    }
+
+    function triggerEventGlitch() {
+      const t = document.getElementById('evTitle');
+      if (!t) return;
+      t.classList.remove('glitch-tick');
+      void t.offsetWidth;
+      t.classList.add('glitch-tick');
+    }
+
+    function triggerEventLightning() {
+      if (!eventState.active || eventState.exploded) return;
+      const canvas = document.getElementById('eventFxCanvas');
+      if (!canvas) return;
+      const W = canvas.width;
+      const H = canvas.height;
+      const startX = W * (0.12 + Math.random() * 0.76);
+      const endX = startX + (Math.random() - 0.5) * 220;
+      const endY = H * (0.55 + Math.random() * 0.4);
+      const mainSegs = buildBoltSegments(startX, 0, endX, endY, 4);
+
+      const branches = [];
+      const branchCount = 1 + (Math.random() > 0.45 ? 1 : 0);
+      for (let i = 0; i < branchCount; i++) {
+        const pivot = mainSegs[Math.floor(mainSegs.length * (0.25 + Math.random() * 0.45))];
+        if (pivot) {
+          branches.push(...buildBoltSegments(
+            pivot.x1, pivot.y1,
+            pivot.x1 + (Math.random() - 0.5) * 180,
+            pivot.y1 + 90 + Math.random() * 140,
+            3
+          ));
+        }
+      }
+
+      eventState.bolts.push({ main: mainSegs, branches, life: 1, flicker: 0 });
+
+      const flash = document.getElementById('eventBellFlash');
+      if (win) {
+        win.classList.remove('rumble');
+        void win.offsetWidth;
+        win.classList.add('rumble');
+      }
+      if (flash) {
+        flash.classList.remove('active', 'blast');
+        void flash.offsetWidth;
+        flash.classList.add('active');
+      }
+      triggerEventGlitch();
+      playEventThunder(0.35 + eventState.intensity * 0.65);
+    }
+
+    function runEventExplosion() {
+      if (eventState.exploded) return;
+      eventState.exploded = true;
+      const flash = document.getElementById('eventBellFlash');
+      const cat = document.getElementById('catFinale');
+      const canvas = document.getElementById('eventFxCanvas');
+
+      if (win) win.classList.add('pre-explode');
+      playEventThunder(1.0);
+
+      setTimeout(() => {
+        if (win) {
+          win.classList.remove('pre-explode');
+          win.classList.add('exploded');
+        }
+        if (flash) {
+          flash.classList.remove('active', 'blast');
+          void flash.offsetWidth;
+          flash.classList.add('blast');
+        }
+        if (canvas) {
+          const cx = canvas.width / 2;
+          const cy = canvas.height / 2;
+          eventState.shards = Array.from({ length: 110 }, () => {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 4 + Math.random() * 15;
+            return {
+              x: cx, y: cy,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              size: 3 + Math.random() * 9,
+              life: 1,
+              color: Math.random() > 0.35 ? '#4f8cff' : '#ffffff'
+            };
+          });
+        }
+      }, 650);
+
+      setTimeout(() => {
+        if (cat) cat.classList.add('visible');
+      }, 1150);
+    }
+
+    window.restoreEventWindow = function() {
+      const cat = document.getElementById('catFinale');
+      if (cat) cat.classList.remove('visible');
+      if (win) win.classList.remove('pre-explode', 'exploded');
+    };
+
+    function stopEventMode() {
+      eventState.active = false;
+      if (eventState.rafId) cancelAnimationFrame(eventState.rafId);
+      if (eventState.timerId) clearInterval(eventState.timerId);
+      if (eventState.fxTimeoutId) clearTimeout(eventState.fxTimeoutId);
+      eventState.rafId = null;
+      eventState.timerId = null;
+      eventState.fxTimeoutId = null;
+      pauseEventAudio();
+    }
+
+    function initEventMode(ev, rootData) {
+      stopEventMode();
+      eventState.active = true;
+      eventState.exploded = false;
+
+      const cfg = ev || {};
+      const loc = cfg.location || {};
+      const metro = loc.metro || {};
+      const finale = cfg.finale || {};
+      const contacts = cfg.contacts || rootData.contacts || [];
+
+      // 1. Заполняем тексты ивента
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.textContent = val; };
+      if (cfg.title) document.title = `${cfg.title} • ${cfg.dateText || 'mskmeethub'}`;
+      setTxt('evSubtitle', cfg.eyebrow || `${cfg.dateText || ''} • ${cfg.timeText || ''}`);
+      setTxt('evPlaceName', loc.place || 'ТЦ Мандарин');
+      setTxt('evPlaceSub', loc.description || '');
+
+      // Отрисовка 60 радиальных делений циферблата Doomsdale Clock (один раз)
+      const ticksG = document.getElementById('doomsdaleTicks');
+      if (ticksG && !ticksG.childNodes.length) {
+        const ns = 'http://www.w3.org/2000/svg';
+        for (let i = 0; i < 60; i++) {
+          const deg = i * 6 - 90;
+          const rad = (deg * Math.PI) / 180;
+          const isQuarter = i % 15 === 0;
+          const isHour = i % 5 === 0;
+          const rOuter = 278;
+          const rInner = isQuarter ? 242 : (isHour ? 248 : 262);
+          const line = document.createElementNS(ns, 'line');
+          line.setAttribute('x1', (300 + Math.cos(rad) * rOuter).toFixed(1));
+          line.setAttribute('y1', (300 + Math.sin(rad) * rOuter).toFixed(1));
+          line.setAttribute('x2', (300 + Math.cos(rad) * rInner).toFixed(1));
+          line.setAttribute('y2', (300 + Math.sin(rad) * rInner).toFixed(1));
+          line.setAttribute('stroke', isQuarter ? '#4f8cff' : (isHour ? '#eef4ff' : 'rgba(147, 197, 253, 0.42)'));
+          line.setAttribute('stroke-width', isQuarter ? '4' : (isHour ? '2.8' : '1.2'));
+          ticksG.appendChild(line);
+        }
+      }
+
+      const metroPill = document.getElementById('evMetroPill');
+      if (metro.name) {
+        if (metroPill) metroPill.style.display = 'inline-flex';
+        setTxt('evMetroName', `м. ${metro.name}`);
+        const mc = document.getElementById('evMetroCircle');
+        if (mc) {
+          mc.textContent = metro.line || '';
+          mc.style.backgroundColor = getMetroColor(metro.line, metro.color);
+        }
+      } else if (metroPill) {
+        metroPill.style.display = 'none';
+      }
+
+      const org = contacts[0];
+      const orgLink = document.getElementById('evOrganizerLink');
+      if (org && orgLink) {
+        orgLink.textContent = org.tag || org.name || '@qualbyy';
+        orgLink.href = org.url || 'https://t.me/qualbyy';
+      }
+      const chatLink = document.getElementById('evChatLink');
+      if (chatLink) {
+        chatLink.href = rootData.communityUrl || 'https://t.me/mskmeethub';
+      }
+
+      // Финальный экран с котом
+      const catImg = document.getElementById('catFinaleImg');
+      if (catImg && finale.image) catImg.src = finale.image;
+      setTxt('catFinaleTitle', finale.title || 'СХОДКА НАЧАЛАСЬ');
+      setTxt('catFinaleSub', finale.subtitle || '');
+
+      // 2. Настройка музыки (звук включён по умолчанию)
+      const audioCfg = cfg.audio || {};
+      if (audioCfg.src) {
+        eventState.audioTargetVol = typeof audioCfg.volume === 'number' ? audioCfg.volume : 0.35;
+        if (!eventState.audioEl || !eventState.audioEl.src.endsWith(audioCfg.src)) {
+          eventState.audioEl = new Audio(audioCfg.src);
+          eventState.audioEl.loop = true;
+          eventState.audioEl.preload = 'auto';
+          eventState.audioEl.load();
+        }
+
+        let wasMuted = false;
+        try { wasMuted = sessionStorage.getItem('mskEventMuted') === '1'; } catch (err) {}
+        if (!wasMuted) {
+          eventState.audioOn = true;
+          updateEventAudioUI();
+          startEventAudio(true);
+        } else {
+          eventState.audioOn = false;
+          updateEventAudioUI();
+        }
+
+        if (!eventState.interactBound) {
+          eventState.interactBound = true;
+          const cleanupUnlock = () => {
+            window.removeEventListener('click', tryUnlock);
+            window.removeEventListener('pointerdown', tryUnlock);
+            window.removeEventListener('keydown', tryUnlock);
+            window.removeEventListener('touchend', tryUnlock);
+          };
+          const tryUnlock = (e) => {
+            if (!eventState.active) return;
+            if (e && e.target && e.target.closest && e.target.closest('#audioToggleBtn')) return;
+            let mutedNow = false;
+            try { mutedNow = sessionStorage.getItem('mskEventMuted') === '1'; } catch (err) {}
+            if (mutedNow) {
+              cleanupUnlock();
+              return;
+            }
+            if (eventState.audioEl && eventState.audioEl.paused) {
+              startEventAudio(true).then((ok) => {
+                if (ok) cleanupUnlock();
+              });
+            } else {
+              cleanupUnlock();
+            }
+          };
+          window.addEventListener('click', tryUnlock, { passive: true });
+          window.addEventListener('pointerdown', tryUnlock, { passive: true });
+          window.addEventListener('keydown', tryUnlock, { passive: true });
+          window.addEventListener('touchend', tryUnlock, { passive: true });
+        }
+      }
+
+      // 3. Таймер Doomsdale Clock (аналоговые стрелки + перекидное табло) + эскалация за 7 дней
+      const params = new URLSearchParams(window.location.search);
+      const testDays = parseFloat(params.get('daysLeft'));
+      const testExplode = params.get('explode') === '1';
+      const escalationDays = cfg.escalationDays || 7;
+      const MONTHS_SHORT = ['ЯНВ', 'ФЕВ', 'МАР', 'АПР', 'МАЙ', 'ИЮН', 'ИЮЛ', 'АВГ', 'СЕН', 'ОКТ', 'НОЯ', 'ДЕК'];
+
+      let targetMs = new Date(cfg.targetTime || '2026-12-27T14:00:00+03:00').getTime();
+      if (!isNaN(testDays) && testDays >= 0) {
+        targetMs = Date.now() + testDays * 86400000;
+      }
+
+      function renderFlapString(elId, text, dim) {
+        const el = document.getElementById(elId);
+        if (!el || el.dataset.last === text) return;
+        el.dataset.last = text;
+        let html = '';
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (ch === ':' || ch === ' ') {
+            html += `<span class="flap-cell is-sep">${ch === ' ' ? '&nbsp;' : ':'}</span>`;
+          } else {
+            html += `<span class="flap-cell${dim ? ' is-dim' : ''}">${ch}</span>`;
+          }
+        }
+        el.innerHTML = html;
+      }
+
+      const targetDateObj = new Date(cfg.targetTime || '2026-12-27T14:00:00+03:00');
+      const targetDateLabel = `${String(targetDateObj.getDate()).padStart(2, '0')} ${MONTHS_SHORT[targetDateObj.getMonth()]} ${targetDateObj.getFullYear()}`;
+      renderFlapString('flapTargetDate', targetDateLabel, true);
+
+      const ddH = document.getElementById('ddHourHand');
+      const ddM = document.getElementById('ddMinuteHand');
+      const ddS = document.getElementById('ddSecondHand');
+
+      function tickEventCountdown() {
+        if (!eventState.active || document.hidden) return;
+        const now = new Date();
+        const diff = targetMs - now.getTime();
+        const daysLeft = Math.max(0, diff / 86400000);
+
+        // Интенсивность 0..1 начинает расти за 7 дней до даты
+        let inten = 0;
+        if (daysLeft <= escalationDays) {
+          const lin = Math.max(0, Math.min(1, 1 - daysLeft / escalationDays));
+          inten = Math.pow(lin, 1.35);
+        }
+        eventState.intensity = inten;
+
+        if (win) {
+          win.style.setProperty('--shake', (2 + inten * 6).toFixed(1) + 'px');
+        }
+
+        // Текущее время и дата на верхнем табло
+        const nH = String(now.getHours()).padStart(2, '0');
+        const nM = String(now.getMinutes()).padStart(2, '0');
+        const nS = String(now.getSeconds()).padStart(2, '0');
+        renderFlapString('flapNowTime', `${nH}:${nM}:${nS}`, false);
+        const nowDateLabel = `${String(now.getDate()).padStart(2, '0')} ${MONTHS_SHORT[now.getMonth()]} ${now.getFullYear()}`;
+        renderFlapString('flapNowDate', nowDateLabel, false);
+
+        // Живые стрелки часов (реальное время с плавной секундной стрелкой)
+        const secExact = now.getSeconds() + now.getMilliseconds() / 1000;
+        const minExact = now.getMinutes() + secExact / 60;
+        const hrExact = (now.getHours() % 12) + minExact / 60;
+        if (ddH) ddH.setAttribute('transform', `rotate(${(hrExact * 30).toFixed(2)} 300 300)`);
+        if (ddM) ddM.setAttribute('transform', `rotate(${(minExact * 6).toFixed(2)} 300 300)`);
+        if (ddS) ddS.setAttribute('transform', `rotate(${(secExact * 6).toFixed(2)} 300 300)`);
+
+        if (diff <= 0) {
+          renderFlapString('flapRemTime', '000:00:00:00', false);
+          if (!eventState.exploded) runEventExplosion();
+          return;
+        }
+
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        const remStr = `${String(d).padStart(3, '0')}:${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        renderFlapString('flapRemTime', remStr, false);
+      }
+
+      tickEventCountdown();
+      eventState.timerId = setInterval(tickEventCountdown, 100);
+
+      if (testExplode) {
+        setTimeout(() => runEventExplosion(), 700);
+      }
+
+      // 4. Canvas-эффекты (пепел, кометы, молнии, осколки)
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canvas = document.getElementById('eventFxCanvas');
+      if (canvas && !reduceMotion) {
+        const ctx = canvas.getContext('2d');
+        const waveEl = document.getElementById('doomsdaleWaveRing');
+        let viewW = window.innerWidth;
+        let viewH = window.innerHeight;
+        const resizeCanvas = () => {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          viewW = window.innerWidth;
+          viewH = window.innerHeight;
+          canvas.width = Math.floor(viewW * dpr);
+          canvas.height = Math.floor(viewH * dpr);
+          canvas.style.width = viewW + 'px';
+          canvas.style.height = viewH + 'px';
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        resizeCanvas();
+        if (!eventState.initialized) {
+          window.addEventListener('resize', resizeCanvas);
+          document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && eventState.active) {
+              tickEventCountdown();
+              if (!eventState.rafId) eventState.rafId = requestAnimationFrame(drawLoop);
+            }
+          });
+          eventState.initialized = true;
+        }
+
+        eventState.ash = Array.from({ length: 110 }, () => ({
+          x: Math.random() * viewW,
+          y: Math.random() * viewH,
+          s: 1 + Math.random() * 2.2,
+          vy: 0.4 + Math.random() * 1.1,
+          vx: (Math.random() - 0.5) * 0.45,
+          a: 0.22 + Math.random() * 0.65
+        }));
+        eventState.comets = [];
+        eventState.bolts = [];
+        eventState.shards = [];
+
+        function spawnComet() {
+          const inten = eventState.intensity;
+          if (eventState.comets.length > Math.floor(2 + inten * 8)) return;
+          const W = viewW;
+          const fromRight = Math.random() > 0.25;
+          const startX = fromRight ? W * (0.35 + Math.random() * 0.75) : W * (Math.random() * 0.5);
+          const speed = 7 + Math.random() * 7 + inten * 5;
+          const angle = fromRight ? (Math.PI * 0.68 + Math.random() * 0.14) : (Math.PI * 0.18 + Math.random() * 0.14);
+          eventState.comets.push({
+            x: startX,
+            y: -20 - Math.random() * 60,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            len: 70 + Math.random() * 90 + inten * 50,
+            size: 1.8 + Math.random() * 1.8
+          });
+        }
+
+        function drawLoop() {
+          if (!eventState.active) {
+            eventState.rafId = null;
+            return;
+          }
+          if (document.hidden) {
+            eventState.rafId = null;
+            return;
+          }
+          const W = viewW;
+          const H = viewH;
+          const inten = eventState.intensity;
+          ctx.clearRect(0, 0, W, H);
+
+          // Пепел
+          const activeCount = Math.floor(22 + inten * 88);
+          const speedMult = 1 + inten * 2.5;
+          for (let i = 0; i < activeCount; i++) {
+            const p = eventState.ash[i];
+            p.y += p.vy * speedMult;
+            p.x += p.vx * speedMult;
+            if (p.y > H + 6) { p.y = -6; p.x = Math.random() * W; }
+            if (p.x < -6) p.x = W + 6;
+            if (p.x > W + 6) p.x = -6;
+            ctx.fillStyle = `rgba(79, 140, 255, ${Math.min(1, p.a * (0.5 + inten * 0.7))})`;
+            ctx.fillRect(p.x, p.y, p.s, p.s);
+          }
+
+          // Кометы
+          if (!eventState.exploded && Math.random() < 0.008 + inten * 0.055) {
+            spawnComet();
+          }
+          for (let i = eventState.comets.length - 1; i >= 0; i--) {
+            const c = eventState.comets[i];
+            c.x += c.vx;
+            c.y += c.vy;
+            if (c.y > H + 120 || c.x < -160 || c.x > W + 160) {
+              eventState.comets.splice(i, 1);
+              continue;
+            }
+            const norm = Math.hypot(c.vx, c.vy) || 1;
+            const tx = c.x - (c.vx / norm) * c.len;
+            const ty = c.y - (c.vy / norm) * c.len;
+            const grad = ctx.createLinearGradient(c.x, c.y, tx, ty);
+            grad.addColorStop(0, 'rgba(235, 245, 255, 0.95)');
+            grad.addColorStop(0.28, 'rgba(79, 140, 255, 0.65)');
+            grad.addColorStop(1, 'rgba(37, 99, 235, 0)');
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = c.size;
+            ctx.beginPath();
+            ctx.moveTo(c.x, c.y);
+            ctx.lineTo(tx, ty);
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(c.x, c.y, c.size * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Молнии
+          for (let i = eventState.bolts.length - 1; i >= 0; i--) {
+            const b = eventState.bolts[i];
+            b.life -= 0.055;
+            b.flicker++;
+            if (b.life <= 0) { eventState.bolts.splice(i, 1); continue; }
+            const alpha = (b.flicker === 3) ? b.life * 0.25 : b.life;
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = `rgba(59, 130, 246, ${alpha * 0.8})`;
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            for (const s of b.main) { ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); }
+            ctx.stroke();
+
+            ctx.strokeStyle = `rgba(240, 248, 255, ${alpha})`;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            for (const s of b.main) { ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); }
+            ctx.stroke();
+
+            ctx.strokeStyle = `rgba(147, 197, 253, ${alpha * 0.75})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            for (const s of b.branches) { ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); }
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Осколки взрыва
+          for (let i = eventState.shards.length - 1; i >= 0; i--) {
+            const s = eventState.shards[i];
+            s.x += s.vx;
+            s.y += s.vy;
+            s.vy += 0.25;
+            s.life -= 0.022;
+            if (s.life <= 0) { eventState.shards.splice(i, 1); continue; }
+            ctx.globalAlpha = s.life;
+            ctx.fillStyle = s.color;
+            ctx.fillRect(s.x, s.y, s.size, s.size);
+            ctx.globalAlpha = 1;
+          }
+
+          // Живое волнообразное синее кольцо внутри циферблата Doomsdale Clock
+          if (waveEl) {
+            const tNow = performance.now() * 0.0028;
+            const pts = 72;
+            const baseR = 216;
+            const amp = 4 + inten * 11;
+            let dPath = '';
+            for (let i = 0; i <= pts; i++) {
+              const a = (i / pts) * Math.PI * 2;
+              const wobble =
+                Math.sin(a * 7 + tNow * 1.4) * amp * 0.55 +
+                Math.cos(a * 13 - tNow * 2.1) * amp * 0.45;
+              const r = baseR + wobble;
+              const px = (300 + Math.cos(a) * r).toFixed(1);
+              const py = (300 + Math.sin(a) * r).toFixed(1);
+              dPath += (i === 0 ? 'M ' : ' L ') + px + ' ' + py;
+            }
+            waveEl.setAttribute('d', dPath + ' Z');
+          }
+
+          eventState.rafId = requestAnimationFrame(drawLoop);
+        }
+        eventState.rafId = requestAnimationFrame(drawLoop);
+
+        // Планировщик молний и глитчей (учащается за последние 7 дней)
+        function scheduleEventFx() {
+          if (!eventState.active) return;
+          const delay = Math.max(900, 8200 - eventState.intensity * 6800);
+          eventState.fxTimeoutId = setTimeout(() => {
+            if (eventState.active && !eventState.exploded && !document.hidden) {
+              if (Math.random() < 0.35 + eventState.intensity * 0.55) triggerEventGlitch();
+              if (Math.random() < 0.25 + eventState.intensity * 0.6) triggerEventLightning();
+            }
+            scheduleEventFx();
+          }, delay);
+        }
+        scheduleEventFx();
+      }
+    }
+
+    // Мгновенный первичный рендер синхронно до первой отрисовки страницы
+    try {
+      currentStatus = getInitialStatus();
+      renderData();
+    } catch (err) {
+      console.error('Ошибка первичного рендера:', err);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Загрузка свежего списка участников из базы бота в обход кэша
+      const apiBase = (location.hostname.endsWith('.pages.dev') || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+        ? ''
+        : 'https://mskmeethub.pages.dev';
+      fetch(apiBase + '/api/participants?t=' + Date.now(), { cache: 'no-store' })
+        .then(res => {
+          if (!res.ok) throw new Error('Status ' + res.status);
+          return res.json();
+        })
+        .then(data => {
+          if (Array.isArray(data)) {
+            cachedParticipants = data;
+            renderParticipants(data, currentStatus);
+          }
+        })
+        .catch(err => {
+          console.log('Используется встроенный список участников:', err);
+        });
+
+      if (window.location.hash === '#participants') {
+        switchTab('tab-participants', null);
+      } else if (window.location.hash === '#info') {
+        switchTab('tab-rules', null);
+      } else {
+        switchTab('tab-overview', null);
+      }
+
+      centerWindow();
+    });
+
+    // 5. Пасхалка (двойной шифт подряд / Ctrl+Shift+Alt+A / параметр в консоли)
+    let lastShiftTime = 0;
+    window.addEventListener('keydown', (e) => {
+      // 100% свободный триггер: двойное быстрое нажатие Shift (Double Shift)
+      if (e.key === 'Shift') {
+        const now = Date.now();
+        if (now - lastShiftTime < 400 && now - lastShiftTime > 40) {
+          e.preventDefault();
+          openEasterEgg();
+          lastShiftTime = 0;
+          return;
+        }
+        lastShiftTime = now;
+      }
+
+      // Альтернативный надежный хоткей: Ctrl + Alt + M (Mitino)
+      const isM = e.code === 'KeyM' || e.key === 'm' || e.key === 'M' || e.key === 'ь' || e.key === 'Ь';
+      if (e.ctrlKey && e.altKey && isM) {
+        e.preventDefault();
+        openEasterEgg();
+        return;
+      }
+
+      // Сохраняем исходный Ctrl + Shift + Alt + A для обратной совместимости
+      const isA = e.code === 'KeyA' || e.key === 'a' || e.key === 'A' || e.key === 'ф' || e.key === 'Ф';
+      if (e.ctrlKey && e.shiftKey && e.altKey && isA) {
+        e.preventDefault();
+        openEasterEgg();
+      }
+    });
+
+    let activeEasterEscHandler = null;
+
+    function openEasterEgg() {
+      closeEasterEgg();
+
+      const modal = document.createElement('div');
+      modal.className = 'easter-window';
+      modal.id = 'easterWindow';
+      modal.innerHTML = `
+        <div class="easter-header">
+          <span class="easter-title">митино.pdf</span>
+          <span class="easter-close" onclick="closeEasterEgg()">&times;</span>
+        </div>
+        <div class="easter-body">
+          а6 пидор ебаный
+        </div>
+      `;
+
+      document.body.appendChild(modal);
+
+      activeEasterEscHandler = function(e) {
+        if (e.key === 'Escape') closeEasterEgg();
+      };
+      window.addEventListener('keydown', activeEasterEscHandler);
+    }
+
+    function closeEasterEgg() {
+      const modal = document.getElementById('easterWindow');
+      if (modal) modal.remove();
+      if (activeEasterEscHandler) {
+        window.removeEventListener('keydown', activeEasterEscHandler);
+        activeEasterEscHandler = null;
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 680) centerWindow();
+    });
+  </script>
+</body>
+</html>
