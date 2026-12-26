@@ -828,6 +828,12 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    #adminLoginPanel button:disabled,
+    #adminConsole button:disabled {
+      cursor: default;
+      opacity: .55;
+    }
+
     .pick-btn:hover {
       background: var(--primary-container);
       color: var(--on-primary-container);
@@ -1049,7 +1055,7 @@
         </div>
         <div class="stat-tile">
           <span class="stat-label">призы</span>
-          <span class="stat-val">1000 ₽</span>
+          <span class="stat-val">до 1 700 ₽</span>
         </div>
         <div class="stat-tile">
           <span class="stat-label">формат</span>
@@ -1326,6 +1332,9 @@
 
     let publicData = null;
     let adminData = null;
+    let renderedMatches = '';
+    let refreshInFlight = null;
+    let adminAction = null;
     let adminPin = sessionStorage.getItem(PIN_KEY) || '';
     let activeView = 'bracket';
     let activeMobileRound = 1;
@@ -1392,24 +1401,47 @@
       document.getElementById('syncText').textContent = label;
     }
 
-    async function apiGetPublic() {
-      const res = await fetch(`${API}?view=public&t=${Date.now()}`, { cache: 'no-store' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
+    async function fetchWithTimeout(url, options) {
+      const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      let timer;
+      const deadline = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error('Сервер не ответил вовремя. Попробуй ещё раз.'));
+          if (controller) controller.abort();
+        }, 12000);
+      });
+      try {
+        const request = fetch(url, controller ? { ...options, signal: controller.signal } : options)
+          .catch(() => { throw new Error('Нет связи с сервером. Проверь подключение.'); })
+          .then(async (res) => {
+            if (res.ok) return res.json();
+            const body = await res.json().catch(() => null);
+            const err = new Error((body && body.error) || (
+              res.status >= 500 ? `Сервер временно недоступен (HTTP ${res.status}).` : `Ошибка HTTP ${res.status}.`
+            ));
+            err.status = res.status;
+            err.body = body;
+            throw err;
+          });
+        return await Promise.race([request, deadline]);
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
-    async function apiGetAdmin(pin) {
-      const res = await fetch(`${API}?view=admin&t=${Date.now()}`, {
+    function apiGetPublic() {
+      return fetchWithTimeout(`${API}?view=public&t=${Date.now()}`, { cache: 'no-store' });
+    }
+
+    function apiGetAdmin(pin) {
+      return fetchWithTimeout(`${API}?view=admin&t=${Date.now()}`, {
         cache: 'no-store',
         headers: { 'X-Admin-Pin': pin }
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || ('Ошибка ' + res.status));
-      return data;
     }
 
-    async function apiPostAdmin(payload) {
-      const res = await fetch(API, {
+    function apiPostAdmin(payload) {
+      return fetchWithTimeout(API, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1417,9 +1449,52 @@
         },
         body: JSON.stringify(payload)
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || ('Ошибка ' + res.status));
-      return data;
+    }
+
+    function clearAdminSession() {
+      sessionStorage.removeItem(PIN_KEY);
+      adminPin = '';
+      adminData = null;
+      renderedMatches = '';
+      document.getElementById('adminLoginPanel').style.display = 'flex';
+      document.getElementById('adminConsole').style.display = 'none';
+    }
+
+    function handleAdminError(err, pin) {
+      if ((err.status === 401 || err.status === 403) && pin === adminPin) clearAdminSession();
+      showToast(err.message, 'err');
+    }
+
+    async function runAdminAction(control, work, loginPin) {
+      if (control.disabled) return;
+      const button = control.tagName === 'BUTTON';
+      if (button) control.disabled = true;
+      const pin = adminPin;
+      const previous = adminAction || (pin && refreshInFlight);
+      const task = (async () => {
+        try {
+          await previous;
+          if (pin === adminPin && (pin || loginPin)) await work();
+        } catch (err) {
+          if (pin === adminPin) {
+            if (err.status === 409) await refreshAll(true);
+            handleAdminError(err, loginPin || pin);
+          }
+        } finally {
+          if (button) control.disabled = false;
+        }
+      })();
+      adminAction = task;
+      await task;
+      if (adminAction === task) adminAction = null;
+    }
+
+    async function saveAdmin(payload, onSaved) {
+      const pin = adminPin;
+      const data = await apiPostAdmin(payload);
+      if (pin !== adminPin) return;
+      if (onSaved) onSaved(data);
+      await refreshAll(true);
     }
 
     function renderPublic(data) {
@@ -1571,6 +1646,7 @@
     }
 
     function renderAdmin(data) {
+      const previous = adminData;
       adminData = data;
       document.getElementById('adminLoginPanel').style.display = 'none';
       document.getElementById('adminConsole').style.display = 'flex';
@@ -1597,19 +1673,24 @@
         }
       }
 
-      if (document.activeElement.id !== 'admRoundLabel') {
-        document.getElementById('admRoundLabel').value = st.gdRoundLabel || '';
-      }
-      if (document.activeElement.id !== 'admLevelId') {
-        document.getElementById('admLevelId').value = st.gdLevelId || '';
-      }
-      if (document.activeElement.id !== 'admNotes') {
-        document.getElementById('admNotes').value = st.gdNotes || '';
-      }
-      if (document.activeElement.id !== 'admPlayersText') {
-        document.getElementById('admPlayersText').value = (st.gdPlayers || []).join('\n');
+      for (const [id, value] of [
+        ['admRoundLabel', st.gdRoundLabel || ''],
+        ['admLevelId', st.gdLevelId || ''],
+        ['admNotes', st.gdNotes || ''],
+        ['admPlayersText', (st.gdPlayers || []).join('\n')]
+      ]) {
+        const field = document.getElementById(id);
+        if (!previous || (document.activeElement !== field && field.value === field.defaultValue)) {
+          field.value = value;
+        }
+        if (field.value === value) field.defaultValue = value;
       }
 
+      if (!previous || JSON.stringify(regs) !== JSON.stringify(previous.regs)) renderAdminRegs(regs);
+      renderAdminMatches(st.gdMatches || {}, st.gdLiveMatchId || '');
+    }
+
+    function renderAdminRegs(regs) {
       const regsEl = document.getElementById('adminRegsList');
       if (!regs.length) {
         regsEl.innerHTML = '<div class="empty-state">Записей пока нет</div>';
@@ -1624,29 +1705,28 @@
           </div>
         `).join('');
         regsEl.querySelectorAll('[data-del-reg]').forEach((btn) => {
-          btn.addEventListener('click', async () => {
-            const idx = Number(btn.dataset.delReg);
-            try {
-              await apiPostAdmin({ action: 'remove_reg', index: idx });
+          btn.addEventListener('click', () => {
+            const index = Number(btn.dataset.delReg);
+            const reg = regs[index];
+            const expected = [reg.id, reg.name, reg.tag, reg.joinedAt];
+            runAdminAction(btn, () => saveAdmin({ action: 'remove_reg', index, expected }, (data) => {
+              adminData.regs = data.regs;
+              renderAdminRegs(data.regs);
               showToast('Игрок убран из записи', 'ok');
-              await refreshAll(true);
-            } catch (err) {
-              showToast(err.message, 'err');
-            }
+            }));
           });
         });
       }
+    }
 
+    function renderAdminMatches(matches, liveMatchId) {
       const activeEl = document.activeElement;
-      const focusedMatchId = activeEl && activeEl.closest ? (activeEl.closest('[data-match-id]')?.dataset.matchId || '') : '';
-      const focusedField = activeEl && activeEl.dataset ? (activeEl.dataset.station !== undefined ? 'station' : (activeEl.dataset.score !== undefined ? 'score' : '')) : '';
-      const focusedValue = focusedField ? activeEl.value : '';
+      if (activeEl && activeEl.matches('[data-station], [data-score]')) return;
+      const signature = JSON.stringify([matches, liveMatchId]);
+      if (signature === renderedMatches) return;
 
       const matchesWrap = document.getElementById('adminMatchesWrap');
       matchesWrap.innerHTML = '';
-      const matches = st.gdMatches || {};
-
-      const liveMatchId = st.gdLiveMatchId || '';
 
       ROUNDS.forEach((round) => {
         const group = document.createElement('div');
@@ -1685,39 +1765,27 @@
             </div>
           `;
 
-          const saveMatch = async (patch) => {
-            try {
-              await apiPostAdmin({ action: 'set_match', matchId: id, ...patch });
-              await refreshAll(true);
-            } catch (err) {
-              showToast(err.message, 'err');
-            }
-          };
+          const saveMatch = (control, patch) => runAdminAction(control, () =>
+            saveAdmin({ action: 'set_match', matchId: id, ...patch })
+          );
 
-          box.querySelector('[data-live-toggle]').addEventListener('click', async () => {
-            try {
-              await apiPostAdmin({ action: 'set_live_match', matchId: isLive ? '' : id });
-              await refreshAll(true);
-            } catch (err) {
-              showToast(err.message, 'err');
-            }
+          box.querySelector('[data-live-toggle]').addEventListener('click', (e) => {
+            runAdminAction(e.currentTarget, () => saveAdmin({ action: 'set_live_match', matchId: isLive ? '' : id }));
           });
-          box.querySelector('[data-win-slot="p1"]').addEventListener('click', () => {
-            if (p1Disabled) return;
-            saveMatch({ winner: m.p1 });
+          box.querySelector('[data-win-slot="p1"]').addEventListener('click', (e) => {
+            saveMatch(e.currentTarget, { winner: m.p1 });
           });
-          box.querySelector('[data-win-slot="p2"]').addEventListener('click', () => {
-            if (p2Disabled) return;
-            saveMatch({ winner: m.p2 });
+          box.querySelector('[data-win-slot="p2"]').addEventListener('click', (e) => {
+            saveMatch(e.currentTarget, { winner: m.p2 });
           });
           box.querySelector('[data-station]').addEventListener('change', (e) => {
-            saveMatch({ station: e.target.value });
+            saveMatch(e.currentTarget, { station: e.currentTarget.value });
           });
           box.querySelector('[data-score]').addEventListener('change', (e) => {
-            saveMatch({ score: e.target.value });
+            saveMatch(e.currentTarget, { score: e.currentTarget.value });
           });
-          box.querySelector('[data-clear-win]').addEventListener('click', () => {
-            saveMatch({ winner: '', score: '' });
+          box.querySelector('[data-clear-win]').addEventListener('click', (e) => {
+            saveMatch(e.currentTarget, { winner: '', score: '' });
           });
 
           grid.appendChild(box);
@@ -1727,39 +1795,48 @@
         matchesWrap.appendChild(group);
       });
 
-      if (focusedMatchId && focusedField) {
-        const restore = matchesWrap.querySelector(`[data-match-id="${focusedMatchId}"] [data-${focusedField}]`);
-        if (restore) {
-          restore.value = focusedValue;
-          restore.focus();
-        }
-      }
+      renderedMatches = signature;
     }
 
-    async function refreshAll(includeAdmin = false) {
+    async function refreshPublic() {
       try {
-        const pub = await apiGetPublic();
-        renderPublic(pub);
-        setSyncState(true, 'живое обновление');
+        renderPublic(await apiGetPublic());
+        return true;
       } catch (err) {
-        setSyncState(false, 'нет связи');
-      }
-
-      if (includeAdmin && adminPin && activeView === 'admin') {
-        try {
-          const adm = await apiGetAdmin(adminPin);
-          renderAdmin(adm);
-        } catch (err) {
-          sessionStorage.removeItem(PIN_KEY);
-          adminPin = '';
-          document.getElementById('adminLoginPanel').style.display = 'flex';
-          document.getElementById('adminConsole').style.display = 'none';
-          showToast(err.message, 'err');
-        }
+        return false;
       }
     }
 
-    function switchView(name) {
+    async function refreshAdmin(pin) {
+      try {
+        const data = await apiGetAdmin(pin);
+        if (pin === adminPin && activeView === 'admin') renderAdmin(data);
+        return true;
+      } catch (err) {
+        if (pin !== adminPin || activeView !== 'admin') return true;
+        if (err.status === 401 || err.status === 403) handleAdminError(err, pin);
+        return false;
+      }
+    }
+
+    async function refreshAll(afterAction = false) {
+      if (adminAction && !afterAction) return false;
+      if (refreshInFlight) return refreshInFlight;
+      const pin = activeView === 'admin' ? adminPin : '';
+      refreshInFlight = (async () => {
+        const [publicOk, adminOk] = await Promise.all([refreshPublic(), pin ? refreshAdmin(pin) : true]);
+        const ok = publicOk && adminOk;
+        setSyncState(ok, !publicOk ? 'нет связи' : (!adminOk ? 'админка не обновилась' : 'живое обновление'));
+        return ok;
+      })();
+      try {
+        return await refreshInFlight;
+      } finally {
+        refreshInFlight = null;
+      }
+    }
+
+    async function switchView(name) {
       activeView = name;
       document.querySelectorAll('.seg-btn').forEach((b) => {
         const isOn = b.dataset.view === name;
@@ -1770,7 +1847,8 @@
         v.classList.toggle('active', v.id === 'view-' + name);
       });
       if (name === 'admin' && adminPin) {
-        refreshAll(true);
+        await refreshInFlight;
+        if (activeView === 'admin') refreshAll();
       }
     }
 
@@ -1790,31 +1868,30 @@
       });
     });
 
-    document.getElementById('refreshBtn').addEventListener('click', () => {
-      refreshAll(activeView === 'admin');
-      showToast('Обновлено');
+    document.getElementById('refreshBtn').addEventListener('click', async () => {
+      if (await refreshAll()) showToast('Обновлено');
     });
 
     document.getElementById('copyTourCmd').addEventListener('click', () => {
       copyText('/tour', 'Команда /tour скопирована');
     });
 
-    document.getElementById('adminLoginBtn').addEventListener('click', async () => {
-      const pin = document.getElementById('adminPinInput').value.trim();
+    document.getElementById('adminLoginBtn').addEventListener('click', (e) => {
+      const input = document.getElementById('adminPinInput');
+      const pin = input.value.trim();
       if (!pin) {
         showToast('Введи пароль организатора', 'err');
         return;
       }
-      try {
+      runAdminAction(e.currentTarget, async () => {
         const adm = await apiGetAdmin(pin);
         adminPin = pin;
         sessionStorage.setItem(PIN_KEY, pin);
-        document.getElementById('adminPinInput').value = '';
+        input.value = '';
         renderAdmin(adm);
+        setSyncState(true, 'живое обновление');
         showToast('Вход выполнен', 'ok');
-      } catch (err) {
-        showToast(err.message, 'err');
-      }
+      }, pin);
     });
 
     document.getElementById('adminPinInput').addEventListener('keydown', (e) => {
@@ -1822,114 +1899,99 @@
     });
 
     document.getElementById('adminLogoutBtn').addEventListener('click', () => {
-      sessionStorage.removeItem(PIN_KEY);
-      adminPin = '';
-      adminData = null;
-      document.getElementById('adminLoginPanel').style.display = 'flex';
-      document.getElementById('adminConsole').style.display = 'none';
+      clearAdminSession();
       showToast('Вы вышли');
     });
 
-    document.getElementById('saveMetaBtn').addEventListener('click', async () => {
-      try {
-        await apiPostAdmin({
-          action: 'update_gd_meta',
-          roundLabel: document.getElementById('admRoundLabel').value,
-          levelId: document.getElementById('admLevelId').value,
-          notes: document.getElementById('admNotes').value
-        });
+    document.getElementById('saveMetaBtn').addEventListener('click', (e) => {
+      const payload = {
+        action: 'update_gd_meta',
+        roundLabel: document.getElementById('admRoundLabel').value,
+        levelId: document.getElementById('admLevelId').value,
+        notes: document.getElementById('admNotes').value
+      };
+      runAdminAction(e.currentTarget, () => saveAdmin(payload, ({ state }) => {
+        updateAdminField('admRoundLabel', state.gdRoundLabel, payload.roundLabel);
+        updateAdminField('admLevelId', state.gdLevelId, payload.levelId);
+        updateAdminField('admNotes', state.gdNotes, payload.notes);
         showToast('Этап обновлён', 'ok');
-        await refreshAll(true);
-      } catch (err) {
-        showToast(err.message, 'err');
-      }
+      }));
     });
 
-    async function sendSyncCmd(cmd, label) {
-      try {
-        await apiPostAdmin({ action: 'sync_cmd', cmd, durationSec: 180 });
-        showToast(label, 'ok');
-        await refreshAll(true);
-      } catch (err) {
-        showToast(err.message, 'err');
-      }
+    function sendSyncCmd(button, cmd, label) {
+      runAdminAction(button, () => saveAdmin({ action: 'sync_cmd', cmd, durationSec: 180 }, () => showToast(label, 'ok')));
     }
-    document.getElementById('syncStartBtn').addEventListener('click', () => sendSyncCmd('start', 'Команда Старт 3:00 отправлена'));
-    document.getElementById('syncOtBtn').addEventListener('click', () => sendSyncCmd('ot', 'Команда +1:00 отправлена'));
-    document.getElementById('syncResetBtn').addEventListener('click', () => sendSyncCmd('reset', 'Команда Сброс отправлена'));
+    document.getElementById('syncStartBtn').addEventListener('click', (e) => sendSyncCmd(e.currentTarget, 'start', 'Команда Старт 3:00 отправлена'));
+    document.getElementById('syncOtBtn').addEventListener('click', (e) => sendSyncCmd(e.currentTarget, 'ot', 'Команда +1:00 отправлена'));
+    document.getElementById('syncResetBtn').addEventListener('click', (e) => sendSyncCmd(e.currentTarget, 'reset', 'Команда Сброс отправлена'));
 
-    document.getElementById('addRegBtn').addEventListener('click', async () => {
-      const name = document.getElementById('addRegName').value.trim();
-      const tag = document.getElementById('addRegTag').value.trim();
-      try {
-        await apiPostAdmin({ action: 'add_reg', name, tag });
-        document.getElementById('addRegName').value = '';
-        document.getElementById('addRegTag').value = '';
+    document.getElementById('addRegBtn').addEventListener('click', (e) => {
+      const nameField = document.getElementById('addRegName');
+      const tagField = document.getElementById('addRegTag');
+      const name = nameField.value;
+      const tag = tagField.value;
+      runAdminAction(e.currentTarget, () => saveAdmin({ action: 'add_reg', name: name.trim(), tag: tag.trim() }, () => {
+        if (nameField.value === name) nameField.value = '';
+        if (tagField.value === tag) tagField.value = '';
         showToast('Игрок добавлен в список', 'ok');
-        await refreshAll(true);
-      } catch (err) {
-        showToast(err.message, 'err');
-      }
+      }));
     });
 
-    document.getElementById('importSeqBtn').addEventListener('click', async () => {
-      const ok = await askConfirm('Загрузить в сетку?', 'Текущие результаты матчей сбросятся, первые 16 игроков из записи встанут в 1/8 по порядку.');
-      if (!ok) return;
-      try {
-        const res = await apiPostAdmin({ action: 'import_regs', shuffle: false });
-        showToast(`В сетке: ${res.importedCount} из 16`, 'ok');
-        await refreshAll(true);
-      } catch (err) {
-        showToast(err.message, 'err');
-      }
-    });
-
-    document.getElementById('importShuffleBtn').addEventListener('click', async () => {
-      const ok = await askConfirm('Перемешать и загрузить?', 'Текущие результаты матчей сбросятся, первые 16 игроков из записи встанут в пары 1/8 случайно.');
-      if (!ok) return;
-      try {
-        const res = await apiPostAdmin({ action: 'import_regs', shuffle: true });
-        showToast(`Случайно посеяно: ${res.importedCount} из 16`, 'ok');
-        await refreshAll(true);
-      } catch (err) {
-        showToast(err.message, 'err');
-      }
-    });
-
-    async function rebuildManual(shuffle) {
-      const ok = await askConfirm(
-        shuffle ? 'Перемешать 16 слотов?' : 'Пересобрать сетку?',
-        'Текущие результаты матчей сбросятся и сетка 1/8 заполнится из текстового поля.'
-      );
-      if (!ok) return;
-      const players = document.getElementById('admPlayersText').value
-        .split('\n')
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .slice(0, 16);
-      try {
-        await apiPostAdmin({ action: 'reset_bracket', players, shuffle });
-        showToast(shuffle ? 'Сетка перемешана' : 'Сетка пересобрана', 'ok');
-        await refreshAll(true);
-      } catch (err) {
-        showToast(err.message, 'err');
-      }
+    function updateAdminField(id, value, submittedValue) {
+      const field = document.getElementById(id);
+      if (field.value !== submittedValue) return;
+      field.value = value;
+      field.defaultValue = value;
     }
 
-    document.getElementById('savePlayersBtn').addEventListener('click', () => rebuildManual(false));
-    document.getElementById('shufflePlayersBtn').addEventListener('click', () => rebuildManual(true));
+    function importRegs(button, shuffle) {
+      runAdminAction(button, async () => {
+        const ok = await askConfirm(
+          shuffle ? 'Перемешать и загрузить?' : 'Загрузить в сетку?',
+          shuffle
+            ? 'Текущие результаты матчей сбросятся, первые 16 игроков из записи встанут в пары 1/8 случайно.'
+            : 'Текущие результаты матчей сбросятся, первые 16 игроков из записи встанут в 1/8 по порядку.'
+        );
+        if (!ok || !adminPin) return;
+        const submittedText = document.getElementById('admPlayersText').value;
+        await saveAdmin({ action: 'import_regs', shuffle }, (data) => {
+          updateAdminField('admPlayersText', data.state.gdPlayers.join('\n'), submittedText);
+          showToast(`${shuffle ? 'Случайно посеяно' : 'В сетке'}: ${data.importedCount} из 16`, 'ok');
+        });
+      });
+    }
+
+    document.getElementById('importSeqBtn').addEventListener('click', (e) => importRegs(e.currentTarget, false));
+    document.getElementById('importShuffleBtn').addEventListener('click', (e) => importRegs(e.currentTarget, true));
+
+    function rebuildManual(button, shuffle) {
+      runAdminAction(button, async () => {
+        const ok = await askConfirm(
+          shuffle ? 'Перемешать 16 слотов?' : 'Пересобрать сетку?',
+          'Текущие результаты матчей сбросятся и сетка 1/8 заполнится из текстового поля.'
+        );
+        if (!ok || !adminPin) return;
+        const submittedText = document.getElementById('admPlayersText').value;
+        const players = submittedText.split('\n').slice(0, 16);
+        await saveAdmin({ action: 'reset_bracket', players, shuffle }, (data) => {
+          updateAdminField('admPlayersText', data.state.gdPlayers.join('\n'), submittedText);
+          showToast(shuffle ? 'Сетка перемешана' : 'Сетка пересобрана', 'ok');
+        });
+      });
+    }
+
+    document.getElementById('savePlayersBtn').addEventListener('click', (e) => rebuildManual(e.currentTarget, false));
+    document.getElementById('shufflePlayersBtn').addEventListener('click', (e) => rebuildManual(e.currentTarget, true));
 
     function startPolling() {
       clearInterval(pollTimer);
       pollTimer = setInterval(() => {
-        if (document.visibilityState === 'visible') {
-          refreshAll(false);
-        }
+        if (document.visibilityState === 'visible') refreshAll();
       }, 5000);
     }
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') refreshAll(activeView === 'admin');
+      if (document.visibilityState === 'visible') refreshAll();
     });
 
     // Populate datalist presets for flexible group/laptop labels
@@ -1948,7 +2010,7 @@
         matches: {}
       }
     });
-    refreshAll(false);
+    refreshAll();
     startPolling();
   </script>
 </body>

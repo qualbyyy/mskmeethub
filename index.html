@@ -79,6 +79,7 @@
     }
 
     * {
+      -webkit-tap-highlight-color: transparent;
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -1962,7 +1963,7 @@
           <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
           <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
         </svg>
-        <span class="url-text" id="urlDisplay">https://mskmeethub.pages.dev/</span>
+        <span class="url-text" id="urlDisplay">https://moscow.qualby.ru/</span>
       </div>
     </div>
 
@@ -3619,16 +3620,33 @@
       console.error('Ошибка первичного рендера:', err);
     }
 
+    async function fetchWithTimeout(url, options) {
+      const controller = typeof AbortController === 'function' ? new AbortController() : null;
+      let timer;
+      const deadline = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error('Сервер не ответил вовремя.'));
+          if (controller) controller.abort();
+        }, 12000);
+      });
+      try {
+        const request = fetch(url, controller ? { ...options, signal: controller.signal } : options)
+          .then((res) => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          });
+        return await Promise.race([request, deadline]);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       // Загрузка свежего списка участников из базы бота в обход кэша
       const apiBase = (location.hostname.endsWith('.pages.dev') || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
         ? ''
         : 'https://mskmeethub.pages.dev';
-      fetch(apiBase + '/api/participants?t=' + Date.now(), { cache: 'no-store' })
-        .then(res => {
-          if (!res.ok) throw new Error('Status ' + res.status);
-          return res.json();
-        })
+      fetchWithTimeout(apiBase + '/api/participants?t=' + Date.now(), { cache: 'no-store' })
         .then(data => {
           if (Array.isArray(data)) {
             cachedParticipants = data;
