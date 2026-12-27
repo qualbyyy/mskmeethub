@@ -1771,20 +1771,60 @@
       100% { transform: translate(0, 0); color: #ffffff; }
     }
 
-    /* Финал после взрыва таймера: кот на экране */
+    /* Финал после взрыва таймера */
     html[data-status="event"] .cat-finale.visible {
-      display: flex;
+      display: block;
       position: fixed;
       inset: 0;
       z-index: 25;
       background: #030407;
+      overflow-y: auto;
+      animation: evCatReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .cat-finale-content {
+      display: flex;
+      min-height: 100%;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      gap: 16px;
+      gap: 12px;
       text-align: center;
-      animation: evCatReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .cat-finale-content .ev-tour-cta {
+      margin: 0;
+    }
+
+    .cat-roster {
+      width: min(100%, 520px);
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .cat-roster h2 {
+      font-family: var(--font-display);
+      font-size: 13px;
+    }
+
+    .cat-roster-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 14px;
+      list-style: none;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    .cat-roster-list:not(:empty), .cat-roster-empty {
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .cat-roster-empty {
+      color: var(--text-secondary);
     }
 
     @keyframes evCatReveal {
@@ -1805,8 +1845,8 @@
       display: block;
       width: 100%;
       height: auto;
-      max-height: 55vh;
-      object-fit: cover;
+      max-height: 32vh;
+      object-fit: contain;
     }
 
     .cat-caption {
@@ -2265,12 +2305,20 @@
 
   <!-- Финал после окончания таймера в режиме event -->
   <div class="cat-finale" id="catFinale">
-    <div class="cat-frame">
-      <img id="catFinaleImg" src="assets/event-cat.jpg" alt="кот">
+    <div class="cat-finale-content">
+      <div class="cat-frame">
+        <img id="catFinaleImg" src="assets/event-cat.jpg" alt="кот">
+      </div>
+      <div class="cat-caption" id="catFinaleTitle">СХОДКА НАЧАЛАСЬ</div>
+      <div class="cat-sub" id="catFinaleSub">ТЦ Мандарин (м. Пятницкое шоссе) &bull; фудкорт &bull; @mskmeethub</div>
+      <a class="ev-tour-cta" href="tournament.html">Турнир по GD &rarr;</a>
+      <section class="cat-roster" aria-labelledby="catRosterTitle">
+        <h2 id="catRosterTitle">Участники сходки</h2>
+        <ul class="cat-roster-list" id="catRosterList" role="list"></ul>
+        <p class="cat-roster-empty" id="catRosterEmpty">Список участников пока недоступен</p>
+      </section>
+      <button class="cat-back-btn" type="button" onclick="restoreEventWindow()">вернуть окно</button>
     </div>
-    <div class="cat-caption" id="catFinaleTitle">СХОДКА НАЧАЛАСЬ</div>
-    <div class="cat-sub" id="catFinaleSub">ТЦ Мандарин (м. Пятницкое шоссе) &bull; фудкорт &bull; @mskmeethub</div>
-    <button class="cat-back-btn" type="button" onclick="restoreEventWindow()">вернуть окно</button>
   </div>
 
   <script>
@@ -2310,6 +2358,7 @@
     let countdownInterval = null;
     let liveElapsedInterval = null;
     let cachedParticipants = null;
+    let participantsRequest = null;
 
     function normalizeStatus(raw) {
       return normalizeMeetupStatus(raw);
@@ -2662,6 +2711,15 @@
         }
       }
 
+      if (st === 'event') {
+        const rosterTitle = document.getElementById('catRosterTitle');
+        const rosterList = document.getElementById('catRosterList');
+        const rosterEmpty = document.getElementById('catRosterEmpty');
+        rosterTitle.textContent = participants.length ? `Участники сходки (${participants.length})` : 'Участники сходки';
+        rosterList.innerHTML = participants.map(p => `<li>${formatParticipantName(p, true)}</li>`).join('');
+        rosterEmpty.hidden = participants.length > 0;
+      }
+
       // Таблица участников (вкладка 2)
       const pBody = document.getElementById('participantsTableBody');
       if (pBody) {
@@ -2943,6 +3001,8 @@
       rafId: null,
       timerId: null,
       fxTimeoutId: null,
+      blastTimeoutId: null,
+      finaleTimeoutId: null,
       intensity: 0,
       exploded: false,
       audioEl: null,
@@ -3144,7 +3204,7 @@
       if (win) win.classList.add('pre-explode');
       playEventThunder(1.0);
 
-      setTimeout(() => {
+      eventState.blastTimeoutId = setTimeout(() => {
         if (win) {
           win.classList.remove('pre-explode');
           win.classList.add('exploded');
@@ -3172,7 +3232,7 @@
         }
       }, 650);
 
-      setTimeout(() => {
+      eventState.finaleTimeoutId = setTimeout(() => {
         if (cat) cat.classList.add('visible');
       }, 1150);
     }
@@ -3188,6 +3248,9 @@
       if (eventState.rafId) cancelAnimationFrame(eventState.rafId);
       if (eventState.timerId) clearInterval(eventState.timerId);
       if (eventState.fxTimeoutId) clearTimeout(eventState.fxTimeoutId);
+      clearTimeout(eventState.blastTimeoutId);
+      clearTimeout(eventState.finaleTimeoutId);
+      window.restoreEventWindow();
       eventState.rafId = null;
       eventState.timerId = null;
       eventState.fxTimeoutId = null;
@@ -3329,6 +3392,8 @@
       if (!isNaN(testDays) && testDays >= 0) {
         targetMs = Date.now() + testDays * 86400000;
       }
+      if (testExplode) targetMs = Date.now();
+      let explosionAt = null;
 
       function renderFlapString(elId, text, dim) {
         const el = document.getElementById(elId);
@@ -3390,7 +3455,11 @@
 
         if (diff <= 0) {
           renderFlapString('flapRemTime', '000:00:00:00', false);
-          if (!eventState.exploded) runEventExplosion();
+          if (explosionAt === null) {
+            explosionAt = now.getTime() + 5000;
+            refreshParticipants();
+          }
+          if (!eventState.exploded && now.getTime() >= explosionAt) runEventExplosion();
           return;
         }
 
@@ -3404,10 +3473,6 @@
 
       tickEventCountdown();
       eventState.timerId = setInterval(tickEventCountdown, 100);
-
-      if (testExplode) {
-        setTimeout(() => runEventExplosion(), 700);
-      }
 
       // 4. Canvas-эффекты (пепел, кометы, молнии, осколки)
       const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3641,12 +3706,13 @@
       }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    function refreshParticipants() {
+      if (participantsRequest) return;
       // Загрузка свежего списка участников из базы бота в обход кэша
       const apiBase = (location.hostname.endsWith('.pages.dev') || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
         ? ''
         : 'https://mskmeethub.pages.dev';
-      fetchWithTimeout(apiBase + '/api/participants?t=' + Date.now(), { cache: 'no-store' })
+      participantsRequest = fetchWithTimeout(apiBase + '/api/participants?t=' + Date.now(), { cache: 'no-store' })
         .then(data => {
           if (Array.isArray(data)) {
             cachedParticipants = data;
@@ -3655,8 +3721,14 @@
         })
         .catch(err => {
           console.log('Используется встроенный список участников:', err);
+        })
+        .finally(() => {
+          participantsRequest = null;
         });
+    }
 
+    window.addEventListener('DOMContentLoaded', () => {
+      refreshParticipants();
       if (window.location.hash === '#participants') {
         switchTab('tab-participants', null);
       } else if (window.location.hash === '#info') {
