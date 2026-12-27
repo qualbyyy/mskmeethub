@@ -131,7 +131,7 @@ function renderCalendar(animate = false) {
         <h2 id="featured-title">${escape(featured.title)}</h2>
         <p>${escape(featured.place || featured.description)}</p>
         ${featured.status === "open" ? '<p class="hero-registration">Запись открыта</p>' : ""}
-        <div class="actions">${link(featured.href, "Подробнее")}</div>
+        <div class="actions">${link(eventURL(featured), "Подробнее")}</div>
       </div>
     </section>
     <section class="section calendar" id="calendar" aria-labelledby="calendar-title">
@@ -165,7 +165,7 @@ function renderCalendar(animate = false) {
 }
 
 function renderDetail() {
-  const event = catalog?.events?.[0];
+  const event = legacy.find(item => item.id === eventId()) || catalog?.events?.[0];
   if (!event) {
     main.innerHTML = `<section class="event-detail view-enter">
       <a class="back" href="./#calendar">← К календарю</a>
@@ -223,7 +223,10 @@ function renderDetail() {
         ${active
           ? `<div class="aside-cta">${link(event.mini || group, event.mini ? "Открыть в Telegram" : "Чат сообщества", true)}
              <p class="muted compact">Запись, очередь и список участников доступны в мини-аппе Telegram.</p></div>`
-          : `<p class="muted compact">Запись на эту встречу закрыта.</p>`}
+          : event.status === "planned"
+            ? `<div class="aside-cta">${link(group, "Чат сообщества", true)}
+               <p class="muted compact">Следите за анонсом точного места и времени в чате сообщества.</p></div>`
+            : `<p class="muted compact">Запись на эту встречу закрыта.</p>`}
       </aside>
     </div>
   </section>`;
@@ -369,14 +372,18 @@ async function load(quiet = false) {
     message = "";
     render();
   }
-  if (rules) {
+  const localEvent = eventId() && legacy.find(item => item.id === eventId());
+  if (rules || localEvent) {
     if (session() && !me) {
       api("me", { session: session() }).then(profile => {
         if (run !== generation) return;
         me = profile;
         render();
       }).catch(err => {
-        if (err?.status === 401) sessionStorage.removeItem(sessionKey);
+        if (err?.status === 401) {
+          sessionStorage.removeItem(sessionKey);
+          me = null;
+        }
       });
     }
     return;

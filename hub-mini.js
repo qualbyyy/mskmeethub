@@ -251,6 +251,7 @@ function moderation(item) {
 function eventPage() {
   main.innerHTML = `<section class="event-detail"><a class="back" href="#events">← К событиям</a>${line()}
     ${event ? detailInfo(event) + notice(event.reason) + memberNotice() +
+      (event.status === "planned" ? `<div class="actions">${linkToGroup()}</div>` : "") +
       (event.invitations ? invitations(event) : "") + registration(event) + organizers(event) + moderation(event) +
       (event.roles?.author && ["draft", "expired", "changes", "rejected"].includes(event.status) ?
         `<div class="actions"><a class="btn primary" href="#form/${event.id}">${event.status === "rejected" ? "Скопировать заявку" : "Продолжить заявку"}</a></div>` : "") : ""}
@@ -372,11 +373,16 @@ async function load(reset = false) {
       event = result;
     }
     if (["event", "form"].includes(section) && id) {
-      let detail;
-      if (session && hasMember()) detail = await apiGet("event", id);
-      else detail = (await api("calendar", { id })).events[0];
-      if (run !== generation) return;
-      event = detail;
+      const localItem = legacy.find(item => item.id === id);
+      if (localItem) {
+        event = localItem;
+      } else {
+        let detail;
+        if (session && hasMember()) detail = await apiGet("event", id);
+        else detail = (await api("calendar", { id })).events[0];
+        if (run !== generation) return;
+        event = detail;
+      }
     }
     if (section === "manage" && me?.roles?.mod) {
       const data = await apiGet("manage");

@@ -217,7 +217,7 @@ export function legacyEvents(data) {
       starts: Date.parse(`${data.anniversary.date}T12:00:00+03:00`) / 1000,
       dateLabel: new Intl.DateTimeFormat("ru-RU", { dateStyle: "full", timeZone: "Europe/Moscow" })
         .format(Date.parse(`${data.anniversary.date}T12:00:00+03:00`)),
-      description: "Адрес и время сбора объявим позже.", href: "./meetup.html"
+      description: "Адрес и время сбора объявим позже."
     }
   ];
   if (activeLegacy) {
@@ -226,7 +226,7 @@ export function legacyEvents(data) {
       status: data.status === "active" ? "started" : "open",
       starts: Date.parse(activeLegacy.targetTime || data.upcoming.targetTime) / 1000,
       dateLabel: activeLegacy.dateText || activeLegacy.startedText, place: activeLegacy.location?.place,
-      description: activeLegacy.location?.description, href: "./meetup.html"
+      description: activeLegacy.location?.description
     });
   }
   return legacy;
