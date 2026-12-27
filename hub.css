@@ -152,6 +152,8 @@ p { overflow-wrap: anywhere; }
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--paper);
+  overflow: hidden;
+  touch-action: pan-y;
 }
 .month-toolbar {
   display: grid;
@@ -198,9 +200,15 @@ p { overflow-wrap: anywhere; }
 .calendar-day:not(.has-event):hover > span { background: var(--blush); color: var(--wine); }
 .calendar-day.has-event > span { color: var(--wine); background: #f4e3ea; font-weight: 600; }
 .calendar-day.has-event.is-official > span { background: var(--wine); color: #fff; }
+.calendar-day.has-event.is-past > span { background: #efe7ea; color: var(--muted); font-weight: 550; }
+.calendar-day.has-event.is-official.is-past > span { background: #c59aa6; color: #fff; }
 .calendar-day.has-event:hover > span { background: #e8cdd8; }
 .calendar-day.has-event.is-official:hover > span { background: var(--deep); color: #fff; }
 .calendar-day[aria-pressed="true"] > span { background: var(--deep); color: #fff; box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--wine); }
+.month-grid.slide-next { animation: slideNext .22s cubic-bezier(.22, 1, .36, 1); }
+.month-grid.slide-prev { animation: slidePrev .22s cubic-bezier(.22, 1, .36, 1); }
+@keyframes slideNext { from { opacity: .45; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@keyframes slidePrev { from { opacity: .45; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
 .calendar-legend {
   display: flex; align-items: center; gap: 16px;
   margin-top: 10px; padding: 10px 6px 0; border-top: 1px solid #f2e8ec;

@@ -2,6 +2,7 @@ import { api, bindBugReport, button, card, escape, formatDate, infoDate, kinds, 
 
 const sessionKey = "hub.web.session";
 const attemptKey = "hub.web.login";
+const profileKey = "hub.web.me";
 const params = new URLSearchParams(location.search);
 const group = "https://t.me/mskmeethub";
 const legacy = legacyEvents(MEETUP_DATA);
@@ -10,9 +11,16 @@ const filterNames = { all: "Все", official: "Сходки", meet: "Встре
 let filter = "all";
 let month = "";
 let day = "";
+let monthDir = 0;
 let catalog;
-let me;
+let me = (() => {
+  try {
+    const raw = (localStorage.getItem(sessionKey) || sessionStorage.getItem(sessionKey)) && localStorage.getItem(profileKey);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+})();
 let message = "";
+let accountLoading = false;
 let pollTimer;
 let polling = false;
 let generation = 0;
@@ -34,6 +42,14 @@ const saveSession = value => {
 const clearSession = () => {
   try { localStorage.removeItem(sessionKey); } catch { /* fallback */ }
   try { sessionStorage.removeItem(sessionKey); } catch { /* fallback */ }
+  try { localStorage.removeItem(profileKey); } catch { /* fallback */ }
+};
+const saveProfile = profile => {
+  me = profile;
+  try {
+    if (profile) localStorage.setItem(profileKey, JSON.stringify(profile));
+    else localStorage.removeItem(profileKey);
+  } catch { /* quota */ }
 };
 const attempt = () => {
   try { return JSON.parse(sessionStorage.getItem(attemptKey)); }
@@ -80,9 +96,10 @@ function monthGrid(value, events, today) {
   const byDate = new Map();
   for (const event of events) {
     const date = dateOf(event);
-    const entry = byDate.get(date) || { count: 0, official: false };
+    const entry = byDate.get(date) || { count: 0, official: false, upcoming: false };
     entry.count += 1;
     if (event.kind === "official") entry.official = true;
+    if (!["past", "cancelled"].includes(event.status)) entry.upcoming = true;
     byDate.set(date, entry);
   }
   const weeks = Array.from({ length: Math.ceil((offset + end) / 7) }, (_, week) =>
@@ -92,19 +109,21 @@ function monthGrid(value, events, today) {
       const date = `${value}-${String(number).padStart(2, "0")}`;
       const entry = byDate.get(date);
       const current = date === today ? 'aria-current="date"' : "";
-      return `<td><button type="button" class="calendar-day${entry ? " has-event" : ""}${entry?.official ? " is-official" : ""}" data-action="day:${date}" aria-pressed="${date === day}"
+      const pastClass = entry && !entry.upcoming ? " is-past" : "";
+      return `<td><button type="button" class="calendar-day${entry ? " has-event" : ""}${entry?.official ? " is-official" : ""}${pastClass}" data-action="day:${date}" aria-pressed="${date === day}"
             aria-label="${escape(fullDayLabel.format(new Date(date)))}. ${entry ? `${entry.official ? "Сходка. " : ""}Событий: ${entry.count}` : "Событий нет"}" ${current}><span>${number}</span></button></td>`;
     }).join("")}</tr>`
   ).join("");
   const weekdays = [["Пн", "Понедельник"], ["Вт", "Вторник"], ["Ср", "Среда"], ["Чт", "Четверг"],
     ["Пт", "Пятница"], ["Сб", "Суббота"], ["Вс", "Воскресенье"]];
+  const slideClass = monthDir > 0 ? " slide-next" : monthDir < 0 ? " slide-prev" : "";
   return `<div class="month-panel" data-month="${value}">
     <div class="month-toolbar">
       <button type="button" class="month-step" data-action="month:-1" aria-label="Предыдущий месяц"><span class="chevron" aria-hidden="true"></span></button>
       <h3 id="month-title">${escape(monthLabel.format(first))}</h3>
       <button type="button" class="month-step" data-action="month:1" aria-label="Следующий месяц"><span class="chevron" aria-hidden="true"></span></button>
     </div>
-    <table class="month-grid" aria-labelledby="month-title">
+    <table class="month-grid${slideClass}" aria-labelledby="month-title">
       <thead><tr>${weekdays.map(([short, name]) => `<th scope="col" aria-label="${name}">${short}</th>`).join("")}</tr></thead>
       <tbody>${weeks}</tbody>
     </table>
@@ -121,7 +140,7 @@ function renderCalendar(animate = false) {
   const today = calendarDate.format(Date.now());
   const visible = all.filter(event => {
     const past = ["past", "cancelled"].includes(event.status);
-    return filter === "past" ? past : !past && (filter === "all" || event.kind === filter);
+    return filter === "past" ? past : (filter === "all" || event.kind === filter);
   }).sort((a, b) => (dateOf(a) || "9999").localeCompare(dateOf(b) || "9999") || (a.starts || 0) - (b.starts || 0));
   const currentMonth = calendarMonth(visible, today);
   const dated = visible.filter(event => dateOf(event).startsWith(currentMonth));
@@ -276,7 +295,9 @@ function renderAccount() {
       <div class="actions"><a class="btn primary" href="${escape(safeAuthUrl(pending.url))}" target="_blank" rel="noopener noreferrer">Открыть Telegram</a>
         ${button("abort", "Начать заново", "secondary")}</div></div>`;
   } else if (session()) {
-    content = `<div class="actions">${button("retry", "Обновить")}${button("logout", "Выйти", "secondary")}</div>`;
+    content = accountLoading
+      ? `<p class="muted">Загружаем кабинет…</p>`
+      : `<div class="actions">${button("retry", "Обновить")}${button("logout", "Выйти", "secondary")}</div>`;
   } else {
     content = `<div class="account-guest stack"><p>${proposeIntent
       ? "Чтобы предложить свою встречу, войдите через Telegram. После подтверждения откроется форма заявки."
@@ -392,34 +413,43 @@ async function load(quiet = false) {
     if (session() && !me) {
       api("me", { session: session() }).then(profile => {
         if (run !== generation) return;
-        me = profile;
+        saveProfile(profile);
         render();
       }).catch(err => {
         if (err?.status === 401) {
           clearSession();
-          me = null;
+          saveProfile(null);
         }
       });
     }
     return;
   }
+  if (account && session()) {
+    accountLoading = true;
+    if (!quiet && !me) render();
+  }
   try {
     const result = account ? (session() ? await api("me", { session: session() }) : null)
       : await api("calendar", { id: eventId() });
     if (run !== generation) return;
-    if (account) me = result;
-    else {
+    if (account) {
+      accountLoading = false;
+      saveProfile(result);
+    } else {
       if (quiet && JSON.stringify(catalog?.events) === JSON.stringify(result.events)) return;
       catalog = result;
-      if (session() && !me) {
+      if (session()) {
         api("me", { session: session() }).then(profile => {
           if (run !== generation) return;
-          me = profile;
-          render();
+          if (JSON.stringify(me) !== JSON.stringify(profile)) {
+            saveProfile(profile);
+            render();
+          }
         }).catch(err => {
           if (err?.status === 401) {
             clearSession();
-            me = null;
+            saveProfile(null);
+            render();
           }
         });
       }
@@ -427,9 +457,10 @@ async function load(quiet = false) {
     message = "";
   } catch (error) {
     if (run !== generation || quiet) return;
+    if (account) accountLoading = false;
     if (account && error.status === 401) {
       clearSession();
-      me = null;
+      saveProfile(null);
     }
     message = error.message;
   }
@@ -462,16 +493,20 @@ main.addEventListener("click", async event => {
   if (action.startsWith("month:") || action.startsWith("day:") || action === "calendar-reset") {
     const currentMonth = main.querySelector(".month-panel").dataset.month;
     if (action.startsWith("month:")) {
+      const delta = Number(action.slice(6));
       const date = monthDate(currentMonth);
-      date.setUTCMonth(date.getUTCMonth() + Number(action.slice(6)));
+      date.setUTCMonth(date.getUTCMonth() + delta);
       month = date.toISOString().slice(0, 7);
       day = "";
+      monthDir = delta;
     } else {
       month = currentMonth;
       const chosen = action === "calendar-reset" ? "" : action.slice(4);
       day = day === chosen ? "" : chosen;
+      monthDir = 0;
     }
     render();
+    monthDir = 0;
     const target = main.querySelector(`[data-action="${action}"]`) || main.querySelector(".calendar-day.has-event");
     target?.focus({ preventScroll: true });
     return;
@@ -518,6 +553,32 @@ main.addEventListener("click", async event => {
     render();
   }
 });
+
+let touchStartX = 0;
+let touchStartY = 0;
+main.addEventListener("touchstart", event => {
+  if (!event.target.closest(".month-panel") || event.touches.length !== 1) return;
+  touchStartX = event.touches[0].clientX;
+  touchStartY = event.touches[0].clientY;
+}, { passive: true });
+main.addEventListener("touchend", event => {
+  if (!touchStartX || !event.target.closest(".month-panel") || !event.changedTouches.length) return;
+  const dx = event.changedTouches[0].clientX - touchStartX;
+  const dy = event.changedTouches[0].clientY - touchStartY;
+  touchStartX = 0;
+  touchStartY = 0;
+  if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+  const panel = main.querySelector(".month-panel");
+  if (!panel) return;
+  const delta = dx < 0 ? 1 : -1;
+  const date = monthDate(panel.dataset.month);
+  date.setUTCMonth(date.getUTCMonth() + delta);
+  month = date.toISOString().slice(0, 7);
+  day = "";
+  monthDir = delta;
+  render();
+  monthDir = 0;
+}, { passive: true });
 
 window.addEventListener("hashchange", () => {
   clearTimeout(pollTimer);
