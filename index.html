@@ -4,54 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>mskmeetsgmd &bull; сходка москва</title>
-  <meta name="description" content="Последняя сходка московских гдшеров в этом году — ТЦ Мандарин (м. Пятницкое шоссе), 27 декабря 2026 в 14:00.">
-  <meta name="theme-color" content="#03050a">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://moscow.qualby.ru/">
-  <meta property="og:title" content="КОНЕЦ СВЕТА В МИТИНО • 27 декабря 14:00">
-  <meta property="og:description" content="Последняя сходка московских гдшеров в этом году — ТЦ Мандарин (м. Пятницкое шоссе).">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2303050a' stroke='%233b82f6' stroke-width='2.5'/%3E%3Cline x1='16' y1='16' x2='16' y2='7' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round'/%3E%3Cline x1='16' y1='16' x2='22' y2='16' stroke='%234f8cff' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%233b82f6'/%3E%3C/svg%3E">
-  
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..600;1,400..600&display=swap" rel="stylesheet">
 
   <style>
-    @font-face {
-      font-family: 'Unbounded';
-      font-style: normal;
-      font-weight: 700 900;
-      font-display: swap;
-      src: url('assets/unbounded-cyrillic.woff2') format('woff2');
-      unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-    }
-
-    @font-face {
-      font-family: 'Unbounded';
-      font-style: normal;
-      font-weight: 700 900;
-      font-display: swap;
-      src: url('assets/unbounded-latin.woff2') format('woff2');
-      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-    }
-
-    @font-face {
-      font-family: 'Onest';
-      font-style: normal;
-      font-weight: 400 600;
-      font-display: swap;
-      src: url('assets/onest-cyrillic.woff2') format('woff2');
-      unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-    }
-
-    @font-face {
-      font-family: 'Onest';
-      font-style: normal;
-      font-weight: 400 600;
-      font-display: swap;
-      src: url('assets/onest-latin.woff2') format('woff2');
-      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-    }
     :root {
       /* Благородная красновато-кремовая гамма в духе герба Москвы */
       --bg: #f5eceb;
@@ -65,22 +23,22 @@
       --text-main: #2a1e1f;
       --text-secondary: #665052;
       --text-tertiary: #8c7375;
-      
+
       /* Московский рубиновый цвет */
       --accent: #9b1c20;
       --accent-soft: #b5272c;
       --accent-subtle: #fbeeed;
       --pill-bg: #f4e6e6;
       --pill-border: #e6cece;
-      
+
       --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
       --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, monospace;
       --radius: 6px;
     }
 
     * {
-      -webkit-tap-highlight-color: transparent;
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
       margin: 0;
       padding: 0;
     }
@@ -934,6 +892,13 @@
 
       .browser-top {
         cursor: default;
+        gap: 8px;
+        padding-inline: 8px;
+      }
+
+      .browser-tab {
+        gap: 4px;
+        padding-inline: 7px;
       }
 
       .browser-content {
@@ -955,70 +920,6 @@
       }
     }
 
-    /* Пасхалка: окно митино.pdf */
-    .easter-window {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 380px;
-      max-width: 90vw;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      animation: popIn 0.18s ease-out;
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: translate(-50%, -46%) scale(0.96); }
-      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-    }
-
-    .easter-header {
-      background: var(--tab-bar-bg);
-      border-bottom: 1px solid var(--border);
-      padding: 7px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      user-select: none;
-    }
-
-    .easter-title {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-secondary);
-      text-transform: lowercase;
-    }
-
-    .easter-close {
-      cursor: pointer;
-      color: var(--text-tertiary);
-      font-size: 14px;
-      line-height: 1;
-      padding: 2px 4px;
-      border-radius: 3px;
-    }
-
-    .easter-close:hover {
-      color: var(--accent);
-      background: var(--accent-subtle);
-    }
-
-    .easter-body {
-      padding: 28px 20px;
-      text-align: center;
-      font-size: 15px;
-      color: var(--text-main);
-      font-family: var(--font-serif);
-      font-style: italic;
-    }
-
     /* Мгновенная раскладка состояний до первого рендера страницы (защита от FOUC/мигания) */
     #stateUpcomingSection,
     #stateActiveSection,
@@ -1035,857 +936,6 @@
     html[data-status="none"] #stateNoneSection {
       display: flex !important;
     }
-
-    /* ========================================================================
-       РЕЖИМ EVENT: ЧЁРНО-СИНЯЯ ТЕМА «КОНЕЦ СВЕТА» + МОНУМЕНТАЛЬНЫЙ ФИНАЛ
-       (изолировано под html[data-status="event"], не затрагивает обычный сайт)
-       ======================================================================== */
-    .event-bg-vignette,
-    #eventFxCanvas,
-    .event-bell-flash,
-    .audio-toggle-btn,
-    .event-top-bar,
-    .event-overview-panel,
-    .cat-finale {
-      display: none;
-    }
-
-    html[data-status="event"] {
-      --bg: #04060a;
-      --window-bg: #080b12;
-      --tab-bar-bg: #05080f;
-      --tab-inactive: #0c111d;
-      --tab-active: #080b12;
-      --border: #17233b;
-      --border-dark: #223557;
-      --card-bg: #0c1220;
-      --text-main: #f1f5ff;
-      --text-secondary: #8ea4c8;
-      --text-tertiary: #52678a;
-      --accent: #2563eb;
-      --accent-soft: #4f8cff;
-      --accent-subtle: rgba(37, 99, 235, 0.14);
-      --pill-bg: #0c1220;
-      --pill-border: #17233b;
-      --font-display: 'Unbounded', system-ui, -apple-system, sans-serif;
-      --font-serif: 'Onest', system-ui, -apple-system, sans-serif;
-    }
-
-    html[data-status="event"] .event-bg-vignette {
-      display: block;
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background:
-        radial-gradient(ellipse 70% 45% at 50% 0%, rgba(37, 99, 235, 0.16) 0%, transparent 70%),
-        radial-gradient(circle at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.82) 100%);
-    }
-
-    html[data-status="event"] #eventFxCanvas {
-      display: block;
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    html[data-status="event"] .event-bell-flash {
-      display: block;
-      position: fixed;
-      inset: 0;
-      background: rgba(37, 99, 235, 0.24);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 30;
-    }
-
-    html[data-status="event"] .event-bell-flash.active {
-      animation: eventFlashOut 0.55s ease-out forwards;
-    }
-
-    html[data-status="event"] .event-bell-flash.blast {
-      background: #e0edff;
-      animation: eventBlastFlash 0.9s ease-out forwards;
-    }
-
-    @keyframes eventFlashOut {
-      0% { opacity: 1; }
-      100% { opacity: 0; }
-    }
-
-    @keyframes eventBlastFlash {
-      0% { opacity: 1; }
-      35% { opacity: 0.95; }
-      100% { opacity: 0; }
-    }
-
-    /* В режиме event: полноэкранная композиция в духе Doomsdale Clock (без окна браузера) */
-    html[data-status="event"] body {
-      align-items: stretch;
-      justify-content: flex-start;
-      padding: 0;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    html[data-status="event"] .browser-window {
-      position: relative !important;
-      left: auto !important;
-      top: auto !important;
-      width: 100%;
-      max-width: none;
-      min-height: 100vh;
-      max-height: none;
-      background: transparent;
-      border: none;
-      border-radius: 0;
-      box-shadow: none;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    html[data-status="event"] .browser-top,
-    html[data-status="event"] .browser-toolbar,
-    html[data-status="event"] .window-bottom,
-    html[data-status="event"] .event-top-bar {
-      display: none !important;
-    }
-
-    html[data-status="event"] .browser-content {
-      padding: 0;
-      overflow: visible;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    html[data-status="event"] #tab-overview.active {
-      flex: 1;
-      min-height: 100vh;
-    }
-
-    html[data-status="event"] #tab-participants.active,
-    html[data-status="event"] #tab-rules.active {
-      max-width: 720px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 84px 24px 40px;
-      position: relative;
-      z-index: 12;
-    }
-
-    /* Кнопка возврата на главный экран часов со вкладок участники/информация */
-    .ev-subpage-back {
-      display: none;
-    }
-
-    html[data-status="event"] .ev-subpage-back {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: none;
-      border: none;
-      border-bottom: 1px solid var(--border);
-      padding: 0 0 6px;
-      margin-bottom: 12px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--accent-soft);
-      cursor: pointer;
-      width: fit-content;
-    }
-
-    html[data-status="event"] .ev-subpage-back:hover {
-      color: #ffffff;
-      border-bottom-color: var(--accent-soft);
-    }
-
-    /* Главная сцена Doomsdale Clock */
-    html[data-status="event"] .event-overview-panel {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: flex-start;
-      text-align: left;
-      position: relative;
-      width: 100%;
-      min-height: 100vh;
-      padding: 36px 44px 32px;
-      gap: 24px;
-      overflow: hidden;
-    }
-
-    /* Левый верхний угол: массивный заголовок + иконки управления как на Doomsdale Clock */
-    .ev-corner-top {
-      position: relative;
-      z-index: 12;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 10px;
-      max-width: 520px;
-    }
-
-    .ev-title-lockup {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 0;
-    }
-
-    .ev-title-line1,
-    .ev-title-line2 {
-      font-family: var(--font-display);
-      font-weight: 900;
-      text-transform: uppercase;
-      color: #ffffff;
-      line-height: 0.96;
-      letter-spacing: -0.04em;
-      white-space: nowrap;
-    }
-
-    .ev-title-line1 {
-      font-size: clamp(26px, 3.85vw, 54px);
-    }
-
-    .ev-title-row2 {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: nowrap;
-    }
-
-    .ev-title-line2 {
-      font-size: clamp(26px, 3.85vw, 54px);
-      color: #ffffff;
-    }
-
-    .ev-icon-strip {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      padding-top: 2px;
-    }
-
-    .ev-icon-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 3px;
-      background: transparent;
-      border: none;
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: color 0.15s ease, transform 0.12s ease;
-    }
-
-    .ev-icon-btn:hover {
-      color: #ffffff;
-      transform: translateY(-1px);
-    }
-
-    .ev-icon-btn.is-playing {
-      color: var(--accent-soft);
-    }
-
-    .ev-icon-btn svg {
-      width: 18px;
-      height: 18px;
-      display: block;
-    }
-
-    .ev-subtitle {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    .ev-tour-cta {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 12px;
-      padding: 13px 20px;
-      border-radius: 999px;
-      background: #2563eb;
-      color: #f4f7ff;
-      font-family: var(--font-display);
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      text-decoration: none;
-      box-shadow: 0 8px 28px rgba(37, 99, 235, 0.34);
-      transition: transform 0.14s ease, filter 0.16s ease, box-shadow 0.16s ease;
-      -webkit-tap-highlight-color: transparent;
-      width: fit-content;
-      max-width: 100%;
-    }
-    .ev-tour-cta:hover {
-      filter: brightness(1.09);
-      box-shadow: 0 10px 34px rgba(59, 130, 246, 0.45);
-      transform: translateY(-1px);
-    }
-    .ev-tour-cta:active {
-      transform: scale(0.97);
-    }
-    .ev-tour-cta svg {
-      width: 17px;
-      height: 17px;
-      flex-shrink: 0;
-    }
-    .ev-tour-cta-meta {
-      font-family: var(--font-ui, 'Onest', sans-serif);
-      font-size: 12px;
-      font-weight: 500;
-      opacity: 0.88;
-      white-space: nowrap;
-    }
-
-    /* Средняя зона левой колонки: участники шрифтом Unbounded */
-    .ev-roster-block {
-      position: relative;
-      z-index: 12;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 10px;
-      max-width: 440px;
-      width: 100%;
-      margin: auto 0;
-      padding: 12px 0;
-    }
-
-    .ev-roster-head {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--text-tertiary);
-    }
-
-    .ev-roster-list {
-      display: flex;
-      flex-direction: column;
-      flex-wrap: wrap;
-      align-content: flex-start;
-      gap: 7px 28px;
-      max-height: 210px;
-      width: 100%;
-    }
-
-    .ev-roster-nick {
-      font-family: var(--font-display);
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      line-height: 1.3;
-      color: #eef4ff;
-      text-decoration: none;
-      white-space: nowrap;
-      transition: color 0.15s ease;
-    }
-
-    .ev-roster-nick:hover {
-      color: var(--accent-soft);
-    }
-
-    /* Левый нижний угол: локация, метро, контакты (границы только внутренние) */
-    .ev-corner-bottom {
-      position: relative;
-      z-index: 12;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      text-align: left;
-      gap: 12px;
-      max-width: 500px;
-      width: 100%;
-    }
-
-    .ev-location-block {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      width: 100%;
-    }
-
-    .ev-location-head {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .ev-place-name {
-      font-family: var(--font-display);
-      font-size: 17px;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: #ffffff;
-      letter-spacing: -0.01em;
-    }
-
-    .ev-place-sub {
-      font-family: var(--font-serif);
-      font-style: normal;
-      font-size: 13.5px;
-      color: var(--text-secondary);
-    }
-
-    .ev-metro-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--text-main);
-      padding: 3px 8px;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      background: rgba(8, 12, 22, 0.85);
-    }
-
-    .ev-meta-footer {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px 16px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(23, 35, 59, 0.75);
-      width: 100%;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-tertiary);
-    }
-
-    /* ОГРОМНЫЙ ЦИФЕРБЛАТ DOOMSDALE CLOCK СПРАВА */
-    .doomsdale-clock-stage {
-      position: fixed;
-      right: -11vw;
-      top: 52%;
-      transform: translateY(-50%);
-      width: min(106vh, 66vw);
-      height: min(106vh, 66vw);
-      z-index: 6;
-      pointer-events: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .doomsdale-dial-svg {
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-    }
-
-    /* Встроенное цифровое табло внутри циферблата */
-    .doomsdale-flap-readout {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%) rotate(-9deg);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 7px;
-      z-index: 7;
-      user-select: none;
-    }
-
-    .flap-label {
-      font-family: var(--font-mono);
-      font-size: clamp(9px, 0.9vw, 11px);
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: #93c5fd;
-      opacity: 0.85;
-    }
-
-    .flap-row {
-      display: flex;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .flap-cell {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: clamp(19px, 2.2vw, 30px);
-      height: clamp(26px, 3vw, 40px);
-      background: rgba(11, 18, 36, 0.92);
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      border-radius: 2px;
-      font-family: var(--font-mono);
-      font-size: clamp(14px, 1.9vw, 25px);
-      font-weight: 700;
-      color: #eef4ff;
-      font-variant-numeric: tabular-nums;
-      position: relative;
-    }
-
-    .flap-cell::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 50%;
-      height: 1px;
-      background: rgba(0, 0, 0, 0.55);
-    }
-
-    .flap-cell.is-sep {
-      min-width: 10px;
-      background: transparent;
-      border-color: transparent;
-      color: #60a5fa;
-    }
-
-    .flap-cell.is-sep::after {
-      display: none;
-    }
-
-    .flap-cell.is-dim {
-      color: #60a5fa;
-      background: rgba(10, 18, 40, 0.72);
-      border-color: rgba(59, 130, 246, 0.24);
-    }
-
-    .flap-divider {
-      width: 100%;
-      height: 1px;
-      background: rgba(79, 140, 255, 0.35);
-      margin: 6px 0;
-    }
-
-    /* Стрелки поверх табло */
-    .doomsdale-hands-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 8;
-      overflow: visible;
-    }
-
-    .ev-title-lockup.glitch-tick {
-      animation: evRawGlitch 0.24s steps(2, end);
-    }
-
-    html[data-status="event"] .browser-window.rumble {
-      animation: eventBellRumble 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
-    }
-
-    html[data-status="event"] .browser-window.pre-explode {
-      animation: eventHeavyShake 0.65s linear infinite;
-    }
-
-    html[data-status="event"] .browser-window.exploded {
-      animation: eventWindowExplode 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-      pointer-events: none;
-    }
-
-    @media (max-width: 860px) {
-      html[data-status="event"] .browser-window {
-        overflow: visible;
-      }
-
-      html[data-status="event"] .event-overview-panel {
-        padding: 24px 20px 28px;
-        gap: 20px;
-        overflow: visible;
-      }
-
-      .doomsdale-clock-stage {
-        position: relative;
-        right: auto;
-        top: auto;
-        transform: none;
-        width: min(92vw, 420px);
-        height: min(92vw, 420px);
-        margin: 4px auto;
-      }
-
-      .ev-roster-block,
-      .ev-corner-bottom {
-        max-width: none;
-      }
-
-      .ev-roster-list {
-        max-height: none;
-        flex-direction: row;
-        gap: 8px 18px;
-      }
-    }
-
-    @media (max-width: 520px) {
-      .ev-title-line1,
-      .ev-title-line2 {
-        font-size: clamp(20px, 6.2vw, 30px);
-      }
-
-      .ev-title-row2 {
-        gap: 10px;
-      }
-
-      .ev-icon-strip {
-        gap: 8px;
-      }
-
-      .ev-icon-btn svg {
-        width: 16px;
-        height: 16px;
-      }
-
-      .flap-cell {
-        min-width: 17px;
-        height: 24px;
-        font-size: 13px;
-      }
-
-      .flap-cell.is-sep {
-        min-width: 7px;
-      }
-    }
-
-    @keyframes eventBellRumble {
-      0% { transform: translate(0, 0); }
-      25% { transform: translate(calc(var(--shake, 3px) * -1), var(--shake, 2px)); }
-      50% { transform: translate(var(--shake, 3px), calc(var(--shake, 2px) * -1)); }
-      75% { transform: translate(calc(var(--shake, 2px) * -1), calc(var(--shake, 1px) * -1)); }
-      100% { transform: translate(0, 0); }
-    }
-
-    @keyframes eventHeavyShake {
-      0% { transform: translate(0, 0) rotate(0deg); }
-      20% { transform: translate(-8px, 5px) rotate(-0.8deg); }
-      40% { transform: translate(9px, -6px) rotate(0.9deg); }
-      60% { transform: translate(-7px, -4px) rotate(-0.7deg); }
-      80% { transform: translate(8px, 6px) rotate(0.8deg); }
-      100% { transform: translate(0, 0) rotate(0deg); }
-    }
-
-    @keyframes eventWindowExplode {
-      0% { transform: scale(1) rotate(0deg); opacity: 1; filter: brightness(1); }
-      30% { transform: scale(1.07) rotate(-1.5deg); opacity: 1; filter: brightness(2.6); }
-      100% { transform: scale(1.42) rotate(6deg); opacity: 0; filter: brightness(3); }
-    }
-
-    html[data-status="event"] .btn-close { background: #1e3a8a; border-color: rgba(255, 255, 255, 0.08); }
-    html[data-status="event"] .btn-min { background: #2563eb; border-color: rgba(255, 255, 255, 0.08); }
-    html[data-status="event"] .btn-max { background: #60a5fa; border-color: rgba(255, 255, 255, 0.08); }
-
-    html[data-status="event"] .browser-tab:hover {
-      background: #121a2d;
-      color: var(--text-main);
-    }
-
-    html[data-status="event"] .nav-btn:hover {
-      background: rgba(79, 140, 255, 0.12);
-    }
-
-    html[data-status="event"] .url-bar {
-      background: #05070c;
-    }
-
-    html[data-status="event"] .url-lock {
-      color: var(--accent-soft);
-    }
-
-    html[data-status="event"] .audio-toggle-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: #0d1422;
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      border-radius: 4px;
-      width: 26px;
-      height: 24px;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: all 0.15s ease;
-    }
-
-    html[data-status="event"] .audio-toggle-btn:hover {
-      border-color: var(--accent-soft);
-      color: var(--text-main);
-    }
-
-    html[data-status="event"] .audio-toggle-btn.is-playing {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    html[data-status="event"] .audio-toggle-btn svg {
-      width: 13px;
-      height: 13px;
-      display: block;
-    }
-
-    html[data-status="event"] .participants-table td {
-      border-bottom-color: #131e33;
-    }
-
-    html[data-status="event"] .contact-link {
-      color: var(--accent-soft);
-      border-bottom-color: rgba(79, 140, 255, 0.35);
-    }
-
-    html[data-status="event"] .contact-link:hover {
-      color: #ffffff;
-      border-bottom-color: #ffffff;
-    }
-
-    html[data-status="event"] .role-badge {
-      color: var(--accent-soft);
-      border-color: rgba(79, 140, 255, 0.28);
-    }
-
-    /* Скрываем стандартную раскладку вкладки 1 и показываем монументальный ивент */
-    html[data-status="event"] #tab-overview > .main-meta,
-    html[data-status="event"] #tab-overview > .state-container,
-    html[data-status="event"] #tab-overview > #participantsBar,
-    html[data-status="event"] #tab-overview > #locationBar,
-    html[data-status="event"] #tab-overview > #contactsTriplet {
-      display: none !important;
-    }
-
-    @keyframes evRawGlitch {
-      0% { transform: translate(-3px, 0); color: #93c5fd; }
-      50% { transform: translate(3px, -1px); color: #2563eb; }
-      100% { transform: translate(0, 0); color: #ffffff; }
-    }
-
-    /* Финал после взрыва таймера */
-    html[data-status="event"] .cat-finale.visible {
-      display: block;
-      position: fixed;
-      inset: 0;
-      z-index: 25;
-      background: #030407;
-      overflow-y: auto;
-      animation: evCatReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    .cat-finale-content {
-      display: flex;
-      min-height: 100%;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      gap: 12px;
-      text-align: center;
-    }
-
-    .cat-finale-content .ev-tour-cta {
-      margin: 0;
-    }
-
-    .cat-roster {
-      width: min(100%, 520px);
-      padding: 14px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-    }
-
-    .cat-roster h2 {
-      font-family: var(--font-display);
-      font-size: 13px;
-    }
-
-    .cat-roster-list {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px 14px;
-      list-style: none;
-      text-align: left;
-      overflow-wrap: anywhere;
-    }
-
-    .cat-roster-list:not(:empty), .cat-roster-empty {
-      margin-top: 10px;
-      font-size: 13px;
-    }
-
-    .cat-roster-empty {
-      color: var(--text-secondary);
-    }
-
-    @keyframes evCatReveal {
-      from { opacity: 0; transform: scale(1.16); }
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    .cat-frame {
-      max-width: 420px;
-      width: 100%;
-      border: 2px solid var(--accent-soft);
-      border-radius: 6px;
-      overflow: hidden;
-      background: #000000;
-    }
-
-    .cat-frame img {
-      display: block;
-      width: 100%;
-      height: auto;
-      max-height: 32vh;
-      object-fit: contain;
-    }
-
-    .cat-caption {
-      font-family: var(--font-display);
-      font-size: 22px;
-      font-weight: 900;
-      text-transform: uppercase;
-      color: #ffffff;
-    }
-
-    .cat-sub {
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      color: var(--text-secondary);
-    }
-
-    .cat-back-btn {
-      margin-top: 4px;
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 7px 14px;
-      border-radius: 4px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      cursor: pointer;
-    }
-
-    .cat-back-btn:hover {
-      border-color: var(--accent-soft);
-      color: var(--accent-soft);
-    }
-
-    @media (max-width: 680px) {
-      .ev-title { font-size: 23px; }
-      .ev-num { font-size: 28px; }
-      .ev-sep { font-size: 20px; transform: translateY(-7px); }
-      .ev-unit-group { min-width: 52px; }
-    }
   </style>
 
   <!-- Загружаем конфигурацию в head для мгновенного применения статуса до парсинга DOM -->
@@ -1893,7 +943,6 @@
   <script>
     function normalizeMeetupStatus(raw) {
       var s = String(raw || '').toLowerCase().trim();
-      if (['event', 'ивент', 'событие'].indexOf(s) !== -1) return 'event';
       if (['active', 'идет', 'live', 'сейчас', 'current', 'проходит'].indexOf(s) !== -1) return 'active';
       if (['none', 'нет', 'idle', 'отменена', 'пусто', 'empty', 'ожидание'].indexOf(s) !== -1) return 'none';
       return 'upcoming';
@@ -1903,7 +952,9 @@
       try {
         var params = new URLSearchParams(window.location.search);
         var urlStatus = params.get('status') || params.get('mode');
-        if (urlStatus) return normalizeMeetupStatus(urlStatus);
+        if (urlStatus && !['event', 'ивент'].includes(urlStatus.toLowerCase().trim())) {
+          return normalizeMeetupStatus(urlStatus);
+        }
       } catch (e) {}
 
       var baseStatus = 'upcoming';
@@ -1911,7 +962,7 @@
         baseStatus = normalizeMeetupStatus(MEETUP_DATA.status);
       }
 
-      if (baseStatus !== 'none' && baseStatus !== 'event' && typeof MEETUP_DATA !== 'undefined') {
+      if (baseStatus !== 'none' && typeof MEETUP_DATA !== 'undefined') {
         var targetStr = (MEETUP_DATA.upcoming && MEETUP_DATA.upcoming.targetTime) || MEETUP_DATA.targetTime;
         if (targetStr) {
           var targetMs = new Date(targetStr).getTime();
@@ -1927,41 +978,15 @@
     }
 
     try {
-      var initialSt = detectInitialStatus();
-      document.documentElement.setAttribute('data-status', initialSt);
-      if (initialSt === 'event') {
-        var evCfg = (typeof MEETUP_DATA !== 'undefined' && MEETUP_DATA.event) || {};
-        var preloads = [
-          { href: 'assets/unbounded-cyrillic.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
-          { href: 'assets/unbounded-latin.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
-          { href: 'assets/onest-cyrillic.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
-          { href: 'assets/onest-latin.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
-          { href: (evCfg.audio && evCfg.audio.src) || 'assets/event-final-hours.mp3', as: 'audio' },
-          { href: (evCfg.finale && evCfg.finale.image) || 'assets/event-cat.jpg', as: 'image' }
-        ];
-        for (var i = 0; i < preloads.length; i++) {
-          var l = document.createElement('link');
-          l.rel = 'preload';
-          l.href = preloads[i].href;
-          l.as = preloads[i].as;
-          if (preloads[i].type) l.type = preloads[i].type;
-          if (preloads[i].crossOrigin) l.crossOrigin = preloads[i].crossOrigin;
-          document.head.appendChild(l);
-        }
-      }
+      document.documentElement.setAttribute('data-status', detectInitialStatus());
     } catch (e) {}
   </script>
 </head>
 <body>
 
-  <!-- Фоновые слои и финал режима event (скрыты в обычных режимах) -->
-  <div class="event-bg-vignette" aria-hidden="true"></div>
-  <canvas id="eventFxCanvas" aria-hidden="true"></canvas>
-  <div class="event-bell-flash" id="eventBellFlash" aria-hidden="true"></div>
-
   <!-- Окно браузера -->
   <div class="browser-window" id="browserWindow">
-    
+
     <!-- Верхняя панель с вкладками -->
     <div class="browser-top" id="browserHeader">
       <div class="window-controls">
@@ -1983,19 +1008,15 @@
           <span>информация</span>
           <span class="tab-close-icon">&times;</span>
         </div>
-        <a class="browser-tab" href="tournament.html" style="text-decoration: none;">
-          <span>турнир</span>
-          <span class="tab-close-icon">&nearr;</span>
-        </a>
       </div>
     </div>
 
     <!-- Адресная строка браузера -->
     <div class="browser-toolbar">
       <div class="nav-buttons">
-        <button type="button" class="nav-btn" title="назад">&larr;</button>
-        <button type="button" class="nav-btn" title="вперед">&rarr;</button>
-        <button type="button" class="nav-btn" title="обновить" onclick="location.reload()">&#8635;</button>
+        <button class="nav-btn" title="назад">&larr;</button>
+        <button class="nav-btn" title="вперед">&rarr;</button>
+        <button class="nav-btn" title="обновить" onclick="location.reload()">&#8635;</button>
       </div>
 
       <div class="url-bar">
@@ -2012,142 +1033,6 @@
 
       <!-- Вкладка 1: Сходка -->
       <div class="tab-panel active" id="tab-overview">
-        <!-- Особая вёрстка режима event по референсу Doomsdale Clock -->
-        <div class="event-overview-panel" id="eventOverviewPanel">
-          <!-- Левый верх: крупный 2-строчный заголовок + иконки управления -->
-          <div class="ev-corner-top">
-            <div class="ev-title-lockup" id="evTitle">
-              <div class="ev-title-line1" id="evTitleLine1">КОНЕЦ СВЕТА</div>
-              <div class="ev-title-row2">
-                <div class="ev-title-line2" id="evTitleLine2">В МИТИНО</div>
-                <div class="ev-icon-strip">
-                  <button class="ev-icon-btn is-playing" id="audioToggleBtn" type="button" title="включить / выключить звук" aria-label="звук" onclick="toggleEventAudio(event)">
-                    <svg id="audioIconOff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;">
-                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                      <line x1="23" y1="9" x2="17" y2="15"></line>
-                      <line x1="17" y1="9" x2="23" y2="15"></line>
-                    </svg>
-                    <svg id="audioIconOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                    </svg>
-                  </button>
-                  <button class="ev-icon-btn" type="button" title="участники" aria-label="участники" onclick="switchTab('tab-participants', null)">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                      <circle cx="9" cy="7" r="4"></circle>
-                      <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                    </svg>
-                  </button>
-                  <button class="ev-icon-btn" type="button" title="информация и правила" aria-label="информация" onclick="switchTab('tab-rules', null)">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <line x1="12" y1="16" x2="12" y2="12"></line>
-                      <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                    </svg>
-                  </button>
-                  <a class="ev-icon-btn is-playing" href="tournament.html" title="турнир по GD и сетка" aria-label="турнир" style="text-decoration: none;">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
-                      <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
-                      <path d="M4 22h16"></path>
-                      <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
-                      <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
-                      <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
-                    </svg>
-                  </a>
-                </div>
-              </div>
-            </div>
-            <div class="ev-subtitle" id="evSubtitle">27 ДЕКАБРЯ 2026 &bull; 14:00 &bull; ПОСЛЕДНЯЯ СХОДКА ГОДА</div>
-            <a class="ev-tour-cta" href="tournament.html">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
-                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
-                <path d="M4 22h16"></path>
-                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
-                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
-                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
-              </svg>
-              <span>Турнир по GD</span>
-              <span class="ev-tour-cta-meta">сетка 16 &rarr;</span>
-            </a>
-          </div>
-
-          <!-- Огромный аналоговый + цифровой циферблат Doomsdale Clock справа -->
-          <div class="doomsdale-clock-stage" aria-label="Часы обратного отсчёта">
-            <svg class="doomsdale-dial-svg" viewBox="0 0 600 600" id="doomsdaleDialSvg">
-              <defs>
-                <radialGradient id="dialGlow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.22"/>
-                  <stop offset="68%" stop-color="#0a1633" stop-opacity="0.28"/>
-                  <stop offset="100%" stop-color="#03050a" stop-opacity="0"/>
-                </radialGradient>
-              </defs>
-              <circle cx="300" cy="300" r="286" fill="url(#dialGlow)" stroke="#3b82f6" stroke-width="2" stroke-opacity="0.72"/>
-              <g id="doomsdaleTicks"></g>
-              <path id="doomsdaleWaveRing" fill="none" stroke="#3b82f6" stroke-width="1.6" stroke-opacity="0.58"/>
-            </svg>
-
-            <!-- Встроенное перекидное табло внутри часов -->
-            <div class="doomsdale-flap-readout">
-              <div class="flap-label">СЕЙЧАС</div>
-              <div class="flap-row" id="flapNowTime"></div>
-              <div class="flap-row" id="flapNowDate"></div>
-              <div class="flap-divider"></div>
-              <div class="flap-label">ОСТАЛОСЬ</div>
-              <div class="flap-row" id="flapRemTime"></div>
-              <div class="flap-row" id="flapTargetDate"></div>
-            </div>
-
-            <!-- Стрелки часов (центрированы по оси 300, 300) -->
-            <svg class="doomsdale-hands-svg" viewBox="0 0 600 600">
-              <!-- Часовая стрелка (полая белая как на референсе) -->
-              <g id="ddHourHand" transform="rotate(0 300 300)">
-                <polygon points="300,322 292,300 296,186 300,168 304,186 308,300" fill="#04070f" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="miter"/>
-              </g>
-              <!-- Минутная стрелка (длинная белая) -->
-              <g id="ddMinuteHand" transform="rotate(0 300 300)">
-                <polygon points="300,338 292,300 295,92 300,68 305,92 308,300" fill="#ffffff"/>
-              </g>
-              <!-- Секундная стрелка (тонкая синяя с кружком на конце) -->
-              <g id="ddSecondHand" transform="rotate(0 300 300)">
-                <line x1="300" y1="344" x2="300" y2="80" stroke="#4f8cff" stroke-width="2.6"/>
-                <circle cx="300" cy="80" r="8" fill="#3b82f6" stroke="#dbeafe" stroke-width="1.8"/>
-              </g>
-              <circle cx="300" cy="300" r="14" fill="#3b82f6" stroke="#dbeafe" stroke-width="2"/>
-            </svg>
-          </div>
-
-          <!-- Средняя зона: участники шрифтом Unbounded -->
-          <div class="ev-roster-block" id="evRosterBlock">
-            <div class="ev-roster-head">
-              <span id="evRosterCount">УЧАСТНИКИ</span>
-            </div>
-            <div class="ev-roster-list" id="evParticipantsInline"></div>
-          </div>
-
-          <!-- Левый низ: локация, метро и контакты -->
-          <div class="ev-corner-bottom">
-            <div class="ev-location-block">
-              <div class="ev-location-head">
-                <div class="ev-place-name" id="evPlaceName">ТЦ МАНДАРИН</div>
-                <div class="ev-metro-pill" id="evMetroPill">
-                  <span class="metro-circle" id="evMetroCircle">3</span>
-                  <span id="evMetroName">м. Пятницкое шоссе</span>
-                </div>
-              </div>
-              <div class="ev-place-sub" id="evPlaceSub">встреча на фудкорте &bull; Пятницкое шоссе, д. 39</div>
-            </div>
-
-            <div class="ev-meta-footer">
-              <span>организатор: <a class="contact-link" id="evOrganizerLink" href="https://t.me/qualbyy" target="_blank" rel="noopener">@qualbyy</a></span>
-              <span>чат: <a class="contact-link" id="evChatLink" href="https://t.me/mskmeethub" target="_blank" rel="noopener">@mskmeethub</a></span>
-              <span>турнир: <a class="contact-link" href="tournament.html">сетка 16 &rarr;</a></span>
-            </div>
-          </div>
-        </div>
         <div class="main-meta">
           <div class="meta-sub">
             <span id="cityText">москва</span> &bull; <span class="meta-sub-accent" id="eventTypeText">сходка</span>
@@ -2265,7 +1150,6 @@
 
       <!-- Вкладка 2: Участники -->
       <div class="tab-panel" id="tab-participants">
-        <button class="ev-subpage-back" type="button" onclick="switchTab('tab-overview', null)">&larr; вернуться к часам</button>
         <div class="tab-section-header">список подтверждённых участников</div>
         <table class="participants-table">
           <thead>
@@ -2286,7 +1170,6 @@
 
       <!-- Вкладка 3: Информация (правила, сторонние организаторы, админы) -->
       <div class="tab-panel" id="tab-rules">
-        <button class="ev-subpage-back" type="button" onclick="switchTab('tab-overview', null)">&larr; вернуться к часам</button>
         <div class="tab-section-header">информация и правила</div>
         <div id="infoSectionsContainer" style="display: flex; flex-direction: column; gap: 18px;">
           <!-- Заполняется скриптом из meetup_data.js -->
@@ -2298,34 +1181,15 @@
     <!-- Нижняя полоса окна -->
     <div class="window-bottom">
       <a class="contact-link" href="https://t.me/mskmeethub" target="_blank" rel="noopener">t.me/mskmeethub</a>
-      <span id="winFooterText">разработано <a class="contact-link" href="https://t.me/qualbyy" target="_blank" rel="noopener">qualbyy</a> &bull; 2026</span>
+      <span id="winFooterText">разработано <a class="contact-link" href="https://qualbyy.github.io" target="_blank" rel="noopener">qualbyy</a> &bull; 2026</span>
     </div>
 
-  </div>
-
-  <!-- Финал после окончания таймера в режиме event -->
-  <div class="cat-finale" id="catFinale">
-    <div class="cat-finale-content">
-      <div class="cat-frame">
-        <img id="catFinaleImg" src="assets/event-cat.jpg" alt="кот">
-      </div>
-      <div class="cat-caption" id="catFinaleTitle">СХОДКА НАЧАЛАСЬ</div>
-      <div class="cat-sub" id="catFinaleSub">ТЦ Мандарин (м. Пятницкое шоссе) &bull; фудкорт &bull; @mskmeethub</div>
-      <a class="ev-tour-cta" href="tournament.html">Турнир по GD &rarr;</a>
-      <section class="cat-roster" aria-labelledby="catRosterTitle">
-        <h2 id="catRosterTitle">Участники сходки</h2>
-        <ul class="cat-roster-list" id="catRosterList" role="list"></ul>
-        <p class="cat-roster-empty" id="catRosterEmpty">Список участников пока недоступен</p>
-      </section>
-      <button class="cat-back-btn" type="button" onclick="restoreEventWindow()">вернуть окно</button>
-    </div>
   </div>
 
   <script>
     // 1. Плавное переключение вкладок браузера
     function switchTab(panelId, tabEl) {
       document.querySelectorAll('.browser-tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.event-nav-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === panelId));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
 
       if (tabEl) {
@@ -2340,16 +1204,13 @@
         targetPanel.classList.add('active');
       }
 
-      const siteOrigin = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : 'https://moscow.qualby.ru';
       const urlText = document.getElementById('urlDisplay');
-      if (urlText) {
-        if (panelId === 'tab-overview') {
-          urlText.textContent = `${siteOrigin}/`;
-        } else if (panelId === 'tab-participants') {
-          urlText.textContent = `${siteOrigin}/#participants`;
-        } else if (panelId === 'tab-rules') {
-          urlText.textContent = `${siteOrigin}/#info`;
-        }
+      if (panelId === 'tab-overview') {
+        urlText.textContent = 'https://moscow.qualby.ru/';
+      } else if (panelId === 'tab-participants') {
+        urlText.textContent = 'https://moscow.qualby.ru/#participants';
+      } else if (panelId === 'tab-rules') {
+        urlText.textContent = 'https://moscow.qualby.ru/#info';
       }
     }
 
@@ -2358,19 +1219,10 @@
     let countdownInterval = null;
     let liveElapsedInterval = null;
     let cachedParticipants = null;
-    let participantsRequest = null;
-
-    function normalizeStatus(raw) {
-      return normalizeMeetupStatus(raw);
-    }
-
-    function getInitialStatus() {
-      return detectInitialStatus();
-    }
 
     // Программное переключение статуса (из консоли или при необходимости)
     window.setSiteStatus = function(newStatus) {
-      currentStatus = normalizeStatus(newStatus);
+      currentStatus = normalizeMeetupStatus(newStatus);
       document.documentElement.setAttribute('data-status', currentStatus);
       renderData();
     };
@@ -2425,8 +1277,7 @@
       // 2. Вкладка окна браузера
       const mainTabSpan = document.querySelector('.browser-tab[data-tab="tab-overview"] span');
       if (mainTabSpan) {
-        if (st === 'event') mainTabSpan.textContent = statusData.tabTitle || 'ивент';
-        else if (st === 'active') mainTabSpan.textContent = 'сходка • live';
+        if (st === 'active') mainTabSpan.textContent = 'сходка • live';
         else if (st === 'none') mainTabSpan.textContent = 'хаб сходок';
         else mainTabSpan.textContent = 'сходка';
       }
@@ -2507,23 +1358,13 @@
       renderLocation(st, statusData, data);
 
       // 6. Отрисовка участников
-      const fallbackParts = (st === 'event' && Array.isArray(statusData.participants) && statusData.participants.length)
-        ? statusData.participants
-        : data.participants;
-      renderParticipants(cachedParticipants || fallbackParts, st);
+      renderParticipants(cachedParticipants || data.participants, st);
 
       // 7. Отрисовка контактов
       renderContacts(data.contacts, st);
 
       // 8. Отрисовка правил и информации
       renderInfoSections(data.infoSections, data.notes);
-
-      // 9. Режим особого ивента (эффекты, таймер, музыка, взрыв + кот)
-      if (st === 'event') {
-        initEventMode(statusData, data);
-      } else {
-        stopEventMode();
-      }
     }
 
     // Карта официальных цветов линий Московского Метро
@@ -2592,8 +1433,8 @@
       if (locPlaceholder) locPlaceholder.style.display = 'none';
       if (locContent) locContent.style.display = 'flex';
 
-      const loc = (st === 'active' && statusData.location) 
-        ? statusData.location 
+      const loc = (st === 'active' && statusData.location)
+        ? statusData.location
         : (statusData.location || rootData.location || (rootData.upcoming && rootData.upcoming.location) || {});
       if (locLabel) {
         if (st === 'active') {
@@ -2679,47 +1520,6 @@
         }
       }
 
-      // Список участников в средней зоне режима event (шрифтом Unbounded, вертикально в 1-2 колонки)
-      const evInline = document.getElementById('evParticipantsInline');
-      const evCount = document.getElementById('evRosterCount');
-      if (evCount) {
-        evCount.textContent = participants.length ? `УЧАСТНИКИ (${participants.length})` : 'УЧАСТНИКИ';
-      }
-      if (evInline) {
-        evInline.innerHTML = '';
-        if (!participants.length) {
-          evInline.innerHTML = `<span style="font-family:var(--font-serif);font-size:13px;color:var(--text-tertiary);">запись открыта в telegram-группе</span>`;
-        } else {
-          participants.slice(0, 16).forEach((p) => {
-            const name = typeof p === 'string' ? p : (p.name || p.tag || 'аноним');
-            const rawTag = typeof p === 'object' && p && p.tag ? String(p.tag).replace(/^@/, '') : '';
-            if (rawTag) {
-              const a = document.createElement('a');
-              a.className = 'ev-roster-nick';
-              a.href = `https://t.me/${rawTag}`;
-              a.target = '_blank';
-              a.rel = 'noopener noreferrer';
-              a.textContent = name;
-              evInline.appendChild(a);
-            } else {
-              const span = document.createElement('span');
-              span.className = 'ev-roster-nick';
-              span.textContent = name;
-              evInline.appendChild(span);
-            }
-          });
-        }
-      }
-
-      if (st === 'event') {
-        const rosterTitle = document.getElementById('catRosterTitle');
-        const rosterList = document.getElementById('catRosterList');
-        const rosterEmpty = document.getElementById('catRosterEmpty');
-        rosterTitle.textContent = participants.length ? `Участники сходки (${participants.length})` : 'Участники сходки';
-        rosterList.innerHTML = participants.map(p => `<li>${formatParticipantName(p, true)}</li>`).join('');
-        rosterEmpty.hidden = participants.length > 0;
-      }
-
       // Таблица участников (вкладка 2)
       const pBody = document.getElementById('participantsTableBody');
       if (pBody) {
@@ -2761,9 +1561,9 @@
     function renderContacts(contactsList, st = currentStatus) {
       const container = document.getElementById('contactsTriplet');
       if (!container) return;
-      
+
       let contacts = contactsList || (typeof MEETUP_DATA !== 'undefined' ? MEETUP_DATA.contacts : []) || [];
-      
+
       // Когда сходок нет (st === 'none'): qualbyy — просто администратор, организатор — прочерк
       if (st === 'none') {
         contacts = [
@@ -2787,14 +1587,14 @@
           }
         ];
       }
-      
+
       if (!contacts.length) return;
 
       container.innerHTML = '';
       contacts.forEach(c => {
         const card = document.createElement('div');
         card.className = 'contact-card-sep';
-        
+
         let role = c.role || 'контакт';
         // Пометка "на связи" только фактическому организатору
         const isOrganizer = role.toLowerCase().includes('организатор');
@@ -2804,20 +1604,16 @@
 
         const tag = c.tag || '';
         const hasUrl = Boolean(c.url && c.url !== '#');
-        const rawUrl = hasUrl ? c.url : (tag.startsWith('@') ? `https://t.me/${encodeURIComponent(tag.replace(/^@/, ''))}` : '#');
-        const safeUrl = /^https?:\/\//i.test(rawUrl) ? escapeHtml(rawUrl) : '#';
-        const safeTag = escapeHtml(tag);
-        const safeRole = escapeHtml(role);
-        const safeName = escapeHtml(c.name || '—');
+        const url = hasUrl ? c.url : (tag.startsWith('@') ? `https://t.me/${tag.replace(/^@/, '')}` : '#');
         const arrow = (c.role === 'координация' || !c.role) ? ' &rarr;' : '';
 
-        const linkHtml = (hasUrl || tag.startsWith('@')) && safeUrl !== '#'
-          ? `<a class="contact-link" href="${safeUrl}" target="_blank" rel="noopener">${safeTag}${arrow}</a>`
-          : `<span class="contact-link" style="opacity: 0.6; cursor: default;">${safeTag}</span>`;
+        const linkHtml = hasUrl || (tag.startsWith('@'))
+          ? `<a class="contact-link" href="${url}" target="_blank" rel="noopener">${tag}${arrow}</a>`
+          : `<span class="contact-link" style="opacity: 0.6; cursor: default;">${tag}</span>`;
 
         card.innerHTML = `
-          <span class="contact-tag">${safeRole}</span>
-          <span class="contact-name">${safeName}</span>
+          <span class="contact-tag">${role}</span>
+          <span class="contact-name">${c.name || '—'}</span>
           ${linkHtml}
         `;
         container.appendChild(card);
@@ -2840,7 +1636,7 @@
       sections.forEach(sec => {
         const block = document.createElement('div');
         block.className = 'info-block';
-        
+
         const h = document.createElement('div');
         h.className = 'info-subhead';
         h.textContent = sec.title;
@@ -2875,7 +1671,7 @@
           try {
             const params = new URLSearchParams(window.location.search);
             const urlStatus = params.get('status') || params.get('mode');
-            if (urlStatus && normalizeStatus(urlStatus) === 'upcoming') {
+            if (urlStatus && normalizeMeetupStatus(urlStatus) === 'upcoming') {
               isForcedUpcoming = true;
             }
           } catch (e) {}
@@ -2952,7 +1748,7 @@
     const header = document.getElementById('browserHeader');
 
     function centerWindow() {
-      if (currentStatus === 'event' || window.innerWidth <= 680) return;
+      if (window.innerWidth <= 680) return;
       const x = Math.max(16, Math.floor((window.innerWidth - win.offsetWidth) / 2));
       const y = Math.max(16, Math.floor((window.innerHeight - win.offsetHeight) / 2));
       win.style.left = x + 'px';
@@ -2963,7 +1759,7 @@
     let sX = 0, sY = 0, initX = 0, initY = 0;
 
     header.addEventListener('mousedown', (e) => {
-      if (currentStatus === 'event' || window.innerWidth <= 680) return;
+      if (window.innerWidth <= 680) return;
       if (e.target.closest('.browser-tab') || e.target.closest('.win-btn')) return;
 
       isDrag = true;
@@ -2992,819 +1788,46 @@
       document.removeEventListener('mouseup', onUp);
     }
 
-    // =========================================================================
-    // 4.5. РЕЖИМ EVENT: КОНЕЦ СВЕТА, ЭСКАЛАЦИЯ ЗА 7 ДНЕЙ, МОЛНИИ/ГРОМ/КОМЕТЫ, ВЗРЫВ + КОТ
-    // =========================================================================
-    const eventState = {
-      active: false,
-      initialized: false,
-      rafId: null,
-      timerId: null,
-      fxTimeoutId: null,
-      blastTimeoutId: null,
-      finaleTimeoutId: null,
-      intensity: 0,
-      exploded: false,
-      audioEl: null,
-      audioCtx: null,
-      audioOn: false,
-      audioTargetVol: 0.35,
-      fadeTimerId: null,
-      interactBound: false,
-      shards: [],
-      comets: [],
-      bolts: [],
-      ash: []
-    };
-
-    function getEventAudioCtx() {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return null;
-      if (!eventState.audioCtx) eventState.audioCtx = new Ctx();
-      if (eventState.audioCtx.state === 'suspended') eventState.audioCtx.resume().catch(() => {});
-      return eventState.audioCtx;
-    }
-
-    function playEventThunder(power) {
-      if (!eventState.audioOn) return;
-      try {
-        const ctxA = getEventAudioCtx();
-        if (!ctxA) return;
-        const p = Math.max(0.2, Math.min(1, power || 0.5));
-        const dur = 1.5 + p * 1.4;
-        const bufSize = Math.floor(ctxA.sampleRate * dur);
-        const buf = ctxA.createBuffer(1, bufSize, ctxA.sampleRate);
-        const data = buf.getChannelData(0);
-        let last = 0;
-        for (let i = 0; i < bufSize; i++) {
-          const white = Math.random() * 2 - 1;
-          last = (last + 0.04 * white) / 1.04;
-          data[i] = last * 3.5;
-        }
-        const noise = ctxA.createBufferSource();
-        noise.buffer = buf;
-
-        const filter = ctxA.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(160 + p * 180, ctxA.currentTime);
-        filter.frequency.exponentialRampToValueAtTime(48, ctxA.currentTime + dur);
-
-        const gain = ctxA.createGain();
-        const now = ctxA.currentTime;
-        const vol = 0.2 + p * 0.24;
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(vol, now + 0.06);
-        gain.gain.exponentialRampToValueAtTime(vol * 0.45, now + 0.35);
-        gain.gain.linearRampToValueAtTime(vol * 0.6, now + 0.55);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
-
-        noise.connect(filter);
-        filter.connect(gain);
-        gain.connect(ctxA.destination);
-        noise.start(now);
-        noise.stop(now + dur);
-      } catch (e) {}
-    }
-
-    function updateEventAudioUI() {
-      const btn = document.getElementById('audioToggleBtn');
-      const iconOn = document.getElementById('audioIconOn');
-      const iconOff = document.getElementById('audioIconOff');
-      if (btn) btn.classList.toggle('is-playing', eventState.audioOn);
-      if (iconOn) iconOn.style.display = eventState.audioOn ? 'block' : 'none';
-      if (iconOff) iconOff.style.display = eventState.audioOn ? 'none' : 'block';
-    }
-
-    function startEventAudio(withFade) {
-      if (!eventState.audioEl) return Promise.reject(new Error('no audio'));
-      if (eventState.fadeTimerId) clearInterval(eventState.fadeTimerId);
-      const targetVol = eventState.audioTargetVol;
-      eventState.audioEl.volume = withFade ? 0.01 : targetVol;
-      const playPromise = eventState.audioEl.play();
-      if (playPromise && typeof playPromise.then === 'function') {
-        return playPromise.then(() => {
-          eventState.audioOn = true;
-          updateEventAudioUI();
-          getEventAudioCtx();
-          if (withFade) {
-            let step = 0;
-            const steps = 20;
-            eventState.fadeTimerId = setInterval(() => {
-              step++;
-              if (!eventState.audioEl || !eventState.audioOn) {
-                clearInterval(eventState.fadeTimerId);
-                return;
-              }
-              eventState.audioEl.volume = Math.min(targetVol, (targetVol * step) / steps);
-              if (step >= steps) clearInterval(eventState.fadeTimerId);
-            }, 60);
-          }
-          return true;
-        }).catch(() => {
-          // Браузер заблокировал autoplay до первого жеста — оставляем звук включённым по умолчанию
-          let wasMuted = false;
-          try { wasMuted = sessionStorage.getItem('mskEventMuted') === '1'; } catch (e) {}
-          eventState.audioOn = !wasMuted;
-          updateEventAudioUI();
-          return false;
-        });
-      }
-      eventState.audioOn = true;
-      updateEventAudioUI();
-      return Promise.resolve(true);
-    }
-
-    function pauseEventAudio() {
-      if (eventState.fadeTimerId) clearInterval(eventState.fadeTimerId);
-      if (eventState.audioEl) {
-        try { eventState.audioEl.pause(); } catch (e) {}
-      }
-      eventState.audioOn = false;
-      updateEventAudioUI();
-    }
-
-    window.toggleEventAudio = function(e) {
-      if (e) e.stopPropagation();
-      const isPlaying = !!(eventState.audioEl && !eventState.audioEl.paused && !eventState.audioEl.ended);
-      if (isPlaying) {
-        pauseEventAudio();
-        try { sessionStorage.setItem('mskEventMuted', '1'); } catch (err) {}
-      } else {
-        try { sessionStorage.removeItem('mskEventMuted'); } catch (err) {}
-        startEventAudio(true);
-      }
-    };
-
-    function buildBoltSegments(x1, y1, x2, y2, depth) {
-      if (depth === 0) return [{ x1, y1, x2, y2 }];
-      const mx = (x1 + x2) / 2 + (Math.random() - 0.5) * (depth * 24);
-      const my = (y1 + y2) / 2 + (Math.random() - 0.5) * (depth * 8);
-      return buildBoltSegments(x1, y1, mx, my, depth - 1).concat(
-        buildBoltSegments(mx, my, x2, y2, depth - 1)
-      );
-    }
-
-    function triggerEventGlitch() {
-      const t = document.getElementById('evTitle');
-      if (!t) return;
-      t.classList.remove('glitch-tick');
-      void t.offsetWidth;
-      t.classList.add('glitch-tick');
-    }
-
-    function triggerEventLightning() {
-      if (!eventState.active || eventState.exploded) return;
-      const canvas = document.getElementById('eventFxCanvas');
-      if (!canvas) return;
-      const W = canvas.width;
-      const H = canvas.height;
-      const startX = W * (0.12 + Math.random() * 0.76);
-      const endX = startX + (Math.random() - 0.5) * 220;
-      const endY = H * (0.55 + Math.random() * 0.4);
-      const mainSegs = buildBoltSegments(startX, 0, endX, endY, 4);
-
-      const branches = [];
-      const branchCount = 1 + (Math.random() > 0.45 ? 1 : 0);
-      for (let i = 0; i < branchCount; i++) {
-        const pivot = mainSegs[Math.floor(mainSegs.length * (0.25 + Math.random() * 0.45))];
-        if (pivot) {
-          branches.push(...buildBoltSegments(
-            pivot.x1, pivot.y1,
-            pivot.x1 + (Math.random() - 0.5) * 180,
-            pivot.y1 + 90 + Math.random() * 140,
-            3
-          ));
-        }
-      }
-
-      eventState.bolts.push({ main: mainSegs, branches, life: 1, flicker: 0 });
-
-      const flash = document.getElementById('eventBellFlash');
-      if (win) {
-        win.classList.remove('rumble');
-        void win.offsetWidth;
-        win.classList.add('rumble');
-      }
-      if (flash) {
-        flash.classList.remove('active', 'blast');
-        void flash.offsetWidth;
-        flash.classList.add('active');
-      }
-      triggerEventGlitch();
-      playEventThunder(0.35 + eventState.intensity * 0.65);
-    }
-
-    function runEventExplosion() {
-      if (eventState.exploded) return;
-      eventState.exploded = true;
-      const flash = document.getElementById('eventBellFlash');
-      const cat = document.getElementById('catFinale');
-      const canvas = document.getElementById('eventFxCanvas');
-
-      if (win) win.classList.add('pre-explode');
-      playEventThunder(1.0);
-
-      eventState.blastTimeoutId = setTimeout(() => {
-        if (win) {
-          win.classList.remove('pre-explode');
-          win.classList.add('exploded');
-        }
-        if (flash) {
-          flash.classList.remove('active', 'blast');
-          void flash.offsetWidth;
-          flash.classList.add('blast');
-        }
-        if (canvas) {
-          const cx = canvas.width / 2;
-          const cy = canvas.height / 2;
-          eventState.shards = Array.from({ length: 110 }, () => {
-            const angle = Math.random() * Math.PI * 2;
-            const speed = 4 + Math.random() * 15;
-            return {
-              x: cx, y: cy,
-              vx: Math.cos(angle) * speed,
-              vy: Math.sin(angle) * speed,
-              size: 3 + Math.random() * 9,
-              life: 1,
-              color: Math.random() > 0.35 ? '#4f8cff' : '#ffffff'
-            };
-          });
-        }
-      }, 650);
-
-      eventState.finaleTimeoutId = setTimeout(() => {
-        if (cat) cat.classList.add('visible');
-      }, 1150);
-    }
-
-    window.restoreEventWindow = function() {
-      const cat = document.getElementById('catFinale');
-      if (cat) cat.classList.remove('visible');
-      if (win) win.classList.remove('pre-explode', 'exploded');
-    };
-
-    function stopEventMode() {
-      eventState.active = false;
-      if (eventState.rafId) cancelAnimationFrame(eventState.rafId);
-      if (eventState.timerId) clearInterval(eventState.timerId);
-      if (eventState.fxTimeoutId) clearTimeout(eventState.fxTimeoutId);
-      clearTimeout(eventState.blastTimeoutId);
-      clearTimeout(eventState.finaleTimeoutId);
-      window.restoreEventWindow();
-      eventState.rafId = null;
-      eventState.timerId = null;
-      eventState.fxTimeoutId = null;
-      pauseEventAudio();
-    }
-
-    function initEventMode(ev, rootData) {
-      stopEventMode();
-      eventState.active = true;
-      eventState.exploded = false;
-
-      const cfg = ev || {};
-      const loc = cfg.location || {};
-      const metro = loc.metro || {};
-      const finale = cfg.finale || {};
-      const contacts = cfg.contacts || rootData.contacts || [];
-
-      // 1. Заполняем тексты ивента
-      const setTxt = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.textContent = val; };
-      if (cfg.title) document.title = `${cfg.title} • ${cfg.dateText || 'mskmeethub'}`;
-      setTxt('evSubtitle', cfg.eyebrow || `${cfg.dateText || ''} • ${cfg.timeText || ''}`);
-      setTxt('evPlaceName', loc.place || 'ТЦ Мандарин');
-      setTxt('evPlaceSub', loc.description || '');
-
-      // Отрисовка 60 радиальных делений циферблата Doomsdale Clock (один раз)
-      const ticksG = document.getElementById('doomsdaleTicks');
-      if (ticksG && !ticksG.childNodes.length) {
-        const ns = 'http://www.w3.org/2000/svg';
-        for (let i = 0; i < 60; i++) {
-          const deg = i * 6 - 90;
-          const rad = (deg * Math.PI) / 180;
-          const isQuarter = i % 15 === 0;
-          const isHour = i % 5 === 0;
-          const rOuter = 278;
-          const rInner = isQuarter ? 242 : (isHour ? 248 : 262);
-          const line = document.createElementNS(ns, 'line');
-          line.setAttribute('x1', (300 + Math.cos(rad) * rOuter).toFixed(1));
-          line.setAttribute('y1', (300 + Math.sin(rad) * rOuter).toFixed(1));
-          line.setAttribute('x2', (300 + Math.cos(rad) * rInner).toFixed(1));
-          line.setAttribute('y2', (300 + Math.sin(rad) * rInner).toFixed(1));
-          line.setAttribute('stroke', isQuarter ? '#4f8cff' : (isHour ? '#eef4ff' : 'rgba(147, 197, 253, 0.42)'));
-          line.setAttribute('stroke-width', isQuarter ? '4' : (isHour ? '2.8' : '1.2'));
-          ticksG.appendChild(line);
-        }
-      }
-
-      const metroPill = document.getElementById('evMetroPill');
-      if (metro.name) {
-        if (metroPill) metroPill.style.display = 'inline-flex';
-        setTxt('evMetroName', `м. ${metro.name}`);
-        const mc = document.getElementById('evMetroCircle');
-        if (mc) {
-          mc.textContent = metro.line || '';
-          mc.style.backgroundColor = getMetroColor(metro.line, metro.color);
-        }
-      } else if (metroPill) {
-        metroPill.style.display = 'none';
-      }
-
-      const org = contacts[0];
-      const orgLink = document.getElementById('evOrganizerLink');
-      if (org && orgLink) {
-        orgLink.textContent = org.tag || org.name || '@qualbyy';
-        orgLink.href = org.url || 'https://t.me/qualbyy';
-      }
-      const chatLink = document.getElementById('evChatLink');
-      if (chatLink) {
-        chatLink.href = rootData.communityUrl || 'https://t.me/mskmeethub';
-      }
-
-      // Финальный экран с котом
-      const catImg = document.getElementById('catFinaleImg');
-      if (catImg && finale.image) catImg.src = finale.image;
-      setTxt('catFinaleTitle', finale.title || 'СХОДКА НАЧАЛАСЬ');
-      setTxt('catFinaleSub', finale.subtitle || '');
-
-      // 2. Настройка музыки (звук включён по умолчанию)
-      const audioCfg = cfg.audio || {};
-      if (audioCfg.src) {
-        eventState.audioTargetVol = typeof audioCfg.volume === 'number' ? audioCfg.volume : 0.35;
-        if (!eventState.audioEl || !eventState.audioEl.src.endsWith(audioCfg.src)) {
-          eventState.audioEl = new Audio(audioCfg.src);
-          eventState.audioEl.loop = true;
-          eventState.audioEl.preload = 'auto';
-          eventState.audioEl.load();
-        }
-
-        let wasMuted = false;
-        try { wasMuted = sessionStorage.getItem('mskEventMuted') === '1'; } catch (err) {}
-        if (!wasMuted) {
-          eventState.audioOn = true;
-          updateEventAudioUI();
-          startEventAudio(true);
-        } else {
-          eventState.audioOn = false;
-          updateEventAudioUI();
-        }
-
-        if (!eventState.interactBound) {
-          eventState.interactBound = true;
-          const cleanupUnlock = () => {
-            window.removeEventListener('click', tryUnlock);
-            window.removeEventListener('pointerdown', tryUnlock);
-            window.removeEventListener('keydown', tryUnlock);
-            window.removeEventListener('touchend', tryUnlock);
-          };
-          const tryUnlock = (e) => {
-            if (!eventState.active) return;
-            if (e && e.target && e.target.closest && e.target.closest('#audioToggleBtn')) return;
-            let mutedNow = false;
-            try { mutedNow = sessionStorage.getItem('mskEventMuted') === '1'; } catch (err) {}
-            if (mutedNow) {
-              cleanupUnlock();
-              return;
-            }
-            if (eventState.audioEl && eventState.audioEl.paused) {
-              startEventAudio(true).then((ok) => {
-                if (ok) cleanupUnlock();
-              });
-            } else {
-              cleanupUnlock();
-            }
-          };
-          window.addEventListener('click', tryUnlock, { passive: true });
-          window.addEventListener('pointerdown', tryUnlock, { passive: true });
-          window.addEventListener('keydown', tryUnlock, { passive: true });
-          window.addEventListener('touchend', tryUnlock, { passive: true });
-        }
-      }
-
-      // 3. Таймер Doomsdale Clock (аналоговые стрелки + перекидное табло) + эскалация за 7 дней
-      const params = new URLSearchParams(window.location.search);
-      const testDays = parseFloat(params.get('daysLeft'));
-      const testExplode = params.get('explode') === '1';
-      const escalationDays = cfg.escalationDays || 7;
-      const MONTHS_SHORT = ['ЯНВ', 'ФЕВ', 'МАР', 'АПР', 'МАЙ', 'ИЮН', 'ИЮЛ', 'АВГ', 'СЕН', 'ОКТ', 'НОЯ', 'ДЕК'];
-
-      let targetMs = new Date(cfg.targetTime || '2026-12-27T14:00:00+03:00').getTime();
-      if (!isNaN(testDays) && testDays >= 0) {
-        targetMs = Date.now() + testDays * 86400000;
-      }
-      if (testExplode) targetMs = Date.now();
-      let explosionAt = null;
-
-      function renderFlapString(elId, text, dim) {
-        const el = document.getElementById(elId);
-        if (!el || el.dataset.last === text) return;
-        el.dataset.last = text;
-        let html = '';
-        for (let i = 0; i < text.length; i++) {
-          const ch = text[i];
-          if (ch === ':' || ch === ' ') {
-            html += `<span class="flap-cell is-sep">${ch === ' ' ? '&nbsp;' : ':'}</span>`;
-          } else {
-            html += `<span class="flap-cell${dim ? ' is-dim' : ''}">${ch}</span>`;
-          }
-        }
-        el.innerHTML = html;
-      }
-
-      const targetDateObj = new Date(cfg.targetTime || '2026-12-27T14:00:00+03:00');
-      const targetDateLabel = `${String(targetDateObj.getDate()).padStart(2, '0')} ${MONTHS_SHORT[targetDateObj.getMonth()]} ${targetDateObj.getFullYear()}`;
-      renderFlapString('flapTargetDate', targetDateLabel, true);
-
-      const ddH = document.getElementById('ddHourHand');
-      const ddM = document.getElementById('ddMinuteHand');
-      const ddS = document.getElementById('ddSecondHand');
-
-      function tickEventCountdown() {
-        if (!eventState.active || document.hidden) return;
-        const now = new Date();
-        const diff = targetMs - now.getTime();
-        const daysLeft = Math.max(0, diff / 86400000);
-
-        // Интенсивность 0..1 начинает расти за 7 дней до даты
-        let inten = 0;
-        if (daysLeft <= escalationDays) {
-          const lin = Math.max(0, Math.min(1, 1 - daysLeft / escalationDays));
-          inten = Math.pow(lin, 1.35);
-        }
-        eventState.intensity = inten;
-
-        if (win) {
-          win.style.setProperty('--shake', (2 + inten * 6).toFixed(1) + 'px');
-        }
-
-        // Текущее время и дата на верхнем табло
-        const nH = String(now.getHours()).padStart(2, '0');
-        const nM = String(now.getMinutes()).padStart(2, '0');
-        const nS = String(now.getSeconds()).padStart(2, '0');
-        renderFlapString('flapNowTime', `${nH}:${nM}:${nS}`, false);
-        const nowDateLabel = `${String(now.getDate()).padStart(2, '0')} ${MONTHS_SHORT[now.getMonth()]} ${now.getFullYear()}`;
-        renderFlapString('flapNowDate', nowDateLabel, false);
-
-        // Живые стрелки часов (реальное время с плавной секундной стрелкой)
-        const secExact = now.getSeconds() + now.getMilliseconds() / 1000;
-        const minExact = now.getMinutes() + secExact / 60;
-        const hrExact = (now.getHours() % 12) + minExact / 60;
-        if (ddH) ddH.setAttribute('transform', `rotate(${(hrExact * 30).toFixed(2)} 300 300)`);
-        if (ddM) ddM.setAttribute('transform', `rotate(${(minExact * 6).toFixed(2)} 300 300)`);
-        if (ddS) ddS.setAttribute('transform', `rotate(${(secExact * 6).toFixed(2)} 300 300)`);
-
-        if (diff <= 0) {
-          renderFlapString('flapRemTime', '000:00:00:00', false);
-          if (explosionAt === null) {
-            explosionAt = now.getTime() + 5000;
-            refreshParticipants();
-          }
-          if (!eventState.exploded && now.getTime() >= explosionAt) runEventExplosion();
-          return;
-        }
-
-        const d = Math.floor(diff / 86400000);
-        const h = Math.floor((diff % 86400000) / 3600000);
-        const m = Math.floor((diff % 3600000) / 60000);
-        const s = Math.floor((diff % 60000) / 1000);
-        const remStr = `${String(d).padStart(3, '0')}:${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-        renderFlapString('flapRemTime', remStr, false);
-      }
-
-      tickEventCountdown();
-      eventState.timerId = setInterval(tickEventCountdown, 100);
-
-      // 4. Canvas-эффекты (пепел, кометы, молнии, осколки)
-      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const canvas = document.getElementById('eventFxCanvas');
-      if (canvas && !reduceMotion) {
-        const ctx = canvas.getContext('2d');
-        const waveEl = document.getElementById('doomsdaleWaveRing');
-        let viewW = window.innerWidth;
-        let viewH = window.innerHeight;
-        const resizeCanvas = () => {
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          viewW = window.innerWidth;
-          viewH = window.innerHeight;
-          canvas.width = Math.floor(viewW * dpr);
-          canvas.height = Math.floor(viewH * dpr);
-          canvas.style.width = viewW + 'px';
-          canvas.style.height = viewH + 'px';
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        };
-        resizeCanvas();
-        if (!eventState.initialized) {
-          window.addEventListener('resize', resizeCanvas);
-          document.addEventListener('visibilitychange', () => {
-            if (!document.hidden && eventState.active) {
-              tickEventCountdown();
-              if (!eventState.rafId) eventState.rafId = requestAnimationFrame(drawLoop);
-            }
-          });
-          eventState.initialized = true;
-        }
-
-        eventState.ash = Array.from({ length: 110 }, () => ({
-          x: Math.random() * viewW,
-          y: Math.random() * viewH,
-          s: 1 + Math.random() * 2.2,
-          vy: 0.4 + Math.random() * 1.1,
-          vx: (Math.random() - 0.5) * 0.45,
-          a: 0.22 + Math.random() * 0.65
-        }));
-        eventState.comets = [];
-        eventState.bolts = [];
-        eventState.shards = [];
-
-        function spawnComet() {
-          const inten = eventState.intensity;
-          if (eventState.comets.length > Math.floor(2 + inten * 8)) return;
-          const W = viewW;
-          const fromRight = Math.random() > 0.25;
-          const startX = fromRight ? W * (0.35 + Math.random() * 0.75) : W * (Math.random() * 0.5);
-          const speed = 7 + Math.random() * 7 + inten * 5;
-          const angle = fromRight ? (Math.PI * 0.68 + Math.random() * 0.14) : (Math.PI * 0.18 + Math.random() * 0.14);
-          eventState.comets.push({
-            x: startX,
-            y: -20 - Math.random() * 60,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            len: 70 + Math.random() * 90 + inten * 50,
-            size: 1.8 + Math.random() * 1.8
-          });
-        }
-
-        function drawLoop() {
-          if (!eventState.active) {
-            eventState.rafId = null;
-            return;
-          }
-          if (document.hidden) {
-            eventState.rafId = null;
-            return;
-          }
-          const W = viewW;
-          const H = viewH;
-          const inten = eventState.intensity;
-          ctx.clearRect(0, 0, W, H);
-
-          // Пепел
-          const activeCount = Math.floor(22 + inten * 88);
-          const speedMult = 1 + inten * 2.5;
-          for (let i = 0; i < activeCount; i++) {
-            const p = eventState.ash[i];
-            p.y += p.vy * speedMult;
-            p.x += p.vx * speedMult;
-            if (p.y > H + 6) { p.y = -6; p.x = Math.random() * W; }
-            if (p.x < -6) p.x = W + 6;
-            if (p.x > W + 6) p.x = -6;
-            ctx.fillStyle = `rgba(79, 140, 255, ${Math.min(1, p.a * (0.5 + inten * 0.7))})`;
-            ctx.fillRect(p.x, p.y, p.s, p.s);
-          }
-
-          // Кометы
-          if (!eventState.exploded && Math.random() < 0.008 + inten * 0.055) {
-            spawnComet();
-          }
-          for (let i = eventState.comets.length - 1; i >= 0; i--) {
-            const c = eventState.comets[i];
-            c.x += c.vx;
-            c.y += c.vy;
-            if (c.y > H + 120 || c.x < -160 || c.x > W + 160) {
-              eventState.comets.splice(i, 1);
-              continue;
-            }
-            const norm = Math.hypot(c.vx, c.vy) || 1;
-            const tx = c.x - (c.vx / norm) * c.len;
-            const ty = c.y - (c.vy / norm) * c.len;
-            const grad = ctx.createLinearGradient(c.x, c.y, tx, ty);
-            grad.addColorStop(0, 'rgba(235, 245, 255, 0.95)');
-            grad.addColorStop(0.28, 'rgba(79, 140, 255, 0.65)');
-            grad.addColorStop(1, 'rgba(37, 99, 235, 0)');
-            ctx.strokeStyle = grad;
-            ctx.lineWidth = c.size;
-            ctx.beginPath();
-            ctx.moveTo(c.x, c.y);
-            ctx.lineTo(tx, ty);
-            ctx.stroke();
-
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.arc(c.x, c.y, c.size * 0.85, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          // Молнии
-          for (let i = eventState.bolts.length - 1; i >= 0; i--) {
-            const b = eventState.bolts[i];
-            b.life -= 0.055;
-            b.flicker++;
-            if (b.life <= 0) { eventState.bolts.splice(i, 1); continue; }
-            const alpha = (b.flicker === 3) ? b.life * 0.25 : b.life;
-            ctx.save();
-            ctx.lineCap = 'round';
-            ctx.strokeStyle = `rgba(59, 130, 246, ${alpha * 0.8})`;
-            ctx.lineWidth = 5;
-            ctx.beginPath();
-            for (const s of b.main) { ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); }
-            ctx.stroke();
-
-            ctx.strokeStyle = `rgba(240, 248, 255, ${alpha})`;
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            for (const s of b.main) { ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); }
-            ctx.stroke();
-
-            ctx.strokeStyle = `rgba(147, 197, 253, ${alpha * 0.75})`;
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            for (const s of b.branches) { ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); }
-            ctx.stroke();
-            ctx.restore();
-          }
-
-          // Осколки взрыва
-          for (let i = eventState.shards.length - 1; i >= 0; i--) {
-            const s = eventState.shards[i];
-            s.x += s.vx;
-            s.y += s.vy;
-            s.vy += 0.25;
-            s.life -= 0.022;
-            if (s.life <= 0) { eventState.shards.splice(i, 1); continue; }
-            ctx.globalAlpha = s.life;
-            ctx.fillStyle = s.color;
-            ctx.fillRect(s.x, s.y, s.size, s.size);
-            ctx.globalAlpha = 1;
-          }
-
-          // Живое волнообразное синее кольцо внутри циферблата Doomsdale Clock
-          if (waveEl) {
-            const tNow = performance.now() * 0.0028;
-            const pts = 72;
-            const baseR = 216;
-            const amp = 4 + inten * 11;
-            let dPath = '';
-            for (let i = 0; i <= pts; i++) {
-              const a = (i / pts) * Math.PI * 2;
-              const wobble =
-                Math.sin(a * 7 + tNow * 1.4) * amp * 0.55 +
-                Math.cos(a * 13 - tNow * 2.1) * amp * 0.45;
-              const r = baseR + wobble;
-              const px = (300 + Math.cos(a) * r).toFixed(1);
-              const py = (300 + Math.sin(a) * r).toFixed(1);
-              dPath += (i === 0 ? 'M ' : ' L ') + px + ' ' + py;
-            }
-            waveEl.setAttribute('d', dPath + ' Z');
-          }
-
-          eventState.rafId = requestAnimationFrame(drawLoop);
-        }
-        eventState.rafId = requestAnimationFrame(drawLoop);
-
-        // Планировщик молний и глитчей (учащается за последние 7 дней)
-        function scheduleEventFx() {
-          if (!eventState.active) return;
-          const delay = Math.max(900, 8200 - eventState.intensity * 6800);
-          eventState.fxTimeoutId = setTimeout(() => {
-            if (eventState.active && !eventState.exploded && !document.hidden) {
-              if (Math.random() < 0.35 + eventState.intensity * 0.55) triggerEventGlitch();
-              if (Math.random() < 0.25 + eventState.intensity * 0.6) triggerEventLightning();
-            }
-            scheduleEventFx();
-          }, delay);
-        }
-        scheduleEventFx();
-      }
-    }
-
     // Мгновенный первичный рендер синхронно до первой отрисовки страницы
     try {
-      currentStatus = getInitialStatus();
+      currentStatus = detectInitialStatus();
       renderData();
     } catch (err) {
       console.error('Ошибка первичного рендера:', err);
     }
 
-    async function fetchWithTimeout(url, options) {
-      const controller = typeof AbortController === 'function' ? new AbortController() : null;
-      let timer;
-      const deadline = new Promise((_, reject) => {
-        timer = setTimeout(() => {
-          reject(new Error('Сервер не ответил вовремя.'));
-          if (controller) controller.abort();
-        }, 12000);
-      });
-      try {
-        const request = fetch(url, controller ? { ...options, signal: controller.signal } : options)
-          .then((res) => {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            return res.json();
-          });
-        return await Promise.race([request, deadline]);
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    function refreshParticipants() {
-      if (participantsRequest) return;
-      // Загрузка свежего списка участников из базы бота в обход кэша
-      const apiBase = (location.hostname.endsWith('.pages.dev') || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+    window.addEventListener('DOMContentLoaded', () => {
+      const host = location.hostname;
+      const apiBase = (host.endsWith('.pages.dev') || host === 'localhost' || host === '127.0.0.1')
         ? ''
         : 'https://mskmeethub.pages.dev';
-      participantsRequest = fetchWithTimeout(apiBase + '/api/participants?t=' + Date.now(), { cache: 'no-store' })
-        .then(data => {
-          if (Array.isArray(data)) {
-            cachedParticipants = data;
-            renderParticipants(data, currentStatus);
-          }
+      if (currentStatus !== 'none') {
+        fetch(apiBase + '/api/participants?t=' + Date.now(), {
+          cache: 'no-store',
+          signal: AbortSignal.timeout(12000)
         })
-        .catch(err => {
-          console.log('Используется встроенный список участников:', err);
-        })
-        .finally(() => {
-          participantsRequest = null;
-        });
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      refreshParticipants();
-      if (window.location.hash === '#participants') {
-        switchTab('tab-participants', null);
-      } else if (window.location.hash === '#info') {
-        switchTab('tab-rules', null);
-      } else {
-        switchTab('tab-overview', null);
+          .then(res => {
+            if (!res.ok) throw new Error('Status ' + res.status);
+            return res.json();
+          })
+          .then(data => {
+            if (Array.isArray(data)) {
+              cachedParticipants = data;
+              renderParticipants(data, currentStatus);
+            }
+          })
+          .catch(err => {
+            console.log('Используется встроенный список участников:', err);
+          });
       }
 
+      if (location.hash === '#participants') {
+        switchTab('tab-participants', null);
+      } else if (location.hash === '#info') {
+        switchTab('tab-rules', null);
+      }
       centerWindow();
     });
-
-    // 5. Пасхалка (двойной шифт подряд / Ctrl+Shift+Alt+A / параметр в консоли)
-    let lastShiftTime = 0;
-    window.addEventListener('keydown', (e) => {
-      // 100% свободный триггер: двойное быстрое нажатие Shift (Double Shift)
-      if (e.key === 'Shift') {
-        const now = Date.now();
-        if (now - lastShiftTime < 400 && now - lastShiftTime > 40) {
-          e.preventDefault();
-          openEasterEgg();
-          lastShiftTime = 0;
-          return;
-        }
-        lastShiftTime = now;
-      }
-
-      // Альтернативный надежный хоткей: Ctrl + Alt + M (Mitino)
-      const isM = e.code === 'KeyM' || e.key === 'm' || e.key === 'M' || e.key === 'ь' || e.key === 'Ь';
-      if (e.ctrlKey && e.altKey && isM) {
-        e.preventDefault();
-        openEasterEgg();
-        return;
-      }
-
-      // Сохраняем исходный Ctrl + Shift + Alt + A для обратной совместимости
-      const isA = e.code === 'KeyA' || e.key === 'a' || e.key === 'A' || e.key === 'ф' || e.key === 'Ф';
-      if (e.ctrlKey && e.shiftKey && e.altKey && isA) {
-        e.preventDefault();
-        openEasterEgg();
-      }
-    });
-
-    let activeEasterEscHandler = null;
-
-    function openEasterEgg() {
-      closeEasterEgg();
-
-      const modal = document.createElement('div');
-      modal.className = 'easter-window';
-      modal.id = 'easterWindow';
-      modal.innerHTML = `
-        <div class="easter-header">
-          <span class="easter-title">митино.pdf</span>
-          <span class="easter-close" onclick="closeEasterEgg()">&times;</span>
-        </div>
-        <div class="easter-body">
-          а6 пидор ебаный
-        </div>
-      `;
-
-      document.body.appendChild(modal);
-
-      activeEasterEscHandler = function(e) {
-        if (e.key === 'Escape') closeEasterEgg();
-      };
-      window.addEventListener('keydown', activeEasterEscHandler);
-    }
-
-    function closeEasterEgg() {
-      const modal = document.getElementById('easterWindow');
-      if (modal) modal.remove();
-      if (activeEasterEscHandler) {
-        window.removeEventListener('keydown', activeEasterEscHandler);
-        activeEasterEscHandler = null;
-      }
-    }
 
     window.addEventListener('resize', () => {
       if (window.innerWidth > 680) centerWindow();
