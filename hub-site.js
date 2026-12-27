@@ -181,9 +181,11 @@ function renderCalendar(animate = false) {
               ${day ? button("calendar-reset", "Весь месяц", "text") : ""}</div>
             <div class="event-list">${agenda.map(event => card(event, eventURL(event))).join("")}</div>
             ${agenda.length ? "" : `<div class="empty-agenda">
-              <p>${day
-                ? (filter === "past" ? "В этот день прошедших событий нет." : "На этот день встреч пока нет.")
-                : (filter === "past" ? "Прошедших событий в этом месяце нет." : "В этом месяце пока нет запланированных встреч.")}</p>
+              <p>${(() => {
+                const isPast = filter === "past" || (day ? day < today : currentMonth < today.slice(0, 7));
+                if (day) return isPast ? "В этот день встреч не было." : "На этот день встреч пока нет.";
+                return isPast ? "В этом месяце встреч не было." : "В этом месяце пока нет запланированных встреч.";
+              })()}</p>
               ${(filter === "past" || (day ? day < today : currentMonth < today.slice(0, 7))) ? "" : `<a class="btn" href="./#account" data-action="propose"${day ? ` data-date="${day}"` : ""}>Предложить встречу</a>`}
             </div>`}
           </section>
@@ -257,7 +259,7 @@ function renderDetail() {
           : event.status === "planned"
             ? `<div class="aside-cta">${link(group, "Чат сообщества", true)}
                <p class="muted compact">Следите за анонсом точного места и времени в чате сообщества.</p></div>`
-            : `<p class="muted compact">Запись на эту встречу закрыта.</p>`}
+            : `<p class="muted compact">${event.status === "past" ? "Эта встреча уже прошла." : event.status === "cancelled" ? "Эта встреча отменена." : "Запись на эту встречу закрыта."}</p>`}
       </aside>
     </div>
   </section>`;
@@ -273,6 +275,15 @@ function renderAccount() {
       ["open", "search", "reschedule", "cancelled", "started", "past"].includes(event.status) ? eventURL(event) : null,
       (event.registration ? `<p>${rsvp[event.registration]}${event.position ? ` · место ${event.position}` : ""}</p>` : "") +
       (event.reason ? notice(event.reason) : ""));
+    const createUrl = me.mini
+      ? `${me.mini}?startapp=create${proposeDate ? `_${proposeDate}` : ""}`
+      : (catalog?.create || group);
+    const proposeBanner = proposeIntent
+      ? `<div class="notice stack"><p>${proposeDate
+        ? `Дата <strong>${escape(dayLabel.format(new Date(proposeDate)))}</strong> подставится в форму автоматически.`
+        : "Готово! Заполните заявку на новую встречу в мини-аппе Telegram."}</p>
+        <div class="actions">${link(createUrl, "Открыть форму заявки", true)}</div></div>`
+      : "";
     content = `<div class="profile-card">
         <div class="home-account-user">
           ${avatarMarkup(me, "lg")}
@@ -283,13 +294,11 @@ function renderAccount() {
         </div>
         ${button("logout", "Выйти", "secondary")}
       </div>
+      ${proposeBanner}
       ${me.member ? "" : notice("Для новых заявок и записи нужно вступить в Telegram-группу хаба.")}
       <section class="section"><h2>Мои записи</h2><div class="event-list account-grid">${registrations.map(row).join("") || "<p class='muted'>Записей пока нет.</p>"}</div></section>
       <section class="section"><h2>Мои заявки и встречи</h2><div class="event-list account-grid">${applications.map(row).join("") || "<p class='muted'>Заявок пока нет.</p>"}</div>
-      <div class="actions account-grid">${link(
-        proposeDate && me.mini ? `${me.mini}?startapp=create_${proposeDate}` : (catalog?.create || me.mini || group),
-        "Предложить встречу", true
-      )}${me.mini ? link(me.mini, "Открыть мини-апп") : ""}</div></section>`;
+      <div class="actions account-grid">${link(createUrl, "Предложить встречу", true)}${me.mini ? link(me.mini, "Открыть мини-апп") : ""}</div></section>`;
   } else if (pending && safeAuthUrl(pending.url)) {
     content = `<div class="account-guest stack"><h2>Подтвердите в Telegram</h2><p>Сверьте код <strong>${escape(pending.code)}</strong> с сообщением от бота. После подтверждения вернитесь в эту вкладку.</p>
       <div class="actions"><a class="btn primary" href="${escape(safeAuthUrl(pending.url))}" target="_blank" rel="noopener noreferrer">Открыть Telegram</a>

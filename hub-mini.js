@@ -41,6 +41,7 @@ let loading = true;
 let inFlight = false;
 let generation = 0;
 let hostPromptShown = false;
+let lastTab = "events";
 
 const page = () => (location.hash.slice(1) || fromLink || "events").split("/");
 const eventPath = item => `#event/${item.id}`;
@@ -65,7 +66,9 @@ function parseLocal(value) {
 }
 
 function updateNav(section) {
-  const key = ["form", "profile"].includes(section) ? "mine" : ["event", "invite"].includes(section) ? "events" : section;
+  if (["events", "mine", "settings", "manage"].includes(section)) lastTab = section;
+  const key = ["form", "profile"].includes(section) ? (lastTab === "manage" ? "manage" : "mine")
+    : ["event", "invite"].includes(section) ? lastTab : section;
   for (const item of navigation.querySelectorAll("a")) {
     if (item.hash === `#${key}`) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
@@ -91,7 +94,7 @@ function eventsPage() {
     line() + memberNotice() + `<div class="event-list">
     ${events.map(item => card(item, item.href || eventPath(item))).join("")}
     ${events.length || loading ? "" : "<p class='muted'>Анонсов новых встреч пока нет.</p>"}
-    <div class="actions">${link("./", "Афиша встреч и сходок")}${button("bug-report", "Сообщить об ошибке")}</div></div>`;
+    <div class="actions">${button("open-site", "Афиша встреч и сходок")}${button("bug-report", "Сообщить об ошибке")}</div></div>`;
 }
 
 function minePage() {
@@ -250,7 +253,9 @@ function moderation(item) {
 }
 
 function eventPage() {
-  main.innerHTML = `<section class="event-detail"><a class="back" href="#events">← К событиям</a>${line()}
+  const backLabels = { events: "← К событиям", mine: "← К моим встречам", manage: "← В управление" };
+  const backTarget = ["events", "mine", "manage"].includes(lastTab) ? lastTab : "events";
+  main.innerHTML = `<section class="event-detail"><a class="back" href="#${backTarget}">${backLabels[backTarget]}</a>${line()}
     ${event ? detailInfo(event) + notice(event.reason) + memberNotice() +
       (event.status === "planned" ? `<div class="actions">${linkToGroup()}</div>` : "") +
       (event.invitations ? invitations(event) : "") + registration(event) + organizers(event) + moderation(event) +
@@ -300,7 +305,12 @@ function formPage() {
     return;
   }
   if (preview) {
-    const item = { ...preview.data, kind: event?.kind || "meet" };
+    const item = {
+      ...preview.data,
+      kind: event?.kind || "meet",
+      host: preview.showHost ? (me?.name || event?.host) : undefined,
+      cohosts: event?.cohosts
+    };
     main.innerHTML = `<section class="event-detail">${line()}${detailInfo(item)}
       <div class="actions">${button("submit-form", editing ? "Отправить правку" : "Отправить на проверку", true)}
       ${button("back-form", "Исправить")}</div></section>`;
@@ -442,6 +452,7 @@ main.addEventListener("submit", post => {
     formRecovery = draft;
   }
   view();
+  window.scrollTo(0, 0);
 });
 
 function doAction(action, extra = {}, item = event) {
@@ -487,8 +498,15 @@ async function handleAction(action) {
     people = { items: [...(next ? people.items : []), ...result.people], next: result.next };
     return;
   }
+  if (name === "open-site") {
+    const targetUrl = new URL("./", location.href).href;
+    if (telegram?.openLink) telegram.openLink(targetUrl);
+    else window.open(targetUrl, "_blank", "noopener,noreferrer");
+    return;
+  }
   if (name === "back-form") {
     preview = null;
+    window.scrollTo(0, 0);
     return;
   }
   if (name === "discard") {
@@ -510,7 +528,7 @@ async function handleAction(action) {
     if (target === "queue" && !await dialog("Встать в очередь?",
       "<p>Если освободится место, бот автоматически запишет вас и пришлёт сообщение. Выйти из очереди можно в любой момент до встречи.</p>", "Встать в очередь")) return;
     if (event.registration === "queue" && target === "maybe" &&
-        !await dialog("Перейти в «Возможно»?", "<p>Вы потеряете своё место в очереди.</p>", "Продолжить")) return;
+        !await dialog('Перейти в "Возможно"?', "<p>Вы потеряете своё место в очереди.</p>", "Продолжить")) return;
     event = await doAction("rsvp", { target, consent: target === "queue" });
     people = null;
     message = target === "none" ? "Запись снята." : "";
@@ -595,12 +613,14 @@ main.addEventListener("click", async click => {
     await handleAction(control.dataset.action);
   } catch (error) {
     if (error.status === 401) session = null;
+    if (control.dataset.action === "submit-form") preview = null;
     message = error.message;
     if (["version", "refresh", "full"].includes(error.code) && event?.id) {
       formRecovery ||= readForm() || preview;
       preview = null;
       try { event = await apiGet("event", event.id); } catch { /* Keep the current view available. */ }
     }
+    window.scrollTo(0, 0);
   } finally {
     inFlight = false;
     if (initial === location.hash || forceFreshForm) {
@@ -667,6 +687,10 @@ function toggleHelp(btn) {
   activeHelp = { btn, pop };
 }
 
+let lastWidth = window.innerWidth;
+document.addEventListener("pointerdown", event => {
+  if (event.target.closest("[data-help]")) event.preventDefault();
+});
 document.addEventListener("click", event => {
   const btn = event.target.closest("[data-help]");
   if (btn) {
@@ -679,11 +703,25 @@ document.addEventListener("click", event => {
 });
 document.addEventListener("keydown", event => { if (event.key === "Escape") closeHelp(); });
 window.addEventListener("scroll", closeHelp, true);
-window.addEventListener("resize", closeHelp);
+window.addEventListener("resize", () => {
+  if (window.innerWidth !== lastWidth) {
+    lastWidth = window.innerWidth;
+    closeHelp();
+  }
+});
 
 telegram?.ready();
 telegram?.expand();
-telegram?.BackButton?.onClick(() => go(page()[0] === "form" ? "mine" : "events"));
+try {
+  telegram?.setHeaderColor?.("#ffffff");
+  telegram?.setBackgroundColor?.("#ffffff");
+  telegram?.setBottomBarColor?.("#fcf8f9");
+} catch { /* Unsupported in older Telegram clients */ }
+telegram?.BackButton?.onClick(() => {
+  const [sec, id] = page();
+  if (sec === "form") go(id ? `event/${id}` : lastTab);
+  else go(lastTab);
+});
 bindBugReport({ getSession: () => session, source: "mini" });
 window.addEventListener("hashchange", () => {
   closeHelp();

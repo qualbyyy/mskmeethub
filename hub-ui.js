@@ -71,7 +71,7 @@ export function card(event, url, extra = "") {
     <div class="event-main">
       <p class="event-kind">${escape(kinds[event.kind] || "Встреча")}</p>
       <h3>${url ? `<a href="${escape(url)}">${escape(title(event))}</a>` : escape(title(event))}</h3>
-      ${context.length ? `<p class="event-context">${context.map(part => `<span>${escape(part)}</span>`).join("")}</p>` : ""}
+      ${context.length ? `<p class="event-context">${context.map(escape).join(" · ")}</p>` : ""}
     </div>
     <div class="event-state">
       <p class="${full ? "status-full" : ""}">${escape(full ? "Мест нет, есть очередь" : statuses[event.status] || "")}</p>
@@ -128,7 +128,8 @@ export function detailInfo(event) {
 export function dialog(heading, content, label) {
   const node = document.createElement("dialog");
   node.innerHTML = `<form method="dialog" class="stack"><h2>${escape(heading)}</h2>${content}
-    <div class="actions"><button class="btn primary" value="yes">${escape(label)}</button><button class="btn" value="no">Назад</button></div></form>`;
+    <div class="actions"><button class="btn primary" value="yes">${escape(label)}</button><button class="btn" value="no" formnovalidate>Отмена</button></div></form>`;
+  node.addEventListener("click", event => { if (event.target === node) node.close("no"); });
   document.body.append(node);
   node.showModal();
   return new Promise(resolve => node.addEventListener("close", () => {
@@ -163,7 +164,7 @@ export function openBugReport({ session, source = "site" } = {}) {
     status.hidden = !text;
   };
   node.addEventListener("click", event => {
-    if (event.target.matches("[data-close]")) node.close();
+    if (event.target === node || event.target.matches("[data-close]")) node.close();
   });
   form.addEventListener("submit", async event => {
     event.preventDefault();
@@ -211,12 +212,13 @@ export function bindBugReport({ getSession, source = "site" } = {}) {
 
 export function legacyEvents(data) {
   const activeLegacy = ["upcoming", "active"].includes(data.status) ? data[data.status] : null;
+  const rawAnnivDate = new Intl.DateTimeFormat("ru-RU", { dateStyle: "full", timeZone: "Europe/Moscow" })
+    .format(Date.parse(`${data.anniversary.date}T12:00:00+03:00`));
   const legacy = [
     {
       id: "anniversary", title: data.anniversary.title, kind: "official", status: "planned",
       starts: Date.parse(`${data.anniversary.date}T12:00:00+03:00`) / 1000,
-      dateLabel: new Intl.DateTimeFormat("ru-RU", { dateStyle: "full", timeZone: "Europe/Moscow" })
-        .format(Date.parse(`${data.anniversary.date}T12:00:00+03:00`)),
+      dateLabel: rawAnnivDate.charAt(0).toUpperCase() + rawAnnivDate.slice(1),
       description: "Адрес и время сбора объявим позже."
     }
   ];
