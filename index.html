@@ -385,6 +385,137 @@
       text-transform: lowercase;
     }
 
+    [data-anniversary="feature"] #tab-overview > .main-meta,
+    [data-anniversary="feature"][data-status="none"] #tab-overview > .state-container,
+    [data-anniversary="feature"][data-status="none"] #contactsTriplet {
+      display: none;
+    }
+
+    .anniversary-poster {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: clamp(10px, 3vw, 24px);
+      padding: clamp(17px, 5vw, 32px);
+      border-radius: var(--radius);
+      background: radial-gradient(ellipse at top right, #8b2933, transparent 70%), #711923;
+      color: #fff4e8;
+    }
+
+    .anniversary-caption {
+      display: block;
+      margin-bottom: 12px;
+      color: #ffe1d2;
+      font: 600 12px/1.5 var(--font-mono);
+    }
+
+    .anniversary-title {
+      font: 600 clamp(27px, 7.3vw, 46px)/1.07 var(--font-serif);
+      letter-spacing: -0.044em;
+      text-wrap: balance;
+    }
+
+    .anniversary-date {
+      color: #ffe1d2;
+      font: 400 13px/1.25 var(--font-mono);
+      white-space: nowrap;
+    }
+
+    .anniversary-day {
+      display: block;
+      margin-bottom: 6px;
+      color: #fff4e8;
+      font: 500 clamp(42px, 8.8vw, 80px)/0.83 var(--font-serif);
+      letter-spacing: -0.075em;
+    }
+
+    .anniversary-weekday {
+      display: block;
+      margin-top: 3px;
+      font-size: 11px;
+    }
+
+    [data-anniversary="secondary"] .anniversary-poster {
+      padding: clamp(14px, 3vw, 20px);
+    }
+
+    [data-anniversary="secondary"] .anniversary-title {
+      font-size: clamp(22px, 5vw, 30px);
+    }
+
+    [data-anniversary="secondary"] .anniversary-day {
+      font-size: 42px;
+    }
+
+    [data-anniversary="feature"][data-status="none"] #locationBar {
+      align-items: baseline;
+    }
+
+    [data-anniversary="feature"][data-status="none"] #locationLabel {
+      color: var(--text-main);
+      font-weight: 600;
+      text-transform: none;
+    }
+
+    [data-anniversary="feature"][data-status="none"] #locationPlaceholder {
+      font-style: normal;
+      color: var(--text-secondary);
+    }
+
+    .anniversary-tournament {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 20px;
+      margin-top: 15px;
+    }
+
+    .anniversary-tournament h2 {
+      margin-bottom: 4px;
+      font: 600 20px/1.25 var(--font-serif);
+    }
+
+    .anniversary-tournament p {
+      color: var(--text-secondary);
+      font: 400 15px/1.45 var(--font-serif);
+    }
+
+    .anniversary-tournament .status-action-btn {
+      width: fit-content;
+      min-height: 42px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .tab-panel.active .anniversary-poster {
+        animation: anniversary-arrival 460ms ease-out both;
+      }
+
+      @keyframes anniversary-arrival {
+        from { opacity: 0; transform: translateY(5px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tab-panel.active {
+        animation: none;
+      }
+    }
+
+    @media (max-width: 345px) {
+      .anniversary-poster {
+        grid-template-columns: 1fr;
+      }
+
+      .anniversary-day {
+        display: inline;
+        margin-right: 5px;
+      }
+    }
+
     /* Блок состояний: таймер / live-карточка / режим ожидания */
     .state-container {
       width: 100%;
@@ -1033,6 +1164,27 @@
 
       <!-- Вкладка 1: Сходка -->
       <div class="tab-panel active" id="tab-overview">
+        <section id="anniversary" hidden aria-labelledby="anniversaryTitle">
+          <div class="anniversary-poster">
+            <div>
+              <span class="anniversary-caption">Московский GD-хаб</span>
+              <h1 class="anniversary-title" id="anniversaryTitle"></h1>
+            </div>
+            <time class="anniversary-date" id="anniversaryDate">
+              <span class="anniversary-day" id="anniversaryDay"></span>
+              <span id="anniversaryMonth"></span>
+              <span class="anniversary-weekday" id="anniversaryWeekday"></span>
+            </time>
+          </div>
+          <div class="anniversary-tournament">
+            <div>
+              <h2 id="anniversaryTournamentTitle"></h2>
+              <p>Запись пока закрыта.</p>
+            </div>
+            <a class="status-action-btn" href="./tournament.html">К турниру <span aria-hidden="true">→</span></a>
+          </div>
+        </section>
+
         <div class="main-meta">
           <div class="meta-sub">
             <span id="cityText">москва</span> &bull; <span class="meta-sub-accent" id="eventTypeText">сходка</span>
@@ -1251,6 +1403,49 @@
       return `${name} (${tag})`;
     }
 
+    function renderAnniversary(anniversary, status, statusData) {
+      const root = document.documentElement;
+      const section = document.getElementById('anniversary');
+      const date = new Date(anniversary?.date);
+      const visible = Number.isFinite(date.getTime())
+        && Date.now() < Date.parse(`${anniversary.date}T23:59:59+03:00`);
+      section.hidden = !visible;
+      if (!visible) {
+        root.removeAttribute('data-anniversary');
+        return;
+      }
+      const featured = status === 'none'
+        || (status === 'upcoming' && statusData.targetTime?.startsWith(anniversary.date));
+      root.dataset.anniversary = featured ? 'feature' : 'secondary';
+      if (featured) {
+        const mainMeta = document.querySelector('#tab-overview > .main-meta');
+        if (section.nextElementSibling !== mainMeta) mainMeta.before(section);
+      } else {
+        const locationBar = document.getElementById('locationBar');
+        if (locationBar.nextElementSibling !== section) locationBar.after(section);
+      }
+
+      const dateParts = new Intl.DateTimeFormat('ru-RU', {
+        day: 'numeric',
+        month: 'long',
+        weekday: 'long',
+        timeZone: 'UTC'
+      }).formatToParts(date);
+      const day = dateParts.find(part => part.type === 'day').value;
+      const month = dateParts.find(part => part.type === 'month').value;
+      const weekday = dateParts.find(part => part.type === 'weekday').value;
+      const dayOfWeek = weekday.charAt(0).toUpperCase() + weekday.slice(1);
+      const dateEl = document.getElementById('anniversaryDate');
+
+      dateEl.dateTime = anniversary.date;
+      dateEl.setAttribute('aria-label', `${dayOfWeek}, ${day} ${month}`);
+      document.getElementById('anniversaryDay').textContent = day;
+      document.getElementById('anniversaryMonth').textContent = month;
+      document.getElementById('anniversaryWeekday').textContent = weekday;
+      document.getElementById('anniversaryTitle').textContent = anniversary.title;
+      document.getElementById('anniversaryTournamentTitle').textContent = anniversary.tournamentTitle;
+    }
+
     // 3. Наполнение данными всех состояний
     function renderData() {
       if (typeof MEETUP_DATA === 'undefined') return;
@@ -1259,6 +1454,7 @@
       document.documentElement.setAttribute('data-status', st);
       const data = MEETUP_DATA;
       const statusData = (data[st] && typeof data[st] === 'object') ? data[st] : {};
+      renderAnniversary(data.anniversary, st, statusData);
 
       // 1. Бейдж статуса в мета-строке
       const badgeEl = document.getElementById('statusBadge');
@@ -1421,11 +1617,14 @@
       locBar.classList.toggle('is-active-meetup', st === 'active');
 
       if (st === 'none') {
-        if (locLabel) locLabel.textContent = 'локация:';
+        const anniversary = document.documentElement.dataset.anniversary === 'feature';
+        if (locLabel) locLabel.textContent = anniversary ? 'Место и время' : 'локация:';
         if (locContent) locContent.style.display = 'none';
         if (locPlaceholder) {
           locPlaceholder.style.display = 'block';
-          locPlaceholder.textContent = statusData.locationNotice || 'локация будет объявлена вместе с анонсом следующей сходки';
+          locPlaceholder.textContent = anniversary
+            ? 'Адрес и время сбора объявим позже.'
+            : (statusData.locationNotice || 'локация будет объявлена вместе с анонсом следующей сходки');
         }
         return;
       }
@@ -1527,9 +1726,12 @@
         if (st === 'none') {
           const tr = document.createElement('tr');
           const groupUrl = (typeof MEETUP_DATA !== 'undefined' && MEETUP_DATA.communityUrl) || 'https://t.me/mskmeethub';
+          const emptyMessage = document.documentElement.hasAttribute('data-anniversary')
+            ? 'Запись на юбилейную сходку пока закрыта.'
+            : 'на данный момент активных сходок нет, поэтому список участников пуст.';
           tr.innerHTML = `
             <td colspan="3" style="text-align: center; padding: 26px 14px; color: var(--text-tertiary); font-style: italic; font-family: var(--font-serif); line-height: 1.5;">
-              на данный момент активных сходок нет, поэтому список участников пуст.<br>
+              ${emptyMessage}<br>
               следите за анонсами и опросами в нашей <a class="contact-link" href="${groupUrl}" target="_blank" rel="noopener">telegram-группе</a>.
             </td>
           `;
