@@ -229,5 +229,12 @@ export function legacyEvents(data) {
       description: activeLegacy.location?.description
     });
   }
+  for (const item of data.pastEvents || []) {
+    legacy.push({
+      id: item.id, title: item.title, kind: item.kind || "official", status: item.status || "past",
+      starts: Math.floor(Date.parse(item.starts) / 1000), place: item.place, host: item.host,
+      description: item.description
+    });
+  }
   return legacy;
 }

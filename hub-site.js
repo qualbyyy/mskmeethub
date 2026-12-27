@@ -435,6 +435,7 @@ main.addEventListener("click", async event => {
   if (action.startsWith("filter:")) {
     const next = action.slice(7);
     filter = next === "past" && filter === "past" ? "all" : next;
+    month = "";
     day = "";
     render();
     main.querySelector(`[data-action="${action}"]`)?.focus();
