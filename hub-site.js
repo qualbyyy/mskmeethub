@@ -1,0 +1,513 @@
+import { api, bindBugReport, button, card, escape, formatDate, infoDate, kinds, legacyEvents, link, main, notice, random, rsvp, statuses, title } from "./hub-ui.js";
+
+const sessionKey = "hub.web.session";
+const attemptKey = "hub.web.login";
+const params = new URLSearchParams(location.search);
+const group = "https://t.me/mskmeethub";
+const legacy = legacyEvents(MEETUP_DATA);
+
+const filterNames = { all: "Все", official: "Сходки", meet: "Встречи", past: "Прошедшие" };
+let filter = "all";
+let month = "";
+let day = "";
+let catalog;
+let me;
+let message = "";
+let pollTimer;
+let polling = false;
+let generation = 0;
+let busy = false;
+let proposeIntent = false;
+let lastView = "";
+
+const accountPage = () => location.hash === "#account";
+const rulesPage = () => location.hash === "#rules";
+const session = () => sessionStorage.getItem(sessionKey);
+const attempt = () => {
+  try { return JSON.parse(sessionStorage.getItem(attemptKey)); }
+  catch { return null; }
+};
+const eventId = () => params.get("event");
+const eventURL = event => event.href || `./?event=${encodeURIComponent(event.id)}`;
+const calendarDate = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "Europe/Moscow" });
+const monthLabel = new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric", timeZone: "UTC" });
+const dayLabel = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", timeZone: "UTC" });
+const fullDayLabel = new Intl.DateTimeFormat("ru-RU", { dateStyle: "full", timeZone: "UTC" });
+const monthDate = value => new Date(`${value}-01T12:00:00Z`);
+const dateOf = event => event.starts && event.status !== "reschedule" ? calendarDate.format(event.starts * 1000) : "";
+
+function safeAuthUrl(raw) {
+  try {
+    const parsed = new URL(raw, location.href);
+    if (parsed.protocol === "https:") return parsed.href;
+    if (["localhost", "127.0.0.1"].includes(location.hostname) && parsed.origin === location.origin) return parsed.href;
+  } catch { /* Invalid URL */ }
+  return "";
+}
+
+function avatarMarkup(user, size = "sm") {
+  const initial = escape((user?.name || "?").trim().charAt(0).toUpperCase() || "?");
+  if (user?.avatar && /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(user.avatar)) {
+    return `<span class="avatar avatar-${size}"><img src="${escape(user.avatar)}" alt=""></span>`;
+  }
+  return `<span class="avatar avatar-${size}" aria-hidden="true">${initial}</span>`;
+}
+
+function calendarMonth(events, today) {
+  if (month) return month;
+  const dates = events.map(dateOf).filter(Boolean).sort();
+  const firstUpcoming = dates.find(date => date >= today);
+  const best = filter === "past" ? dates.at(-1) : firstUpcoming || dates.at(-1);
+  return (best || today).slice(0, 7);
+}
+
+function monthGrid(value, events, today) {
+  const first = monthDate(value);
+  const offset = (first.getUTCDay() + 6) % 7;
+  const end = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  const byDate = new Map();
+  for (const event of events) {
+    const date = dateOf(event);
+    const entry = byDate.get(date) || { count: 0, official: false };
+    entry.count += 1;
+    if (event.kind === "official") entry.official = true;
+    byDate.set(date, entry);
+  }
+  const weeks = Array.from({ length: Math.ceil((offset + end) / 7) }, (_, week) =>
+    `<tr>${Array.from({ length: 7 }, (_, column) => {
+      const number = week * 7 + column + 1 - offset;
+      if (number < 1 || number > end) return "<td></td>";
+      const date = `${value}-${String(number).padStart(2, "0")}`;
+      const entry = byDate.get(date);
+      const current = date === today ? 'aria-current="date"' : "";
+      return `<td><button type="button" class="calendar-day${entry ? " has-event" : ""}${entry?.official ? " is-official" : ""}" data-action="day:${date}" aria-pressed="${date === day}"
+            aria-label="${escape(fullDayLabel.format(new Date(date)))}. ${entry ? `${entry.official ? "Сходка. " : ""}Событий: ${entry.count}` : "Событий нет"}" ${current}><span>${number}</span></button></td>`;
+    }).join("")}</tr>`
+  ).join("");
+  const weekdays = [["Пн", "Понедельник"], ["Вт", "Вторник"], ["Ср", "Среда"], ["Чт", "Четверг"],
+    ["Пт", "Пятница"], ["Сб", "Суббота"], ["Вс", "Воскресенье"]];
+  return `<div class="month-panel" data-month="${value}">
+    <div class="month-toolbar">
+      <button type="button" class="month-step" data-action="month:-1" aria-label="Предыдущий месяц"><span class="chevron" aria-hidden="true"></span></button>
+      <h3 id="month-title">${escape(monthLabel.format(first))}</h3>
+      <button type="button" class="month-step" data-action="month:1" aria-label="Следующий месяц"><span class="chevron" aria-hidden="true"></span></button>
+    </div>
+    <table class="month-grid" aria-labelledby="month-title">
+      <thead><tr>${weekdays.map(([short, name]) => `<th scope="col" aria-label="${name}">${short}</th>`).join("")}</tr></thead>
+      <tbody>${weeks}</tbody>
+    </table>
+    <div class="calendar-legend" aria-hidden="true">
+      <span><i class="legend-dot official"></i>Сходка</span>
+      <span><i class="legend-dot meet"></i>Встреча</span>
+    </div>
+  </div>`;
+}
+
+function renderCalendar(animate = false) {
+  const all = [...(catalog?.events || []), ...legacy];
+  const featured = legacy.find(event => event.id === "current") || legacy[0];
+  const today = calendarDate.format(Date.now());
+  const visible = all.filter(event => {
+    const past = ["past", "cancelled"].includes(event.status);
+    return filter === "past" ? past : !past && (filter === "all" || event.kind === filter);
+  }).sort((a, b) => (dateOf(a) || "9999").localeCompare(dateOf(b) || "9999") || (a.starts || 0) - (b.starts || 0));
+  const currentMonth = calendarMonth(visible, today);
+  const dated = visible.filter(event => dateOf(event).startsWith(currentMonth));
+  if (day && !day.startsWith(currentMonth)) day = "";
+  const agenda = day ? dated.filter(event => dateOf(event) === day) : dated;
+  const unscheduled = day ? [] : visible.filter(event => !dateOf(event));
+  const date = featured.id === "anniversary" ? new Intl.DateTimeFormat("ru-RU", {
+    day: "numeric", month: "long", timeZone: "Europe/Moscow"
+  }).format(featured.starts * 1000) : featured.dateLabel;
+  main.innerHTML = `
+    <div class="intro${animate ? " view-enter" : ""}">
+      <div><h1>Афиша встреч</h1><p class="intro-subtitle">Сходки игроков Geometry Dash в Москве</p></div>
+      <a class="propose-btn" href="./#account" data-action="propose">Предложить встречу</a>
+    </div>
+    <section class="hero" aria-labelledby="featured-title">
+      <div class="hero-photo" aria-hidden="true"><img src="./assets/kremlin-winter.webp" width="1536" height="1024" alt="" fetchpriority="high"></div>
+      <div class="hero-copy">
+        ${date ? `<time>${escape(date)}</time>` : ""}
+        <h2 id="featured-title">${escape(featured.title)}</h2>
+        <p>${escape(featured.place || featured.description)}</p>
+        ${featured.status === "open" ? '<p class="hero-registration">Запись открыта</p>' : ""}
+        <div class="actions">${link(featured.href, "Подробнее")}</div>
+      </div>
+    </section>
+    <section class="section calendar" id="calendar" aria-labelledby="calendar-title">
+      <h2 id="calendar-title">Календарь</h2>
+      <div class="filter-bar">
+        <div class="filters" aria-label="Тип события">${Object.entries(filterNames).filter(([key]) => key !== "past").map(([key, label]) =>
+          `<button type="button" data-action="filter:${key}" aria-pressed="${filter === key}">${label}</button>`).join("")}</div>
+        <button type="button" class="past-filter" data-action="filter:past" aria-pressed="${filter === "past"}">Прошедшие</button>
+      </div>
+      ${notice(message)}
+      <div class="calendar-layout">
+        ${monthGrid(currentMonth, dated, today)}
+        <div class="calendar-events">
+          <section class="calendar-agenda" id="calendar-agenda" aria-label="События">
+            <div class="section-head"><h3>${day ? escape(dayLabel.format(new Date(day))) : "События месяца"}</h3>
+              ${day ? button("calendar-reset", "Весь месяц", "text") : ""}</div>
+            <div class="event-list">${agenda.map(event => card(event, eventURL(event))).join("")}</div>
+            ${agenda.length ? "" : `<div class="empty-agenda">
+              <p>${day
+                ? (filter === "past" ? "В этот день прошедших событий нет." : "На этот день встреч пока нет.")
+                : (filter === "past" ? "Прошедших событий в этом месяце нет." : "В этом месяце пока нет запланированных встреч.")}</p>
+              ${filter === "past" ? "" : `<a class="btn" href="./#account" data-action="propose">Предложить встречу</a>`}
+            </div>`}
+          </section>
+          ${unscheduled.length ? `<section class="calendar-agenda"><h3>Без даты</h3>
+            <div class="event-list">${unscheduled.map(event => card(event, eventURL(event))).join("")}</div>
+          </section>` : ""}
+        </div>
+      </div>
+    </section>`;
+}
+
+function renderDetail() {
+  const event = catalog?.events?.[0];
+  if (!event) {
+    main.innerHTML = `<section class="event-detail view-enter">
+      <a class="back" href="./#calendar">← К календарю</a>
+      ${notice(message || "Загружаем встречу…")}
+    </section>`;
+    return;
+  }
+  const full = event.status === "open" && event.limit && event.going >= event.limit;
+  const active = ["open", "search", "reschedule"].includes(event.status);
+  const statusText = full ? "Мест нет, есть очередь" : (statuses[event.status] || "");
+  const dateText = infoDate(event);
+  const specs = [
+    ["Хост", event.host],
+    ["Соорганизаторы", event.cohosts?.join(", ")],
+    ["Возраст", event.age],
+    ["Расходы", event.cost],
+    ["Условия", event.conditions]
+  ].filter(([, value]) => value);
+  const pct = event.limit ? Math.min(100, Math.round((event.going || 0) / event.limit * 100)) : 0;
+  const banner = event.status === "reschedule"
+    ? notice("По прежней дате встреча не состоится. Состав и очередь сохраняются до объявления новой даты.")
+    : event.status === "search"
+      ? notice("Встрече нужен новый хост. Запись временно на паузе, прежние участники сохраняются.")
+      : event.status === "cancelled"
+        ? notice("Эта встреча отменена.")
+        : "";
+  main.innerHTML = `<section class="event-detail view-enter">
+    <a class="back" href="./#calendar">← К календарю</a>
+    <div class="detail-layout">
+      <div class="detail-body">
+        <p class="kind">${escape(kinds[event.kind] || "Встреча")}</p>
+        <h1>${escape(title(event))}</h1>
+        ${banner}
+        ${event.description ? `<p class="detail-lead details">${escape(event.description)}</p>` : ""}
+        ${specs.length ? `<dl class="detail-specs">${specs.map(([label, value]) =>
+          `<div><dt>${escape(label)}</dt><dd class="details">${escape(value)}</dd></div>`).join("")}</dl>` : ""}
+      </div>
+      <aside class="detail-aside">
+        ${statusText ? `<p class="aside-status${active ? " is-active" : ""}">${escape(statusText)}</p>` : ""}
+        ${dateText ? `<div class="aside-block">
+          <p class="aside-label">Когда</p>
+          <p class="aside-value">${escape(dateText)}</p>
+          ${event.ends && event.status !== "reschedule" ? `<p class="muted compact">До ${escape(formatDate(event.ends))}</p>` : ""}
+        </div>` : ""}
+        ${event.place ? `<div class="aside-block">
+          <p class="aside-label">Где</p>
+          <p class="aside-value">${escape(event.place)}</p>
+        </div>` : ""}
+        ${typeof event.going === "number" ? `<div class="aside-block">
+          <p class="aside-label">Участники</p>
+          <p class="aside-value">Пойдут: ${event.going}${event.limit ? ` из ${event.limit}` : ""}</p>
+          ${event.maybe ? `<p class="muted compact">Возможно: ${event.maybe}</p>` : ""}
+          ${event.limit ? `<div class="capacity-bar" aria-hidden="true"><span style="width:${pct}%"></span></div>` : ""}
+        </div>` : ""}
+        ${active
+          ? `<div class="aside-cta">${link(event.mini || group, event.mini ? "Открыть в Telegram" : "Чат сообщества", true)}
+             <p class="muted compact">Запись, очередь и список участников доступны в мини-аппе Telegram.</p></div>`
+          : `<p class="muted compact">Запись на эту встречу закрыта.</p>`}
+      </aside>
+    </div>
+  </section>`;
+}
+
+function renderAccount() {
+  const pending = attempt();
+  let content;
+  if (me) {
+    const registrations = me.events.filter(event => event.registration);
+    const applications = me.events.filter(event => event.roles?.author || event.roles?.host || event.roles?.helper);
+    const row = event => card(event,
+      ["open", "search", "reschedule", "cancelled", "started", "past"].includes(event.status) ? eventURL(event) : null,
+      (event.registration ? `<p>${rsvp[event.registration]}${event.position ? ` · место ${event.position}` : ""}</p>` : "") +
+      (event.reason ? notice(event.reason) : ""));
+    content = `<div class="profile-card">
+        <div class="home-account-user">
+          ${avatarMarkup(me, "lg")}
+          <div class="profile-meta">
+            <p class="profile-name">Вы вошли как <strong>${escape(me.name)}</strong></p>
+            ${me.username ? `<p class="muted compact">@${escape(me.username)}</p>` : ""}
+          </div>
+        </div>
+        ${button("logout", "Выйти", "secondary")}
+      </div>
+      ${me.member ? "" : notice("Для новых заявок и записи нужно вступить в Telegram-группу хаба.")}
+      <section class="section"><h2>Мои записи</h2><div class="event-list account-grid">${registrations.map(row).join("") || "<p class='muted'>Записей пока нет.</p>"}</div></section>
+      <section class="section"><h2>Мои заявки и встречи</h2><div class="event-list account-grid">${applications.map(row).join("") || "<p class='muted'>Заявок пока нет.</p>"}</div>
+      <div class="actions account-grid">${link(catalog?.create || me.mini || group, "Предложить встречу", true)}${me.mini ? link(me.mini, "Открыть мини-апп") : ""}</div></section>`;
+  } else if (pending && safeAuthUrl(pending.url)) {
+    content = `<div class="account-guest stack"><h2>Подтвердите в Telegram</h2><p>Сверьте код <strong>${escape(pending.code)}</strong> с сообщением от бота. После подтверждения вернитесь в эту вкладку.</p>
+      <div class="actions"><a class="btn primary" href="${escape(safeAuthUrl(pending.url))}" target="_blank" rel="noopener noreferrer">Открыть Telegram</a>
+        ${button("abort", "Начать заново", "secondary")}</div></div>`;
+  } else if (session()) {
+    content = `<div class="actions">${button("retry", "Обновить")}${button("logout", "Выйти", "secondary")}</div>`;
+  } else {
+    content = `<div class="account-guest stack"><p>${proposeIntent
+      ? "Чтобы предложить свою встречу, войдите через Telegram. После подтверждения откроется форма заявки."
+      : "Привяжите Telegram, чтобы увидеть свои записи, заявки и предлагать новые встречи."}</p>
+      <div class="actions">${button("begin", "Войти через Telegram", true)}</div></div>`;
+  }
+  main.innerHTML = `<section class="section narrow view-enter"><div class="section-head"><h1>Личный кабинет</h1></div>${notice(message)}${content}</section>`;
+}
+
+function renderRules() {
+  const admins = [
+    ["@qualbyy", "https://t.me/qualbyy"],
+    ["@v3rnam", "https://t.me/v3rnam"],
+    ["@VolkKomedian", "https://t.me/VolkKomedian"]
+  ];
+  main.innerHTML = `<section class="event-detail narrow view-enter">
+    <a class="back" href="./#calendar">← К календарю</a>
+    <h1>Правила и информация</h1>
+    <p class="intro-subtitle">Как проходят встречи игроков Geometry Dash в Москве</p>
+    <div class="rules-list">
+      <section class="rules-block">
+        <h2>На самой сходке</h2>
+        <ul>
+          <li>Уважайте личные границы других участников: не навязывайте общение, если человек не настроен.</li>
+          <li>Приходите вовремя. Если опаздываете или планы поменялись, снимите запись или предупредите организатора.</li>
+          <li>Ведите себя адекватно: никакой агрессии, дебоша и порчи имущества. За серьёзные нарушения следует бан без апелляции.</li>
+          <li>В чате без NSFW, спама, флуда, политики, религии и несогласованной рекламы.</li>
+        </ul>
+      </section>
+      <section class="rules-block">
+        <h2>Как организовать свою встречу</h2>
+        <ul>
+          <li>Предложить встречу может любой участник хаба, быть админом или "старичком" не нужно.</li>
+          <li>Заявка подаётся в мини-аппе Telegram минимум за 48 часов до начала. После проверки анонс появляется в календаре и в теме "Встречи".</li>
+          <li>Если планы поменялись, организатор может передать встречу другому участнику с его согласия или перенести дату.</li>
+        </ul>
+        <div class="actions">
+          <a class="btn primary" href="./#account" data-action="propose">Предложить встречу</a>
+          ${link(group, "Чат сообщества")}
+        </div>
+      </section>
+      <section class="rules-block">
+        <h2>Администраторы сообщества</h2>
+        <div class="admin-links">${admins.map(([tag, url]) => `<a class="btn secondary" href="${url}" target="_blank" rel="noopener noreferrer">${tag}</a>`).join("")}</div>
+      </section>
+    </div>
+  </section>`;
+}
+
+function render() {
+  for (const item of document.querySelectorAll(".header nav a")) {
+    const isAccount = item.hash === "#account";
+    if (!rulesPage() && item.hash === (accountPage() ? "#account" : "#calendar")) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
+    if (isAccount) {
+      if (me) {
+        const label = me.username ? `@${me.username}` : me.name;
+        item.classList.add("nav-profile");
+        item.innerHTML = `<span>${escape(label)}</span>${avatarMarkup(me, "sm")}`;
+      } else {
+        item.classList.remove("nav-profile");
+        item.textContent = "Кабинет";
+      }
+    }
+  }
+  const nextView = rulesPage() ? "rules" : accountPage() ? "account" : eventId() ? "detail" : "calendar";
+  const animate = lastView !== "" && lastView !== nextView;
+  lastView = nextView;
+  if (nextView === "rules") renderRules();
+  else if (nextView === "account") renderAccount();
+  else if (nextView === "detail") renderDetail();
+  else renderCalendar(animate);
+}
+
+async function poll() {
+  if (polling) return;
+  clearTimeout(pollTimer);
+  const pending = attempt();
+  if (!accountPage() || !pending) return;
+  polling = true;
+  try {
+    const result = await api("claim", { data: { challenge: pending.challenge, proof: pending.proof } });
+    if (attempt()?.challenge !== pending.challenge) return;
+    if (result.session) {
+      sessionStorage.setItem(sessionKey, result.session);
+      sessionStorage.removeItem(attemptKey);
+      if (accountPage()) await load();
+    }
+  } catch (error) {
+    if (error.status === 401 && attempt()?.challenge === pending.challenge) {
+      sessionStorage.removeItem(attemptKey);
+      if (accountPage()) {
+        message = error.message;
+        render();
+      }
+    }
+  } finally {
+    polling = false;
+    if (accountPage() && attempt()) pollTimer = setTimeout(poll, 2500);
+  }
+}
+
+async function load(quiet = false) {
+  const run = ++generation;
+  const account = accountPage();
+  const rules = rulesPage();
+  if (!quiet) {
+    message = "";
+    render();
+  }
+  if (rules) {
+    if (session() && !me) {
+      api("me", { session: session() }).then(profile => {
+        if (run !== generation) return;
+        me = profile;
+        render();
+      }).catch(err => {
+        if (err?.status === 401) sessionStorage.removeItem(sessionKey);
+      });
+    }
+    return;
+  }
+  try {
+    const result = account ? (session() ? await api("me", { session: session() }) : null)
+      : await api("calendar", { id: eventId() });
+    if (run !== generation) return;
+    if (account) me = result;
+    else {
+      if (quiet && JSON.stringify(catalog?.events) === JSON.stringify(result.events)) return;
+      catalog = result;
+      if (session() && !me) {
+        api("me", { session: session() }).then(profile => {
+          if (run !== generation) return;
+          me = profile;
+          render();
+        }).catch(err => {
+          if (err?.status === 401) sessionStorage.removeItem(sessionKey);
+        });
+      }
+    }
+    message = "";
+  } catch (error) {
+    if (run !== generation || quiet) return;
+    if (account && error.status === 401) {
+      sessionStorage.removeItem(sessionKey);
+      me = null;
+    }
+    message = error.message;
+  }
+  render();
+  if (account) void poll();
+  else if (!quiet && location.hash === "#calendar") document.querySelector("#calendar")?.scrollIntoView();
+}
+
+main.addEventListener("click", async event => {
+  const control = event.target.closest("[data-action]");
+  if (!control || busy) return;
+  const { action } = control.dataset;
+  if (action === "propose") {
+    event.preventDefault();
+    proposeIntent = true;
+    if (location.hash === "#account") render();
+    else location.hash = "#account";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  if (action.startsWith("filter:")) {
+    const next = action.slice(7);
+    filter = next === "past" && filter === "past" ? "all" : next;
+    day = "";
+    render();
+    main.querySelector(`[data-action="${action}"]`)?.focus();
+    return;
+  }
+  if (action.startsWith("month:") || action.startsWith("day:") || action === "calendar-reset") {
+    const currentMonth = main.querySelector(".month-panel").dataset.month;
+    if (action.startsWith("month:")) {
+      const date = monthDate(currentMonth);
+      date.setUTCMonth(date.getUTCMonth() + Number(action.slice(6)));
+      month = date.toISOString().slice(0, 7);
+      day = "";
+    } else {
+      month = currentMonth;
+      const chosen = action === "calendar-reset" ? "" : action.slice(4);
+      day = day === chosen ? "" : chosen;
+    }
+    render();
+    const target = main.querySelector(`[data-action="${action}"]`) || main.querySelector(".calendar-day.has-event");
+    target?.focus({ preventScroll: true });
+    return;
+  }
+  busy = true;
+  control.disabled = true;
+  let telegramTab;
+  try {
+    if (action === "begin") {
+      telegramTab = window.open("about:blank", "_blank");
+      if (telegramTab) {
+        telegramTab.opener = null;
+        telegramTab.document.title = "Вход через Telegram";
+        telegramTab.document.body.textContent = "Открываем Telegram…";
+      }
+      const proof = random();
+      const response = await api("begin", { data: { proof } });
+      const authUrl = safeAuthUrl(response.url);
+      if (!authUrl) throw new Error("Некорректная ссылка входа.");
+      sessionStorage.setItem(attemptKey, JSON.stringify({ ...response, url: authUrl, proof }));
+      message = "";
+      render();
+      if (telegramTab && !telegramTab.closed) telegramTab.location.replace(authUrl);
+      void poll();
+    } else if (action === "abort") {
+      sessionStorage.removeItem(attemptKey);
+      clearTimeout(pollTimer);
+      message = "";
+    } else if (action === "logout") {
+      try { await api("logout", { data: {}, session: session() }); }
+      catch (error) { if (error.status !== 401) throw error; }
+      sessionStorage.removeItem(sessionKey);
+      me = null;
+      message = "Вы вышли из личного кабинета.";
+    } else if (action === "retry") {
+      await load();
+      return;
+    }
+  } catch (error) {
+    if (telegramTab && !telegramTab.closed) telegramTab.close();
+    message = error.message;
+  } finally {
+    busy = false;
+    render();
+  }
+});
+
+window.addEventListener("hashchange", () => {
+  clearTimeout(pollTimer);
+  if (!accountPage()) proposeIntent = false;
+  void load();
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    if (attempt() && accountPage()) void poll();
+    else void load(!accountPage());
+  }
+});
+setInterval(() => { if (!document.hidden && !accountPage()) void load(true); }, 30000);
+
+if (params.has("status")) location.replace(`./meetup.html${location.search}${location.hash}`);
+else {
+  bindBugReport({ getSession: session, source: "site" });
+  void load();
+}
