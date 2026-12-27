@@ -18,11 +18,23 @@ let polling = false;
 let generation = 0;
 let busy = false;
 let proposeIntent = false;
+let proposeDate = "";
 let lastView = "";
 
 const accountPage = () => location.hash === "#account";
 const rulesPage = () => location.hash === "#rules";
-const session = () => sessionStorage.getItem(sessionKey);
+const session = () => {
+  try { return localStorage.getItem(sessionKey) || sessionStorage.getItem(sessionKey); }
+  catch { return sessionStorage.getItem(sessionKey); }
+};
+const saveSession = value => {
+  try { localStorage.setItem(sessionKey, value); } catch { /* fallback */ }
+  try { sessionStorage.setItem(sessionKey, value); } catch { /* fallback */ }
+};
+const clearSession = () => {
+  try { localStorage.removeItem(sessionKey); } catch { /* fallback */ }
+  try { sessionStorage.removeItem(sessionKey); } catch { /* fallback */ }
+};
 const attempt = () => {
   try { return JSON.parse(sessionStorage.getItem(attemptKey)); }
   catch { return null; }
@@ -153,7 +165,7 @@ function renderCalendar(animate = false) {
               <p>${day
                 ? (filter === "past" ? "В этот день прошедших событий нет." : "На этот день встреч пока нет.")
                 : (filter === "past" ? "Прошедших событий в этом месяце нет." : "В этом месяце пока нет запланированных встреч.")}</p>
-              ${filter === "past" ? "" : `<a class="btn" href="./#account" data-action="propose">Предложить встречу</a>`}
+              ${(filter === "past" || (day ? day < today : currentMonth < today.slice(0, 7))) ? "" : `<a class="btn" href="./#account" data-action="propose"${day ? ` data-date="${day}"` : ""}>Предложить встречу</a>`}
             </div>`}
           </section>
           ${unscheduled.length ? `<section class="calendar-agenda"><h3>Без даты</h3>
@@ -168,7 +180,7 @@ function renderDetail() {
   const event = legacy.find(item => item.id === eventId()) || catalog?.events?.[0];
   if (!event) {
     main.innerHTML = `<section class="event-detail view-enter">
-      <a class="back" href="./#calendar">← К календарю</a>
+      <a class="back" href="./">← На главную</a>
       ${notice(message || "Загружаем встречу…")}
     </section>`;
     return;
@@ -193,7 +205,7 @@ function renderDetail() {
         ? notice("Эта встреча отменена.")
         : "";
   main.innerHTML = `<section class="event-detail view-enter">
-    <a class="back" href="./#calendar">← К календарю</a>
+    <a class="back" href="./">← На главную</a>
     <div class="detail-layout">
       <div class="detail-body">
         <p class="kind">${escape(kinds[event.kind] || "Встреча")}</p>
@@ -255,7 +267,10 @@ function renderAccount() {
       ${me.member ? "" : notice("Для новых заявок и записи нужно вступить в Telegram-группу хаба.")}
       <section class="section"><h2>Мои записи</h2><div class="event-list account-grid">${registrations.map(row).join("") || "<p class='muted'>Записей пока нет.</p>"}</div></section>
       <section class="section"><h2>Мои заявки и встречи</h2><div class="event-list account-grid">${applications.map(row).join("") || "<p class='muted'>Заявок пока нет.</p>"}</div>
-      <div class="actions account-grid">${link(catalog?.create || me.mini || group, "Предложить встречу", true)}${me.mini ? link(me.mini, "Открыть мини-апп") : ""}</div></section>`;
+      <div class="actions account-grid">${link(
+        proposeDate && me.mini ? `${me.mini}?startapp=create_${proposeDate}` : (catalog?.create || me.mini || group),
+        "Предложить встречу", true
+      )}${me.mini ? link(me.mini, "Открыть мини-апп") : ""}</div></section>`;
   } else if (pending && safeAuthUrl(pending.url)) {
     content = `<div class="account-guest stack"><h2>Подтвердите в Telegram</h2><p>Сверьте код <strong>${escape(pending.code)}</strong> с сообщением от бота. После подтверждения вернитесь в эту вкладку.</p>
       <div class="actions"><a class="btn primary" href="${escape(safeAuthUrl(pending.url))}" target="_blank" rel="noopener noreferrer">Открыть Telegram</a>
@@ -278,7 +293,7 @@ function renderRules() {
     ["@VolkKomedian", "https://t.me/VolkKomedian"]
   ];
   main.innerHTML = `<section class="event-detail narrow view-enter">
-    <a class="back" href="./#calendar">← К календарю</a>
+    <a class="back" href="./">← На главную</a>
     <h1>Правила и информация</h1>
     <p class="intro-subtitle">Как проходят встречи игроков Geometry Dash в Москве</p>
     <div class="rules-list">
@@ -314,7 +329,7 @@ function renderRules() {
 function render() {
   for (const item of document.querySelectorAll(".header nav a")) {
     const isAccount = item.hash === "#account";
-    if (!rulesPage() && item.hash === (accountPage() ? "#account" : "#calendar")) item.setAttribute("aria-current", "page");
+    if (!rulesPage() && (isAccount ? accountPage() : !accountPage())) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
     if (isAccount) {
       if (me) {
@@ -346,7 +361,7 @@ async function poll() {
     const result = await api("claim", { data: { challenge: pending.challenge, proof: pending.proof } });
     if (attempt()?.challenge !== pending.challenge) return;
     if (result.session) {
-      sessionStorage.setItem(sessionKey, result.session);
+      saveSession(result.session);
       sessionStorage.removeItem(attemptKey);
       if (accountPage()) await load();
     }
@@ -381,7 +396,7 @@ async function load(quiet = false) {
         render();
       }).catch(err => {
         if (err?.status === 401) {
-          sessionStorage.removeItem(sessionKey);
+          clearSession();
           me = null;
         }
       });
@@ -402,7 +417,10 @@ async function load(quiet = false) {
           me = profile;
           render();
         }).catch(err => {
-          if (err?.status === 401) sessionStorage.removeItem(sessionKey);
+          if (err?.status === 401) {
+            clearSession();
+            me = null;
+          }
         });
       }
     }
@@ -410,14 +428,13 @@ async function load(quiet = false) {
   } catch (error) {
     if (run !== generation || quiet) return;
     if (account && error.status === 401) {
-      sessionStorage.removeItem(sessionKey);
+      clearSession();
       me = null;
     }
     message = error.message;
   }
   render();
   if (account) void poll();
-  else if (!quiet && location.hash === "#calendar") document.querySelector("#calendar")?.scrollIntoView();
 }
 
 main.addEventListener("click", async event => {
@@ -427,9 +444,10 @@ main.addEventListener("click", async event => {
   if (action === "propose") {
     event.preventDefault();
     proposeIntent = true;
+    proposeDate = control.dataset.date || "";
     if (location.hash === "#account") render();
     else location.hash = "#account";
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo(0, 0);
     return;
   }
   if (action.startsWith("filter:")) {
@@ -485,7 +503,7 @@ main.addEventListener("click", async event => {
     } else if (action === "logout") {
       try { await api("logout", { data: {}, session: session() }); }
       catch (error) { if (error.status !== 401) throw error; }
-      sessionStorage.removeItem(sessionKey);
+      clearSession();
       me = null;
       message = "Вы вышли из личного кабинета.";
     } else if (action === "retry") {
@@ -503,7 +521,11 @@ main.addEventListener("click", async event => {
 
 window.addEventListener("hashchange", () => {
   clearTimeout(pollTimer);
-  if (!accountPage()) proposeIntent = false;
+  if (!accountPage()) {
+    proposeIntent = false;
+    proposeDate = "";
+  }
+  if (rulesPage() || accountPage() || !location.hash) window.scrollTo(0, 0);
   void load();
 });
 document.addEventListener("visibilitychange", () => {

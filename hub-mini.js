@@ -8,7 +8,8 @@ const navigation = document.querySelector("#mini-nav");
 const start = telegram?.initDataUnsafe?.start_param || new URLSearchParams(location.search).get("tgWebAppStartParam");
 const hostPrompt = /^(yes|no)_([0-9a-f-]{36})_(\d+)$/.exec(start || "");
 const inviteLink = /^i([0-9a-f-]{36})$/.exec(start || "");
-const fromLink = start === "create" ? "form" : hostPrompt ? `event/${hostPrompt[2]}`
+const createDate = /^create_(\d{4}-\d{2}-\d{2})$/.exec(start || "");
+const fromLink = (start === "create" || createDate) ? "form" : hostPrompt ? `event/${hostPrompt[2]}`
   : inviteLink ? `invite/${inviteLink[1]}` : guid.test(start || "") ? `event/${start}` : "";
 const labels = {
   title: "Название", starts: "Начало", ends: "Окончание", place: "Место", description: "Описание",
@@ -90,7 +91,7 @@ function eventsPage() {
     line() + memberNotice() + `<div class="event-list">
     ${events.map(item => card(item, item.href || eventPath(item))).join("")}
     ${events.length || loading ? "" : "<p class='muted'>Анонсов новых встреч пока нет.</p>"}
-    <div class="actions">${link("./#calendar", "Афиша встреч и сходок")}${button("bug-report", "Сообщить об ошибке")}</div></div>`;
+    <div class="actions">${link("./", "Афиша встреч и сходок")}${button("bug-report", "Сообщить об ошибке")}</div></div>`;
 }
 
 function minePage() {
@@ -276,7 +277,8 @@ function helpButton(key) {
 }
 
 function field(key, kind = "text", options = "") {
-  const value = preview?.data[key] ?? formRecovery?.data[key] ?? (event?.edit?.data || event || {})[key];
+  const defaultStarts = key === "starts" && !event && createDate ? parseLocal(`${createDate[1]}T14:00`) : null;
+  const value = preview?.data[key] ?? formRecovery?.data[key] ?? (event?.edit?.data || event || {})[key] ?? defaultStarts;
   const id = `field-${key}`;
   const content = kind === "textarea"
     ? `<textarea id="${id}" name="${key}" ${options}>${escape(value)}</textarea>`
@@ -311,7 +313,7 @@ function formPage() {
     ${editing ? "" : "<p class='muted'>Вы будете хостом. Если планы изменятся, предупредите минимум за сутки. Без согласившейся замены встреча переносится.</p>"}
     ${field("title", "text", "maxlength='100'")}
     <p class="compact muted">Время московское.</p>
-    <div class="form-row dates">${field("starts", "datetime-local")}${field("ends", "datetime-local")}</div>
+    <div class="form-row dates">${field("starts", "datetime-local", "min='2026-01-01T00:00' max='2099-12-31T23:59'")}${field("ends", "datetime-local", "min='2026-01-01T00:00' max='2099-12-31T23:59'")}</div>
     ${field("place", "text", "maxlength='180'")}
     <p class="compact muted">Выберите общественное место. Частные адреса в анонсах не публикуются. Администрация проверяет объявление, за проведение отвечает хост.</p>
     ${field("description", "textarea", "maxlength='800'")}
