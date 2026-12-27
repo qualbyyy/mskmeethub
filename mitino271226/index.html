@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Архив страницы встречи в Митино 27 декабря 2026 года.">
+  <title>Конец света в Митино · 27 декабря 2026</title>
+  <link rel="stylesheet" href="./fonts.css">
+  <link rel="stylesheet" href="./archive.css">
+  <script src="./archive.js" defer></script>
+</head>
+<body>
+  <main class="archive">
+    <section class="event" aria-labelledby="eventTitle">
+      <div class="event-heading">
+        <p class="event-date"><time datetime="2026-12-27T14:00:00+03:00">27 декабря 2026, 14:00</time> · архив встречи</p>
+        <h1 id="eventTitle">Конец света<br>в Митино</h1>
+        <p class="event-subtitle">Последняя сходка московских игроков Geometry Dash в 2026 году.</p>
+        <button id="replay" type="button" hidden>Повторить отсчёт</button>
+        <a id="skip" href="#finale">Посмотреть финал</a>
+      </div>
+      <div class="clock" aria-label="Архивный циферблат">
+<svg class="doomsdale-dial-svg" viewBox="0 0 600 600" aria-hidden="true">
+              <defs>
+                <radialGradient id="dialGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.22"/>
+                  <stop offset="68%" stop-color="#0a1633" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#03050a" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <circle cx="300" cy="300" r="286" fill="url(#dialGlow)" stroke="#3b82f6" stroke-width="2" stroke-opacity="0.72"/>
+              <g id="doomsdaleTicks"></g>
+            </svg>
+        <div class="readout" aria-hidden="true">
+          <span>До начала</span>
+          <div id="readout">00:00:00</div>
+        </div>
+<svg class="doomsdale-hands-svg" aria-hidden="true" viewBox="0 0 600 600">
+              <!-- Часовая стрелка (полая белая как на референсе) -->
+              <g id="ddHourHand" transform="rotate(0 300 300)">
+                <polygon points="300,322 292,300 296,186 300,168 304,186 308,300" fill="#04070f" stroke="#ffffff" stroke-width="3.2" stroke-linejoin="miter"/>
+              </g>
+              <!-- Минутная стрелка (длинная белая) -->
+              <g id="ddMinuteHand" transform="rotate(0 300 300)">
+                <polygon points="300,338 292,300 295,92 300,68 305,92 308,300" fill="#ffffff"/>
+              </g>
+              <!-- Секундная стрелка (тонкая синяя с кружком на конце) -->
+              <g id="ddSecondHand" transform="rotate(0 300 300)">
+                <line x1="300" y1="344" x2="300" y2="80" stroke="#4f8cff" stroke-width="2.6"/>
+                <circle cx="300" cy="80" r="8" fill="#3b82f6" stroke="#dbeafe" stroke-width="1.8"/>
+              </g>
+              <circle cx="300" cy="300" r="14" fill="#3b82f6" stroke="#dbeafe" stroke-width="2"/>
+            </svg>
+      </div>
+      <div class="event-location">
+        <h2>ТЦ Мандарин</h2>
+        <p>Фудкорт, Пятницкое шоссе, 39 · метро Пятницкое шоссе</p>
+        <p>Турнир по Geometry Dash был запланирован, затем его отложили.</p>
+      </div>
+    </section>
+    <section class="finale" id="finale" aria-labelledby="finaleTitle">
+      <img src="./assets/finale.jpg" alt="Кот из финального экрана встречи" width="867" height="861" loading="lazy">
+      <div>
+        <h2 id="finaleTitle" tabindex="-1">Сходка началась</h2>
+        <p>Так выглядел финал обратного отсчёта 27 декабря в 14:00.</p>
+        <a href="#eventTitle">К началу</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
