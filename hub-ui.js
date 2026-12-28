@@ -56,18 +56,22 @@ export async function api(route, { id, query, data, session } = {}) {
   if (data) headers.set("Content-Type", "application/json");
   activeRequests++;
   updateLoader();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
   try {
     let response;
+    let result;
     try {
       response = await fetch(url, { headers, method: data ? "POST" : "GET", body: data ? JSON.stringify(data) : undefined,
-        credentials: "omit", cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
+        credentials: "omit", cache: "no-store", signal: controller.signal });
+      result = await response.json().catch(() => ({}));
     } catch {
       throw new Error("Не удалось загрузить календарь. Если не открывается, включите VPN и обновите страницу.");
     }
-    const result = await response.json().catch(() => ({}));
     if (!response.ok) throw Object.assign(new Error(result.error || "Запрос не удалось выполнить."), { status: response.status, code: result.code });
     return result;
   } finally {
+    clearTimeout(timer);
     activeRequests--;
     updateLoader();
   }
