@@ -1,4 +1,4 @@
-import { accessForm, accessIntro, accessTitle, api, bindAccessForm, bindBugReport, button, card, escape, formatDate, gmdPostLink, inboxList, infoDate, kinds, legacyEvents, link, main, notice, random, rsvp, statuses, title, updateInboxIcon } from "./hub-ui.js";
+import { accessForm, accessIntro, accessTitle, api, backLink, bindAccessForm, bindBugReport, button, card, escape, formatDate, gmdPostLink, inboxList, infoDate, kinds, legacyEvents, link, main, notice, random, rsvp, statuses, title, updateInboxIcon } from "./hub-ui.js";
 
 const sessionKey = "hub.web.session";
 const attemptKey = "hub.web.login";
@@ -209,7 +209,7 @@ function renderDetail() {
   const event = legacy.find(item => item.id === eventId()) || catalog?.events?.[0];
   if (!event) {
     main.innerHTML = `<section class="event-detail">
-      <a class="back" href="./">← На главную</a>
+      ${backLink("./", "На главную")}
       ${notice(message || "Загружаем встречу…")}
     </section>`;
     return;
@@ -228,14 +228,14 @@ function renderDetail() {
   ].filter(([, value]) => value);
   const pct = event.limit ? Math.min(100, Math.round((event.going || 0) / event.limit * 100)) : 0;
   const banner = event.status === "reschedule"
-    ? notice("По прежней дате встреча не состоится. Состав и очередь сохраняются до объявления новой даты.")
+    ? notice("В прежнюю дату встреча не пройдёт. Участники и очередь сохранятся до новой даты.")
     : event.status === "search"
-      ? notice("Встрече нужен новый хост. Запись временно на паузе, прежние участники сохраняются.")
+      ? notice("Встрече нужен новый хост. Запись на паузе, участники сохраняются.")
       : event.status === "cancelled"
         ? notice("Эта встреча отменена.")
         : "";
   main.innerHTML = `<section class="event-detail">
-    <a class="back" href="./">← На главную</a>
+    ${backLink("./", "На главную")}
     <div class="detail-layout">
       <div class="detail-body">
         <p class="kind">${escape(kinds[event.kind] || "Встреча")}</p>
@@ -267,7 +267,7 @@ function renderDetail() {
              <p class="muted compact">Запись, очередь и список участников доступны в мини-аппе Telegram.</p></div>`
           : event.status === "planned"
             ? `<div class="aside-cta">${link(group, "Чат сообщества", true)}
-               <p class="muted compact">Следите за анонсом точного места и времени в чате сообщества.</p></div>`
+               <p class="muted compact">Точное место и время объявим в чате сообщества.</p></div>`
             : archiveLink ? `<div class="aside-cta">${archiveLink}</div>`
               : `<p class="muted compact">${event.status === "past" ? "Эта встреча уже прошла." : event.status === "cancelled" ? "Эта встреча отменена." : "Запись на эту встречу закрыта."}</p>`}
       </aside>
@@ -284,10 +284,11 @@ function renderProposeForm() {
   const chosenKind = webDraft?.kind || "meet";
   const startsVal = d.starts ? formatLocal(d.starts) : (proposeDate ? `${proposeDate}T14:00` : "");
   const endsVal = d.ends ? formatLocal(d.ends) : "";
+  const disabled = busy ? " disabled" : "";
   return `<form id="web-propose-form" class="card stack account-grid">
     <h2>Предложить встречу</h2>
     <p class="muted compact">${isOwner
-      ? "Режим владельца: можно опубликовать сразу без 48 часов и модерации."
+      ? "Режим владельца: публикация сразу, без правила 48 часов и проверки."
       : 'Заявку нужно подать минимум за 48 часов до начала. После проверки она появится в календаре и в теме "Встречи".'}</p>
     ${isOwner ? `<label class="field"><span>Тип события</span><select name="kind"><option value="meet"${chosenKind === "meet" ? " selected" : ""}>Встреча</option><option value="official"${chosenKind === "official" ? " selected" : ""}>Официальная сходка</option></select></label>` : ""}
     <label class="field"><span>Название</span><input name="title" maxlength="100" required value="${escape(d.title || "")}" placeholder="Например: Прогулка в Сокольниках"></label>
@@ -299,16 +300,16 @@ function renderProposeForm() {
     <label class="field"><span>Описание</span><textarea name="description" maxlength="800" required placeholder="Чем займётесь, что взять с собой и где именно встречаетесь">${escape(d.description || "")}</textarea></label>
     <div class="form-row">
       <label class="field"><span>Возрастные условия</span><input name="age" maxlength="70" value="${escape(d.age || "")}" placeholder="Например: 14+"></label>
-      <label class="field"><span>Примерные расходы (на 1 чел.)</span><input name="cost" maxlength="100" value="${escape(d.cost || "")}" placeholder="Кофе, билет или Бесплатно"></label>
+      <label class="field"><span>Примерные расходы на человека</span><input name="cost" maxlength="100" value="${escape(d.cost || "")}" placeholder="Кофе, билет или Бесплатно"></label>
     </div>
     <label class="field"><span>Другие условия</span><input name="conditions" maxlength="250" value="${escape(d.conditions || "")}" placeholder="Необязательно"></label>
-    <label class="field"><span>Лимит мест</span><input name="limit" type="number" min="5" step="1" value="${escape(d.limit ?? "")}" placeholder="Оставьте пустым, если без лимита"></label>
+    <label class="field"><span>Лимит мест</span><input name="limit" type="number" min="5" step="1" value="${escape(d.limit ?? "")}" placeholder="Без лимита"></label>
     <label class="check"><input type="checkbox" name="showHost" ${webDraft?.showHost ? "checked" : ""}><span>Показывать моё имя как хоста в публичной карточке</span></label>
     <div class="actions">
-      ${isOwner ? button("web-owner-publish", "Опубликовать сразу", true) : ""}
-      <button type="submit" class="btn${isOwner ? "" : " primary"}" data-submit="submit">Отправить на проверку</button>
-      ${button("web-draft", "Сохранить черновик")}
-      ${button("web-cancel-form", "Отмена", "secondary")}
+      ${isOwner ? `<button type="button" class="btn primary" data-action="web-owner-publish"${disabled}>Опубликовать сразу</button>` : ""}
+      <button type="submit" class="btn${isOwner ? "" : " primary"}" data-submit="submit"${disabled}>Отправить на проверку</button>
+      <button type="button" class="btn" data-action="web-draft"${disabled}>Сохранить черновик</button>
+      <button type="button" class="btn secondary" data-action="web-cancel-form"${disabled}>Отмена</button>
     </div>
   </form>`;
 }
@@ -373,7 +374,7 @@ function renderRules() {
     ["@VolkKomedian", "https://t.me/VolkKomedian"]
   ];
   main.innerHTML = `<section class="event-detail narrow">
-    <a class="back" href="./">← На главную</a>
+    ${backLink("./", "На главную")}
     <h1>Правила и информация</h1>
     <p class="intro-subtitle">Как проходят встречи игроков Geometry Dash в Москве</p>
     <div class="rules-list">
@@ -382,7 +383,7 @@ function renderRules() {
         <ul>
           <li>Уважайте личные границы других участников: не навязывайте общение, если человек не настроен.</li>
           <li>Приходите вовремя. Если опаздываете или планы поменялись, снимите запись или предупредите организатора.</li>
-          <li>Ведите себя адекватно: никакой агрессии, дебоша и порчи имущества. За серьёзные нарушения следует бан без апелляции.</li>
+          <li>Без агрессии, дебоша и порчи имущества. За серьёзные нарушения сразу бан.</li>
           <li>В чате без NSFW, спама, флуда, политики, религии и несогласованной рекламы.</li>
         </ul>
       </section>
@@ -390,7 +391,7 @@ function renderRules() {
         <h2>Как организовать свою встречу</h2>
         <ul>
           <li>Предложить встречу может любой участник хаба, быть админом или "старичком" не нужно.</li>
-          <li>Заявка подаётся в мини-аппе Telegram минимум за 48 часов до начала. После проверки анонс появляется в календаре и в теме "Встречи".</li>
+          <li>Заявку нужно подать на сайте или в мини-аппе минимум за 48 часов до начала. После проверки анонс появится в календаре и в теме "Встречи".</li>
           <li>Если планы поменялись, организатор может передать встречу другому участнику с его согласия или перенести дату.</li>
         </ul>
         <div class="actions">
@@ -723,7 +724,7 @@ async function submitWebForm(form, mode) {
     webDraft = null;
     const fresh = await api("me", { session: session() });
     saveProfile(fresh);
-    message = mode === "ownerPublish" ? "Встреча опубликована сразу." : mode === "submit" ? "Заявка отправлена на проверку." : "Черновик сохранён.";
+    message = mode === "ownerPublish" ? "Встреча опубликована." : mode === "submit" ? "Заявка отправлена на проверку." : "Черновик сохранён.";
   } catch (error) {
     if (error.status === 401) {
       clearSession();

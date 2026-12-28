@@ -1,4 +1,4 @@
-import { accessForm, accessIntro, accessTitle, api, bindAccessForm, bindBugReport, button, card, counts, detailInfo, dialog, escape, formatDate, inboxList, legacyEvents, link, main, notice, rsvp, statuses, title, updateInboxIcon } from "./hub-ui.js";
+import { accessForm, accessIntro, accessTitle, api, backLink, bindAccessForm, bindBugReport, button, card, counts, detailInfo, dialog, escape, formatDate, inboxList, legacyEvents, link, main, notice, rsvp, statuses, title, updateInboxIcon } from "./hub-ui.js";
 
 const telegram = window.Telegram?.WebApp;
 const group = "https://t.me/mskmeethub";
@@ -23,9 +23,18 @@ const fieldHelp = {
   description: "Чем планируете заняться, что взять с собой и как вас найти на месте.",
   age: "Рекомендуемый возраст участников, например \"14+\" или \"Без ограничений\". После первых записей ужесточить возраст нельзя.",
   cost: "Сколько примерно понадобится одному участнику: вход в антикафе, кофе, проезд или \"Бесплатно\".",
-  conditions: "Особые требования, если есть: сменная обувь, зарядка, ноутбук и т.д.",
-  limit: "Максимальное число участников (от 5). Когда места закончатся, новые люди смогут встать в автоматическую очередь. Оставьте пустым, если ограничений нет.",
+  conditions: "Особые требования, если есть: сменная обувь, зарядка или ноутбук.",
+  limit: "Максимум участников (от 5). Когда места закончатся, откроется очередь. Оставьте пустым, если без лимита.",
   showHost: "Если включить, ваше имя из Telegram будет видно в публичной карточке встречи на сайте и в мини-аппе."
+};
+const fieldPlaceholders = {
+  title: "Например: Прогулка в Сокольниках",
+  place: "Парк, ТЦ или метро (общественное место)",
+  description: "Чем займётесь, что взять с собой и где именно встречаетесь",
+  age: "Например: 14+",
+  cost: "Кофе, билет или Бесплатно",
+  conditions: "Необязательно",
+  limit: "Без лимита"
 };
 let session;
 let me;
@@ -122,8 +131,8 @@ function minePage() {
 function settingsPage() {
   main.innerHTML = heading("Настройки") + line() + memberNotice() + (me ? `<div class="stack">
     <div class="card stack"><h2>Напоминания</h2>
-      <p>Бот может напомнить за сутки и за пять часов, если вы записались или выбрали "Возможно". Для личных сообщений откройте ЛС бота.</p>
-      <label class="check"><input type="checkbox" id="reminders" ${me.reminders ? "checked" : ""} ${hasMember() ? "" : "disabled"}><span>Обычные напоминания</span></label>
+      <p>Бот напомнит за сутки и за 5 часов, если вы записались или выбрали "Возможно". Чтобы сообщения доходили, откройте ЛС бота.</p>
+      <label class="check"><input type="checkbox" id="reminders" ${me.reminders ? "checked" : ""} ${hasMember() ? "" : "disabled"}><span>Напоминания о встречах</span></label>
       <p class="muted">Сообщения об изменении даты, отмене и очереди приходят отдельно.</p>
     </div>
     <div class="card stack"><h2>Мой код</h2><p>Передайте его хосту, если он хочет пригласить вас в организаторы.</p>
@@ -147,7 +156,7 @@ function registration(item) {
   const chosen = item.registration;
   const remove = chosen && button("rsvp-none", chosen === "queue" ? "Выйти из очереди" : "Снять запись", "text danger");
   const answer = (id, label, active = false) => chosen === id
-    ? `<span class="answer-current" aria-current="true">${label}</span>`
+    ? `<span class="answer-current" aria-current="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>${label}</span></span>`
     : button(`rsvp-${id}`, label, active ? "primary" : "secondary");
   const answers = full ? answer("queue", chosen === "queue" ? "В очереди" : "Встать в очередь", true) : answer("going", "Пойду", true);
   const peopleCount = item.going + item.maybe;
@@ -253,8 +262,8 @@ function moderation(item) {
       ${button("owner-kind", item.kind === "official" ? "Сделать встречей" : "Сделать сходкой")}
       ${button("owner-delete", "Удалить навсегда", "text danger")}</div>` : ""}
     ${item.roles.owner && item.status === "open" && item.kind === "meet" ? `<p>${counts(item)}</p><div class="actions">
-      ${button("official", "Взять ответственность и повысить", true)}
-      ${button("invite:official", "Предложить ответственность участнику")}
+      ${button("official", "Повысить до сходки", true)}
+      ${button("invite:official", "Назначить хоста сходки")}
       ${item.threshold === "pending" ? button("dismiss", "Закрыть предложение") : ""}</div>` : ""}
     ${item.roles.owner && item.kind === "official" && item.status === "open" && item.newsDestination && item.delivery?.find(post => post.channel === "news")?.status === "idle"
       ? `<div class="actions">${button("news", "Предпросмотр новости")}</div>` : ""}
@@ -268,9 +277,9 @@ function moderation(item) {
 }
 
 function eventPage() {
-  const backLabels = { events: "← К событиям", mine: "← К моим встречам", manage: "← В управление" };
+  const backLabels = { events: "К событиям", mine: "К моим встречам", manage: "В управление" };
   const backTarget = ["events", "mine", "manage"].includes(lastTab) ? lastTab : "events";
-  main.innerHTML = `<section class="event-detail"><a class="back" href="#${backTarget}">${backLabels[backTarget]}</a>${line()}
+  main.innerHTML = `<section class="event-detail">${backLink(`#${backTarget}`, backLabels[backTarget])}${line()}
     ${event ? detailInfo(event) + notice(event.reason) + memberNotice() +
       (event.status === "planned" ? `<div class="actions">${linkToGroup()}</div>` : "") +
       (event.invitations ? invitations(event) : "") + registration(event) + organizers(event) + moderation(event) +
@@ -293,16 +302,18 @@ function managePage() {
 }
 
 function helpButton(key) {
-  return fieldHelp[key] ? `<button type="button" class="help-chip" data-help="${escape(key)}" aria-expanded="false">что?</button>` : "";
+  const label = labels[key] || "Показ имени хоста";
+  return fieldHelp[key] ? `<button type="button" class="help-chip" data-help="${escape(key)}" aria-expanded="false" aria-label="Подсказка: ${escape(label)}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button>` : "";
 }
 
 function field(key, kind = "text", options = "") {
   const defaultStarts = key === "starts" && !event && createDate ? parseLocal(`${createDate[1]}T14:00`) : null;
   const value = preview?.data[key] ?? formRecovery?.data[key] ?? (event?.edit?.data || event || {})[key] ?? defaultStarts;
   const id = `field-${key}`;
+  const ph = fieldPlaceholders[key] ? ` placeholder="${escape(fieldPlaceholders[key])}"` : "";
   const content = kind === "textarea"
-    ? `<textarea id="${id}" name="${key}" ${options}>${escape(value)}</textarea>`
-    : `<input id="${id}" name="${key}" type="${kind}" value="${escape(kind === "datetime-local" ? formatLocal(value) : value)}" ${options}>`;
+    ? `<textarea id="${id}" name="${key}" ${options}${ph}>${escape(value)}</textarea>`
+    : `<input id="${id}" name="${key}" type="${kind}" value="${escape(kind === "datetime-local" ? formatLocal(value) : value)}" ${options}${ph}>`;
   return `<div class="field"><div class="field-head"><label for="${id}">${labels[key]}</label>${helpButton(key)}</div>${content}</div>`;
 }
 
@@ -336,25 +347,22 @@ function formPage() {
   const chosenKind = formRecovery?.kind ?? event?.kind ?? "meet";
   main.innerHTML = heading(label) + line() + `<form id="event-form" class="card stack">
     <p class="muted">${isOwner
-      ? "Режим владельца: можно публиковать и редактировать любую встречу сразу без 48 часов и модерации."
-      : editing ? "Изменения проверит администрация. Для новой даты нужно минимум 48 часов и согласие хоста."
-        : "Подайте заявку хотя бы за 48 часов. Одновременно можно проверять одну заявку. Новую заявку можно отправлять раз в час. Черновики и уточнения доступны сразу."}</p>
-    ${editing || isOwner ? "" : "<p class='muted'>Вы будете хостом. Если планы изменятся, предупредите минимум за сутки. Без согласившейся замены встреча переносится.</p>"}
+      ? "Режим владельца: публикация и правки сразу, без правила 48 часов и проверки."
+      : editing ? "Правки проверит админ. Для новой даты нужно минимум 48 часов и согласие хоста."
+        : "Подайте заявку минимум за 48 часов. Как хост, вы отвечаете за проведение; если планы изменятся, предупредите за сутки."}</p>
     ${isOwner ? `<label class="field"><span>Тип события</span><select name="kind"><option value="meet"${chosenKind === "meet" ? " selected" : ""}>Встреча</option><option value="official"${chosenKind === "official" ? " selected" : ""}>Официальная сходка</option></select></label>` : ""}
     ${field("title", "text", "maxlength='100'")}
     <p class="compact muted">Время московское.</p>
     <div class="form-row dates">${field("starts", "datetime-local", "min='2026-01-01T00:00' max='2099-12-31T23:59'")}${field("ends", "datetime-local", "min='2026-01-01T00:00' max='2099-12-31T23:59'")}</div>
     ${field("place", "text", "maxlength='180'")}
-    <p class="compact muted">Выберите общественное место. Частные адреса в анонсах не публикуются. Администрация проверяет объявление, за проведение отвечает хост.</p>
     ${field("description", "textarea", "maxlength='800'")}
     <div class="form-row">${field("age", "text", "maxlength='70'")}${field("cost", "text", "maxlength='100'")}</div>
     ${field("conditions", "text", "maxlength='250'")}${field("limit", "number", "min='5' step='1'")}
-    <p class="compact muted">Без лимита оставьте поле пустым.</p>
     ${editing && !isOwner ? "" : `<div class="check-row"><label class="check"><input type="checkbox" name="showHost" ${share ? "checked" : ""}><span>Показывать моё имя как хоста в публичной карточке</span></label>${helpButton("showHost")}</div>`}
     <div class="actions">
       ${isOwner ? button(event ? "owner-save" : "owner-publish", event ? "Сохранить сразу" : "Опубликовать сразу", true) : ""}
-      <button class="btn${isOwner ? "" : " primary"}">Предпросмотр</button>
-      ${editing ? "" : button("draft", "Сохранить черновик")}${event?.status === "draft" ? button("discard", "Удалить черновик") : ""}
+      <button type="submit" class="btn${isOwner ? "" : " primary"}">Предпросмотр</button>
+      ${editing ? "" : button("draft", "Сохранить черновик")}${event?.status === "draft" ? button("discard", "Удалить черновик", "danger") : ""}
       <a class="btn" href="#mine">К моим встречам</a></div>
   </form>`;
 }
@@ -650,12 +658,12 @@ async function handleAction(action) {
   }
   if (name === "repair") {
     const input = await dialog("Сверить публикацию",
-      "<p>Проверьте нужную тему или канал. Если анонс уже есть, укажите номер сообщения из ссылки. Если проверили и сообщения нет, оставьте поле пустым для повтора. При ошибке редактирования оставьте поле пустым.</p><label class='field'><span>Номер сообщения</span><input type='number' name='message' min='1'></label>", "Подтвердить");
+      "<p>Проверьте нужную тему или канал. Если анонс уже вышел, укажите номер сообщения из ссылки. Если его нет или сбой при редактировании, оставьте поле пустым.</p><label class='field'><span>Номер сообщения</span><input type='number' name='message' min='1'></label>", "Подтвердить");
     if (input) event = await doAction("repair", { channel: option, message: input.message ? Number(input.message) : null, confirm: true });
     return;
   }
   const prompts = {
-    hostNo: ["Сообщить, что не сможете провести?", "Запись приостановится. Если к сроку за 24 часа не найдётся согласившийся хост, встречу перенесём. При отказе позже этого срока переносится сразу."],
+    hostNo: ["Сообщить, что не сможете провести?", "Запись поставится на паузу. Если за сутки до старта не найдётся новый хост, встречу перенесём (если до старта меньше суток, перенос сразу)."],
     hostYes: ["Подтвердить готовность хоста?", "Дата встречи сохранится."],
     cancel: ["Отменить встречу?", "Запись закроется. Бот уведомит тех, кто записан, рассматривает встречу или ждёт в очереди."],
     official: ["Сделать встречу официальной сходкой?", "Вы берёте ответственность за проведение. Ссылка и записи сохранятся. Новость публикуется отдельно."],
@@ -721,6 +729,7 @@ let activeHelp = null;
 function closeHelp() {
   if (!activeHelp) return;
   activeHelp.btn.setAttribute("aria-expanded", "false");
+  activeHelp.btn.removeAttribute("aria-describedby");
   activeHelp.pop.remove();
   activeHelp = null;
 }
@@ -736,22 +745,24 @@ function toggleHelp(btn) {
   closeHelp();
   const pop = document.createElement("div");
   pop.className = "help-popover";
+  pop.id = `help-pop-${key}`;
   pop.setAttribute("role", "tooltip");
   pop.textContent = text;
   document.body.append(pop);
   const rect = btn.getBoundingClientRect();
   const popRect = pop.getBoundingClientRect();
-  const spaceBelow = window.innerHeight - rect.bottom - 14;
-  const pos = spaceBelow >= popRect.height || spaceBelow >= rect.top ? "bottom" : "top";
+  const margin = 8;
+  const spaceBelow = window.innerHeight - rect.bottom - margin;
+  const pos = spaceBelow >= popRect.height + 8 || spaceBelow >= rect.top ? "bottom" : "top";
   pop.dataset.pos = pos;
-  const top = pos === "bottom" ? rect.bottom + 9 : Math.max(12, rect.top - popRect.height - 9);
+  const rawTop = pos === "bottom" ? rect.bottom + 8 : rect.top - popRect.height - 8;
+  const top = Math.max(margin, Math.min(rawTop, window.innerHeight - popRect.height - margin));
   const center = rect.left + rect.width / 2;
-  const left = Math.max(12, Math.min(center - popRect.width / 2, window.innerWidth - popRect.width - 12));
-  const arrow = Math.max(16, Math.min(center - left, popRect.width - 16));
+  const left = Math.max(margin, Math.min(center - popRect.width / 2, window.innerWidth - popRect.width - margin));
   pop.style.top = `${Math.round(top)}px`;
   pop.style.left = `${Math.round(left)}px`;
-  pop.style.setProperty("--arrow-x", `${Math.round(arrow)}px`);
   btn.setAttribute("aria-expanded", "true");
+  btn.setAttribute("aria-describedby", pop.id);
   activeHelp = { btn, pop };
 }
 

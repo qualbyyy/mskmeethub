@@ -11,12 +11,13 @@ function updateLoader() {
   main.setAttribute("aria-busy", String(activeRequests > 0));
 }
 export const statuses = {
-  open: "Запись открыта", search: "Ищем хоста", reschedule: "Ожидает переноса", cancelled: "Отменено",
+  open: "Запись открыта", search: "Ищем хоста", reschedule: "Переносится", cancelled: "Отменена",
   started: "Началась", past: "Прошла", pending: "На проверке", draft: "Черновик", changes: "Нужны уточнения",
   rejected: "Отклонена", expired: "Дата прошла", planned: "Детали уточняются"
 };
 export const kinds = { meet: "Встреча", official: "Сходка" };
-export const rsvp = { going: "Вы записаны", maybe: "Возможно пойдёте", queue: "Вы в очереди" };
+export const rsvp = { going: "Вы записаны", maybe: "Возможно, пойдёте", queue: "Вы в очереди" };
+export const backLink = (href, label) => `<a class="back" href="${escape(href)}">${escape(label)}</a>`;
 export const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 })[char]);
@@ -61,7 +62,7 @@ export async function api(route, { id, query, data, session } = {}) {
       response = await fetch(url, { headers, method: data ? "POST" : "GET", body: data ? JSON.stringify(data) : undefined,
         credentials: "omit", cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
     } catch {
-      throw new Error("Связь с календарём прервалась. Попробуйте ещё раз.");
+      throw new Error("Не удалось загрузить календарь. Если не открывается, включите VPN и обновите страницу.");
     }
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw Object.assign(new Error(result.error || "Запрос не удалось выполнить."), { status: response.status, code: result.code });
@@ -123,8 +124,8 @@ export function detailInfo(event) {
     </div>
     <h1>${escape(title(event))}</h1>
   </div>
-  ${event.status === "reschedule" ? notice("По прежней дате встреча не состоится. Состав и очередь сохраняются до объявления новой даты.") : ""}
-  ${event.status === "search" ? notice("Встрече нужен новый хост. Запись временно на паузе, прежние участники сохраняются.") : ""}
+  ${event.status === "reschedule" ? notice("В прежнюю дату встреча не пройдёт. Участники и очередь сохранятся до новой даты.") : ""}
+  ${event.status === "search" ? notice("Встрече нужен новый хост. Запись на паузе, участники сохраняются.") : ""}
   ${hasSummary ? `<div class="mini-summary">
     ${dateText ? `<div class="mini-fact">
       <svg class="fact-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
@@ -147,27 +148,49 @@ export function detailInfo(event) {
   ${archiveLink ? `<div class="actions">${archiveLink}</div>` : ""}`;
 }
 
+function bindDialogDismiss(node, closeValue) {
+  let startedOutside = false;
+  const isOutside = event => {
+    const rect = node.getBoundingClientRect();
+    return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+  };
+  node.addEventListener("pointerdown", event => {
+    startedOutside = event.target === node && isOutside(event);
+  });
+  node.addEventListener("click", event => {
+    if (startedOutside && event.target === node && isOutside(event)) node.close(closeValue);
+    startedOutside = false;
+  });
+  node.addEventListener("cancel", event => {
+    event.preventDefault();
+    node.close(closeValue);
+  });
+}
+
 export function dialog(heading, content, label) {
+  const opener = document.activeElement;
   const node = document.createElement("dialog");
   node.innerHTML = `<form method="dialog" class="stack"><h2>${escape(heading)}</h2>${content}
     <div class="actions"><button class="btn primary" value="yes">${escape(label)}</button><button class="btn" value="no" formnovalidate>Отмена</button></div></form>`;
-  node.addEventListener("click", event => { if (event.target === node) node.close("no"); });
+  bindDialogDismiss(node, "no");
   document.body.append(node);
   node.showModal();
   return new Promise(resolve => node.addEventListener("close", () => {
     const form = new FormData(node.querySelector("form"));
     resolve(node.returnValue === "yes" ? Object.fromEntries(form) : null);
     node.remove();
+    if (opener?.isConnected) opener.focus?.();
   }, { once: true }));
 }
 
 export function openBugReport({ session, source = "site" } = {}) {
+  const opener = document.activeElement;
   const node = document.createElement("dialog");
   node.innerHTML = `<form class="stack" novalidate>
     <h2>Сообщить об ошибке</h2>
-    <p class="muted">Опишите, что не сработало, сообщение сразу уйдёт организаторам в Telegram.</p>
+    <p class="muted">Опишите, что не сработало. Сообщение сразу уйдёт организаторам в Telegram.</p>
     <label class="field"><span>Что случилось</span>
-      <textarea name="text" required minlength="10" maxlength="1500" placeholder="Например: нажал на дату в календаре, но список не обновился"></textarea>
+      <textarea name="text" required minlength="10" maxlength="1500" placeholder="Например: после клика на дату список не обновился"></textarea>
     </label>
     <label class="field"><span>Контакт для связи (необязательно)</span>
       <input name="contact" maxlength="100" placeholder="@username в Telegram">
@@ -185,8 +208,9 @@ export function openBugReport({ session, source = "site" } = {}) {
     status.textContent = text;
     status.hidden = !text;
   };
+  bindDialogDismiss(node, "");
   node.addEventListener("click", event => {
-    if (event.target === node || event.target.matches("[data-close]")) node.close();
+    if (event.target.closest("[data-close]")) node.close();
   });
   form.addEventListener("submit", async event => {
     event.preventDefault();
@@ -211,7 +235,7 @@ export function openBugReport({ session, source = "site" } = {}) {
         }
       });
       form.innerHTML = `<h2>Сообщение отправлено</h2>
-        <p class="muted">Спасибо! Мы получили отчёт об ошибке и разберёмся.</p>
+        <p class="muted">Спасибо, сообщение дошло. Посмотрим и поправим.</p>
         <div class="actions"><button type="button" class="btn primary" data-close>Готово</button></div>`;
       form.querySelector("[data-close]")?.focus();
     } catch (error) {
@@ -221,7 +245,10 @@ export function openBugReport({ session, source = "site" } = {}) {
   });
   document.body.append(node);
   node.showModal();
-  node.addEventListener("close", () => node.remove(), { once: true });
+  node.addEventListener("close", () => {
+    node.remove();
+    if (opener?.isConnected) opener.focus?.();
+  }, { once: true });
 }
 
 function bugReportPage(source) {
@@ -239,14 +266,14 @@ export function bindBugReport({ getSession, source = "site" } = {}) {
 }
 
 export const accessTitle = "Доступ в чат на время поездки";
-export const accessIntro = "Если вы живёте за пределами Москвы и будете в городе проездом, укажите даты поездки. Владелец рассмотрит заявку на доступ в чат сообщества.";
+export const accessIntro = "Если вы не из Москвы и будете в городе проездом, укажите даты поездки. Владелец рассмотрит заявку на доступ в чат.";
 
 export function accessForm(access, { member, loading } = {}) {
   if (!access) return loading ? '<p class="muted" role="status">Проверяем доступ…</p>' : "";
   const { enabled, state, dates, bot, group } = access;
   if (!enabled) return notice("Приём заявок пока закрыт.");
   if (state === "pending") return `<section class="access-panel stack"><h2 tabindex="-1">Заявка на рассмотрении</h2>
-    <p>Запрошенный период с ${escape(dates)} включительно.</p>
+    <p>Даты поездки: с ${escape(dates)} включительно.</p>
     <p class="muted">Чтобы получить решение в Telegram, откройте бота и нажмите "Старт".</p>
     <p class="notice" data-access-error role="alert" hidden></p>
     <div class="actions"><button type="button" class="btn" data-access-refresh>Обновить статус</button>${bot ? link(bot, "Открыть бота") : ""}</div></section>`;
@@ -254,7 +281,7 @@ export function accessForm(access, { member, loading } = {}) {
     const joined = state === "active";
     return `<section class="access-panel stack"><h2 tabindex="-1">${joined ? "Временный доступ действует" : "Заявка одобрена"}</h2>
       <p>Доступ с ${escape(dates)} включительно, по московскому времени.</p>
-      ${joined ? "" : '<p class="muted">В первый день или позже откройте группу и отправьте запрос на вступление с этого аккаунта.</p>'}
+      ${joined ? "" : '<p class="muted">Начиная с первого дня откройте группу и подайте заявку на вступление с этого аккаунта.</p>'}
       <div class="actions">${link(group, "Открыть группу", true)}</div></section>`;
   }
   if (member) return notice("Вы уже в группе. Временный доступ вам не нужен.");
@@ -265,7 +292,7 @@ export function accessForm(access, { member, loading } = {}) {
       <label class="field"><span>Первый день</span><input required type="date" name="first" min="${today}"></label>
       <label class="field"><span>Последний день</span><input required type="date" name="last" min="${today}"></label>
     </div>
-    <p class="muted">Последний день входит в срок. Даты считаются по московскому времени.</p>
+    <p class="muted">Последний день включительно, время московское.</p>
     <p class="notice" data-access-error role="alert" hidden></p>
     <div class="actions"><button type="submit" class="btn primary">Отправить заявку</button></div>
   </form>`;
@@ -325,7 +352,7 @@ export function inboxList(items, { loading, mini = false } = {}) {
     <ul class="inbox-list">${items.map(item => {
       const href = mini && item.event ? `#event/${encodeURIComponent(item.event)}` : item.href;
       const message = item.text?.replace(/\nhttps?:\/\/[^\s]+$/, "") || "";
-      return `<li class="inbox-item"><time datetime="${new Date(item.at * 1000).toISOString()}">${escape(formatDate(item.at))}</time>
+      return `<li class="inbox-item${item.unread ? " is-unread" : ""}"><div class="inbox-meta">${item.unread ? '<span class="inbox-unread-dot" aria-label="Новое"></span>' : ""}<time datetime="${new Date(item.at * 1000).toISOString()}">${escape(formatDate(item.at))}</time></div>
         <p>${escape(message)}</p>${href ? `<div class="actions">${link(href, item.event ? "Открыть встречу" : "Подробнее")}</div>` : ""}</li>`;
     }).join("")}</ul></div>`;
 }
