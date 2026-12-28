@@ -3,7 +3,6 @@ import { accessForm, accessIntro, accessTitle, api, bindAccessForm, bindBugRepor
 const sessionKey = "hub.web.session";
 const attemptKey = "hub.web.login";
 const profileKey = "hub.web.me";
-const params = new URLSearchParams(location.search);
 const group = "https://t.me/mskmeethub";
 const legacy = legacyEvents(MEETUP_DATA);
 
@@ -29,6 +28,7 @@ let proposeIntent = false;
 let proposeDate = "";
 let webDraft = null;
 let lastView = "";
+let renderedUrl = location.href;
 let access;
 let notifications;
 
@@ -60,7 +60,7 @@ const attempt = () => {
   try { return JSON.parse(sessionStorage.getItem(attemptKey)); }
   catch { return null; }
 };
-const eventId = () => params.get("event");
+const eventId = () => new URLSearchParams(location.search).get("event");
 const eventURL = event => event.href || `./?event=${encodeURIComponent(event.id)}`;
 const calendarDate = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "Europe/Moscow" });
 const monthLabel = new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -436,7 +436,13 @@ function render() {
   else if (accountPage()) renderAccount();
   else if (nextView === "detail") renderDetail();
   else renderCalendar();
-  if (animate) main.classList.add("view-enter");
+  if (animate) {
+    if (main.classList.contains("view-enter")) {
+      main.classList.remove("view-enter");
+      void main.offsetWidth;
+    }
+    main.classList.add("view-enter");
+  }
 }
 
 main.addEventListener("animationend", event => {
@@ -763,7 +769,15 @@ main.addEventListener("touchend", event => {
   monthDir = 0;
 }, { passive: true });
 
-window.addEventListener("hashchange", () => {
+function changeRoute() {
+  if (renderedUrl === location.href) return;
+  if (new URL(renderedUrl).search !== location.search) {
+    catalog = undefined;
+    filter = "all";
+    month = "";
+    day = "";
+  }
+  renderedUrl = location.href;
   clearTimeout(pollTimer);
   if (location.hash !== "#account") {
     proposeIntent = false;
@@ -771,6 +785,21 @@ window.addEventListener("hashchange", () => {
   }
   if (rulesPage() || accountPage() || !location.hash) window.scrollTo(0, 0);
   void load();
+}
+
+window.addEventListener("hashchange", changeRoute);
+window.addEventListener("popstate", changeRoute);
+document.addEventListener("click", event => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const anchor = event.target.closest('a[href="./"]');
+  if (!anchor || (anchor.target && anchor.target !== "_self") || anchor.hasAttribute("download")) return;
+  event.preventDefault();
+  if (anchor.href === location.href) {
+    window.scrollTo(0, 0);
+    return;
+  }
+  history.pushState(null, "", anchor.href);
+  changeRoute();
 });
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
@@ -781,7 +810,7 @@ document.addEventListener("visibilitychange", () => {
 });
 setInterval(() => { if (!document.hidden && !accountPage()) void load(true); }, 30000);
 
-if (params.has("status")) location.replace(`./meetup.html${location.search}${location.hash}`);
+if (new URLSearchParams(location.search).has("status")) location.replace(`./meetup.html${location.search}${location.hash}`);
 else {
   bindBugReport({ getSession: session, source: "site" });
   bindAccessForm(main, session, result => { access = result; render(); });
