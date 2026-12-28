@@ -2,6 +2,14 @@ const local = ["localhost", "127.0.0.1"].includes(location.hostname);
 const cloud = location.hostname.endsWith(".pages.dev");
 const API = local || cloud ? new URL("./api/hub", location.href) : new URL("https://mskmeethub.pages.dev/api/hub");
 export const main = document.querySelector("#main");
+const miniLoader = document.querySelector("#mini-loader");
+let activeRequests = 0;
+
+function updateLoader() {
+  if (!miniLoader) return;
+  miniLoader.hidden = activeRequests === 0;
+  main.setAttribute("aria-busy", String(activeRequests > 0));
+}
 export const statuses = {
   open: "Запись открыта", search: "Ищем хоста", reschedule: "Ожидает переноса", cancelled: "Отменено",
   started: "Началась", past: "Прошла", pending: "На проверке", draft: "Черновик", changes: "Нужны уточнения",
@@ -40,16 +48,23 @@ export async function api(route, { id, query, data, session } = {}) {
   const headers = new Headers();
   if (session) headers.set("Authorization", `Bearer ${session}`);
   if (data) headers.set("Content-Type", "application/json");
-  let response;
+  activeRequests++;
+  updateLoader();
   try {
-    response = await fetch(url, { headers, method: data ? "POST" : "GET", body: data ? JSON.stringify(data) : undefined,
-      credentials: "omit", cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
-  } catch {
-    throw new Error("Связь с календарём прервалась. Попробуйте ещё раз.");
+    let response;
+    try {
+      response = await fetch(url, { headers, method: data ? "POST" : "GET", body: data ? JSON.stringify(data) : undefined,
+        credentials: "omit", cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
+    } catch {
+      throw new Error("Связь с календарём прервалась. Попробуйте ещё раз.");
+    }
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw Object.assign(new Error(result.error || "Запрос не удалось выполнить."), { status: response.status, code: result.code });
+    return result;
+  } finally {
+    activeRequests--;
+    updateLoader();
   }
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw Object.assign(new Error(result.error || "Запрос не удалось выполнить."), { status: response.status, code: result.code });
-  return result;
 }
 
 const dayLabel = new Intl.DateTimeFormat("ru-RU", { day: "numeric", timeZone: "Europe/Moscow" });

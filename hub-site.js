@@ -139,7 +139,7 @@ function monthGrid(value, events, today) {
   </div>`;
 }
 
-function renderCalendar(animate = false) {
+function renderCalendar() {
   const all = [...(catalog?.events || []), ...legacy];
   const featured = legacy.find(event => event.id === "current") || legacy[0];
   const today = calendarDate.format(Date.now());
@@ -156,10 +156,10 @@ function renderCalendar(animate = false) {
     day: "numeric", month: "long", timeZone: "Europe/Moscow"
   }).format(featured.starts * 1000) : featured.dateLabel;
   main.innerHTML = `
-    <div class="intro${animate ? " view-enter" : ""}">
+    <div class="intro">
       <div><h1>Афиша встреч</h1><p class="intro-subtitle">Сходки игроков Geometry Dash в Москве</p></div>
       <div class="actions intro-actions">
-        <a class="propose-btn access-btn" href="./#access">Доступ на время поездки</a>
+        <a class="access-link" href="./#access">Я не из Москвы</a>
         <a class="propose-btn" href="./#account" data-action="propose">Предложить встречу</a>
       </div>
     </div>
@@ -208,7 +208,7 @@ function renderCalendar(animate = false) {
 function renderDetail() {
   const event = legacy.find(item => item.id === eventId()) || catalog?.events?.[0];
   if (!event) {
-    main.innerHTML = `<section class="event-detail view-enter">
+    main.innerHTML = `<section class="event-detail">
       <a class="back" href="./">← На главную</a>
       ${notice(message || "Загружаем встречу…")}
     </section>`;
@@ -233,7 +233,7 @@ function renderDetail() {
       : event.status === "cancelled"
         ? notice("Эта встреча отменена.")
         : "";
-  main.innerHTML = `<section class="event-detail view-enter">
+  main.innerHTML = `<section class="event-detail">
     <a class="back" href="./">← На главную</a>
     <div class="detail-layout">
       <div class="detail-body">
@@ -360,7 +360,7 @@ function renderAccount() {
       : "Привяжите Telegram, чтобы увидеть свои записи, заявки и предлагать новые встречи."}</p>
       <div class="actions">${button("begin", "Войти через Telegram", true)}</div></div>`;
   }
-  main.innerHTML = `<section class="section narrow view-enter${visiting ? " access-page" : ""}"><div class="section-head"><h1>${visiting ? accessTitle : inbox ? "Уведомления" : "Личный кабинет"}</h1></div>
+  main.innerHTML = `<section class="section narrow${visiting ? " access-page" : ""}"><div class="section-head"><h1>${visiting ? accessTitle : inbox ? "Уведомления" : "Личный кабинет"}</h1></div>
     ${visiting ? `<p class="access-intro muted">${accessIntro}</p>` : ""}${notice(message)}${content}</section>`;
 }
 
@@ -370,7 +370,7 @@ function renderRules() {
     ["@v3rnam", "https://t.me/v3rnam"],
     ["@VolkKomedian", "https://t.me/VolkKomedian"]
   ];
-  main.innerHTML = `<section class="event-detail narrow view-enter">
+  main.innerHTML = `<section class="event-detail narrow">
     <a class="back" href="./">← На главную</a>
     <h1>Правила и информация</h1>
     <p class="intro-subtitle">Как проходят встречи игроков Geometry Dash в Москве</p>
@@ -404,7 +404,7 @@ function renderRules() {
   </section>`;
 }
 
-function render() {
+function renderHeader() {
   for (const item of document.querySelectorAll(".header nav a")) {
     if (item.hash === "#inbox") continue;
     const isAccount = item.hash === "#account";
@@ -414,7 +414,8 @@ function render() {
       if (me) {
         const label = me.username ? `@${me.username}` : me.name;
         item.classList.add("nav-profile");
-        item.innerHTML = `<span>${escape(label)}</span>${avatarMarkup(me, "sm")}`;
+        const profile = `<span>${escape(label)}</span>${avatarMarkup(me, "sm")}`;
+        if (item.innerHTML !== profile) item.innerHTML = profile;
       } else {
         item.classList.remove("nav-profile");
         item.textContent = "Кабинет";
@@ -422,14 +423,23 @@ function render() {
     }
   }
   updateInboxIcon(me?.notificationCount, inboxPage());
-  const nextView = rulesPage() ? "rules" : accountPage() ? "account" : eventId() ? "detail" : "calendar";
+}
+
+function render() {
+  renderHeader();
+  const nextView = rulesPage() ? "rules" : accountPage() ? location.hash : eventId() ? "detail" : "calendar";
   const animate = lastView !== "" && lastView !== nextView;
   lastView = nextView;
   if (nextView === "rules") renderRules();
-  else if (nextView === "account") renderAccount();
+  else if (accountPage()) renderAccount();
   else if (nextView === "detail") renderDetail();
-  else renderCalendar(animate);
+  else renderCalendar();
+  if (animate) main.classList.add("view-enter");
 }
+
+main.addEventListener("animationend", event => {
+  if (event.target === main && event.animationName === "viewIn") main.classList.remove("view-enter");
+});
 
 async function poll() {
   if (polling) return;
@@ -475,11 +485,12 @@ async function load(quiet = false) {
       api("me", { session: session() }).then(profile => {
         if (run !== generation) return;
         saveProfile(profile);
-        render();
+        renderHeader();
       }).catch(err => {
-        if (err?.status === 401) {
+        if (run === generation && err?.status === 401) {
           clearSession();
           saveProfile(null);
+          renderHeader();
         }
       });
     }
@@ -509,13 +520,13 @@ async function load(quiet = false) {
           if (run !== generation) return;
           if (JSON.stringify(me) !== JSON.stringify(profile)) {
             saveProfile(profile);
-            render();
+            renderHeader();
           }
         }).catch(err => {
-          if (err?.status === 401) {
+          if (run === generation && err?.status === 401) {
             clearSession();
             saveProfile(null);
-            render();
+            renderHeader();
           }
         });
       }

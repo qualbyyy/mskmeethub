@@ -51,7 +51,7 @@ const apiGet = (route, id, query) => api(route, { session, id, query });
 const apiPost = (route, data) => api(route, { session, data });
 const go = section => { location.hash = section; };
 const hasMember = () => me?.member === true;
-const line = () => notice(message || (loading ? "Загружаем…" : ""));
+const line = () => notice(message);
 const heading = (text, extra = "") => `<div class="intro"><h1>${escape(text)}</h1>${extra}</div>`;
 const linkToGroup = () => link(catalog?.group || group, "Открыть группу");
 const isFinal = item => ["started", "past", "cancelled"].includes(item.status);
@@ -135,7 +135,7 @@ function settingsPage() {
 function accessPage() {
   const content = !telegram?.initData
     ? `<div class="actions">${link("https://t.me/mskmeethub_bot/meets?startapp=visit", "Открыть в Telegram", true)}</div>`
-    : accessForm(access, { member: hasMember(), loading });
+    : accessForm(access, { member: hasMember() });
   main.innerHTML = heading(accessTitle) + `<p class="access-intro muted">${accessIntro}</p>` +
     (loading ? "" : line()) + content;
 }
@@ -367,7 +367,7 @@ function view() {
   else if (section === "settings") settingsPage();
   else if (section === "access") accessPage();
   else if (section === "inbox") main.innerHTML = heading("Уведомления") + (loading ? "" : line()) +
-    (telegram?.initData ? inboxList(notifications, { loading, mini: true }) : notice("Откройте мини-апп из Telegram, чтобы увидеть уведомления."));
+    (telegram?.initData ? inboxList(notifications, { mini: true }) : notice("Откройте мини-апп из Telegram, чтобы увидеть уведомления."));
   else if (section === "manage" && me?.roles?.mod) managePage();
   else if (section === "form") formPage();
   else eventsPage();
