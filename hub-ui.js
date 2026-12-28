@@ -184,7 +184,7 @@ export function openBugReport({ session, source = "site" } = {}) {
         data: {
           text,
           contact,
-          page: `${source}:${location.search}${location.hash || "#"}`,
+          page: bugReportPage(source),
           client: `${source === "mini" ? "Мини-апп" : "Сайт"} · ${window.innerWidth}px`
         }
       });
@@ -202,12 +202,110 @@ export function openBugReport({ session, source = "site" } = {}) {
   node.addEventListener("close", () => node.remove(), { once: true });
 }
 
+function bugReportPage(source) {
+  const screen = location.hash.slice(1).split("/")[0];
+  const screens = ["settings", "events", "mine", "manage", "form", "profile", "event", "invite", "account", "rules", "access", "inbox"];
+  return `${source}:${screens.includes(screen) ? screen : new URLSearchParams(location.search).has("event") ? "event" : "home"}`;
+}
+
 export function bindBugReport({ getSession, source = "site" } = {}) {
   document.addEventListener("click", event => {
     const control = event.target.closest('[data-action="bug-report"]');
     if (!control) return;
     openBugReport({ session: getSession?.(), source });
   });
+}
+
+export const accessTitle = "Доступ в чат на время поездки";
+export const accessIntro = "Если вы живёте за пределами Москвы и будете в городе проездом, укажите даты поездки. Владелец рассмотрит заявку на доступ в чат сообщества.";
+
+export function accessForm(access, { member, loading } = {}) {
+  if (!access) return loading ? '<p class="muted" role="status">Проверяем доступ…</p>' : "";
+  const { enabled, state, dates, bot, group } = access;
+  if (!enabled) return notice("Приём заявок пока закрыт.");
+  if (state === "pending") return `<section class="access-panel stack"><h2 tabindex="-1">Заявка на рассмотрении</h2>
+    <p>Запрошенный период с ${escape(dates)} включительно.</p>
+    <p class="muted">Чтобы получить решение в Telegram, откройте бота и нажмите "Старт".</p>
+    <p class="notice" data-access-error role="alert" hidden></p>
+    <div class="actions"><button type="button" class="btn" data-access-refresh>Обновить статус</button>${bot ? link(bot, "Открыть бота") : ""}</div></section>`;
+  if (["approved", "admitting", "active"].includes(state)) {
+    const joined = state === "active";
+    return `<section class="access-panel stack"><h2 tabindex="-1">${joined ? "Временный доступ действует" : "Заявка одобрена"}</h2>
+      <p>Доступ с ${escape(dates)} включительно, по московскому времени.</p>
+      ${joined ? "" : '<p class="muted">В первый день или позже откройте группу и отправьте запрос на вступление с этого аккаунта.</p>'}
+      <div class="actions">${link(group, "Открыть группу", true)}</div></section>`;
+  }
+  if (member) return notice("Вы уже в группе. Временный доступ вам не нужен.");
+  const today = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "Europe/Moscow" }).format(Date.now());
+  return `<form class="access-panel stack" data-access-form>
+    ${state === "declined" ? notice("Владелец отклонил прошлую заявку. Можно выбрать другие даты.") : ""}
+    <div class="access-dates">
+      <label class="field"><span>Первый день</span><input required type="date" name="first" min="${today}"></label>
+      <label class="field"><span>Последний день</span><input required type="date" name="last" min="${today}"></label>
+    </div>
+    <p class="muted">Последний день входит в срок. Даты считаются по московскому времени.</p>
+    <p class="notice" data-access-error role="alert" hidden></p>
+    <div class="actions"><button type="submit" class="btn primary">Отправить заявку</button></div>
+  </form>`;
+}
+
+export function bindAccessForm(root, getSession, onSuccess) {
+  async function refresh(control, data) {
+    if (control.disabled) return;
+    const panel = control.closest(".access-panel");
+    const errorLine = panel.querySelector("[data-access-error]");
+    errorLine.hidden = true;
+    control.disabled = true;
+    try {
+      const result = await api("visit", { session: getSession(), data });
+      if (panel.isConnected) {
+        onSuccess(result);
+        (root.querySelector(".access-panel h2") || root.querySelector(".access-panel input"))?.focus();
+      }
+    } catch (error) {
+      errorLine.textContent = error.message;
+      errorLine.hidden = false;
+    } finally {
+      control.disabled = false;
+    }
+  }
+  root.addEventListener("change", event => {
+    const first = event.target;
+    if (first.name === "first" && first.form?.matches("[data-access-form]")) {
+      first.form.elements.last.min = first.value || first.min;
+    }
+  });
+  root.addEventListener("click", event => {
+    const control = event.target.closest("[data-access-refresh]");
+    if (control) void refresh(control);
+  });
+  root.addEventListener("submit", event => {
+    const form = event.target;
+    if (!form.matches("[data-access-form]")) return;
+    event.preventDefault();
+    void refresh(form.querySelector('[type="submit"]'), Object.fromEntries(new FormData(form)));
+  });
+}
+
+export function updateInboxIcon(count, current) {
+  const icon = document.querySelector(".nav-inbox");
+  if (!icon) return;
+  icon.querySelector(".inbox-dot").hidden = !count;
+  icon.setAttribute("aria-label", count ? `Уведомления, новых ${count}` : "Уведомления");
+  if (current) icon.setAttribute("aria-current", "page");
+  else icon.removeAttribute("aria-current");
+}
+
+export function inboxList(items, { loading, mini = false } = {}) {
+  if (!items) return loading ? '<p class="muted" role="status">Загружаем уведомления…</p>' : "";
+  if (!items.length) return '<p class="muted">Новых сообщений о встречах и заявках пока нет.</p>';
+  return `<div class="stack">${items.some(item => item.unread) ? `<div class="actions">${button("read-inbox", "Отметить прочитанными", "text")}</div>` : ""}
+    <ul class="inbox-list">${items.map(item => {
+      const href = mini && item.event ? `#event/${encodeURIComponent(item.event)}` : item.href;
+      const message = item.text?.replace(/\nhttps?:\/\/[^\s]+$/, "") || "";
+      return `<li class="inbox-item"><time datetime="${new Date(item.at * 1000).toISOString()}">${escape(formatDate(item.at))}</time>
+        <p>${escape(message)}</p>${href ? `<div class="actions">${link(href, item.event ? "Открыть встречу" : "Подробнее")}</div>` : ""}</li>`;
+    }).join("")}</ul></div>`;
 }
 
 export function legacyEvents(data) {

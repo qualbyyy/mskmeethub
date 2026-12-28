@@ -1,4 +1,4 @@
-import { api, bindBugReport, button, card, escape, formatDate, infoDate, kinds, legacyEvents, link, main, notice, random, rsvp, statuses, title } from "./hub-ui.js";
+import { accessForm, accessIntro, accessTitle, api, bindAccessForm, bindBugReport, button, card, escape, formatDate, inboxList, infoDate, kinds, legacyEvents, link, main, notice, random, rsvp, statuses, title, updateInboxIcon } from "./hub-ui.js";
 
 const sessionKey = "hub.web.session";
 const attemptKey = "hub.web.login";
@@ -29,8 +29,12 @@ let proposeIntent = false;
 let proposeDate = "";
 let webDraft = null;
 let lastView = "";
+let access;
+let notifications;
 
-const accountPage = () => location.hash === "#account";
+const accessPage = () => location.hash === "#access";
+const inboxPage = () => location.hash === "#inbox";
+const accountPage = () => location.hash === "#account" || accessPage() || inboxPage();
 const rulesPage = () => location.hash === "#rules";
 const session = () => {
   try { return localStorage.getItem(sessionKey) || sessionStorage.getItem(sessionKey); }
@@ -154,7 +158,10 @@ function renderCalendar(animate = false) {
   main.innerHTML = `
     <div class="intro${animate ? " view-enter" : ""}">
       <div><h1>Афиша встреч</h1><p class="intro-subtitle">Сходки игроков Geometry Dash в Москве</p></div>
-      <a class="propose-btn" href="./#account" data-action="propose">Предложить встречу</a>
+      <div class="actions intro-actions">
+        <a class="propose-btn access-btn" href="./#access">Доступ на время поездки</a>
+        <a class="propose-btn" href="./#account" data-action="propose">Предложить встречу</a>
+      </div>
     </div>
     <section class="hero" aria-labelledby="featured-title">
       <div class="hero-photo" aria-hidden="true"><img src="./assets/kremlin-winter.webp" width="1536" height="1024" alt="" fetchpriority="high"></div>
@@ -305,9 +312,15 @@ function renderProposeForm() {
 }
 
 function renderAccount() {
+  const visiting = accessPage();
+  const inbox = inboxPage();
   const pending = attempt();
   let content;
-  if (me) {
+  if (inbox && session()) {
+    content = inboxList(notifications, { loading: accountLoading });
+  } else if (visiting && session()) {
+    content = accessForm(access, { member: me?.member, loading: accountLoading });
+  } else if (me && !visiting && !inbox) {
     const registrations = me.events.filter(event => event.registration);
     const applications = me.events.filter(event => event.roles?.author || event.roles?.host || event.roles?.helper);
     const row = event => card(event,
@@ -328,7 +341,7 @@ function renderAccount() {
         </div>
         ${button("logout", "Выйти", "secondary")}
       </div>
-      ${me.member ? "" : notice("Для новых заявок и записи нужно вступить в Telegram-группу хаба.")}
+      ${me.member ? "" : notice("Чтобы записаться на встречу или предложить свою, вступите в Telegram-группу.") + `<div class="actions account-grid">${link("./#access", "Доступ на время поездки")}</div>`}
       ${proposeSection}
       <section class="section"><h2>Мои записи</h2><div class="event-list account-grid">${registrations.map(row).join("") || "<p class='muted'>Записей пока нет.</p>"}</div></section>
       <section class="section"><h2>Мои заявки и встречи</h2><div class="event-list account-grid">${applications.map(row).join("") || "<p class='muted'>Заявок пока нет.</p>"}</div>
@@ -342,12 +355,13 @@ function renderAccount() {
       ? `<p class="muted">Загружаем кабинет…</p>`
       : `<div class="actions">${button("retry", "Обновить")}${button("logout", "Выйти", "secondary")}</div>`;
   } else {
-    content = `<div class="account-guest stack"><p>${proposeIntent
+    content = `<div class="account-guest stack"><p>${inbox ? "Войдите через Telegram, чтобы увидеть уведомления о своих встречах и заявках." : visiting ? "Войдите через Telegram, чтобы привязать заявку к вашему аккаунту." : proposeIntent
       ? "Чтобы предложить свою встречу, войдите через Telegram. После подтверждения откроется форма заявки."
       : "Привяжите Telegram, чтобы увидеть свои записи, заявки и предлагать новые встречи."}</p>
       <div class="actions">${button("begin", "Войти через Telegram", true)}</div></div>`;
   }
-  main.innerHTML = `<section class="section narrow view-enter"><div class="section-head"><h1>Личный кабинет</h1></div>${notice(message)}${content}</section>`;
+  main.innerHTML = `<section class="section narrow view-enter${visiting ? " access-page" : ""}"><div class="section-head"><h1>${visiting ? accessTitle : inbox ? "Уведомления" : "Личный кабинет"}</h1></div>
+    ${visiting ? `<p class="access-intro muted">${accessIntro}</p>` : ""}${notice(message)}${content}</section>`;
 }
 
 function renderRules() {
@@ -392,8 +406,9 @@ function renderRules() {
 
 function render() {
   for (const item of document.querySelectorAll(".header nav a")) {
+    if (item.hash === "#inbox") continue;
     const isAccount = item.hash === "#account";
-    if (!rulesPage() && (isAccount ? accountPage() : !accountPage())) item.setAttribute("aria-current", "page");
+    if (!rulesPage() && !accessPage() && !inboxPage() && (isAccount ? accountPage() : !accountPage())) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
     if (isAccount) {
       if (me) {
@@ -406,6 +421,7 @@ function render() {
       }
     }
   }
+  updateInboxIcon(me?.notificationCount, inboxPage());
   const nextView = rulesPage() ? "rules" : accountPage() ? "account" : eventId() ? "detail" : "calendar";
   const animate = lastView !== "" && lastView !== nextView;
   lastView = nextView;
@@ -446,13 +462,15 @@ async function poll() {
 async function load(quiet = false) {
   const run = ++generation;
   const account = accountPage();
+  const visiting = accessPage();
+  const inbox = inboxPage();
   const rules = rulesPage();
   if (!quiet) {
     message = "";
     render();
   }
   const localEvent = eventId() && legacy.find(item => item.id === eventId());
-  if (rules || localEvent) {
+  if (rules || (localEvent && !account)) {
     if (session() && !me) {
       api("me", { session: session() }).then(profile => {
         if (run !== generation) return;
@@ -472,14 +490,19 @@ async function load(quiet = false) {
     if (!quiet && !me) render();
   }
   try {
-    const result = account ? (session() ? await api("me", { session: session() }) : null)
-      : await api("calendar", { id: eventId() });
+    const [result, visitStatus, mailbox] = await Promise.all([
+      account ? (session() ? api("me", { session: session() }) : null) : api("calendar", { id: eventId() }),
+      visiting && session() ? api("visit", { session: session() }) : null,
+      inbox && session() ? api("inbox", { session: session() }) : null
+    ]);
     if (run !== generation) return;
     if (account) {
       accountLoading = false;
       saveProfile(result);
+      access = visitStatus;
+      notifications = mailbox?.items;
     } else {
-      if (quiet && JSON.stringify(catalog?.events) === JSON.stringify(result.events)) return;
+      const unchanged = quiet && JSON.stringify(catalog?.events) === JSON.stringify(result.events);
       catalog = result;
       if (session()) {
         api("me", { session: session() }).then(profile => {
@@ -496,6 +519,7 @@ async function load(quiet = false) {
           }
         });
       }
+      if (unchanged) return;
     }
     message = "";
   } catch (error) {
@@ -612,6 +636,11 @@ main.addEventListener("click", async event => {
     } else if (action === "retry") {
       await load();
       return;
+    } else if (action === "read-inbox") {
+      const data = { ids: notifications.filter(item => item.unread).map(item => item.id) };
+      const mailbox = await api("inbox", { session: session(), data });
+      notifications = mailbox.items;
+      if (me) saveProfile({ ...me, notificationCount: notifications.filter(item => item.unread).length });
     }
   } catch (error) {
     if (telegramTab && !telegramTab.closed) telegramTab.close();
@@ -723,7 +752,7 @@ main.addEventListener("touchend", event => {
 
 window.addEventListener("hashchange", () => {
   clearTimeout(pollTimer);
-  if (!accountPage()) {
+  if (location.hash !== "#account") {
     proposeIntent = false;
     proposeDate = "";
   }
@@ -732,6 +761,7 @@ window.addEventListener("hashchange", () => {
 });
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
+    if (accessPage() && main.querySelector("[data-access-form]")) return;
     if (attempt() && accountPage()) void poll();
     else void load(!accountPage());
   }
@@ -741,5 +771,6 @@ setInterval(() => { if (!document.hidden && !accountPage()) void load(true); }, 
 if (params.has("status")) location.replace(`./meetup.html${location.search}${location.hash}`);
 else {
   bindBugReport({ getSession: session, source: "site" });
+  bindAccessForm(main, session, result => { access = result; render(); });
   void load();
 }

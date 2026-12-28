@@ -24,6 +24,7 @@
       <nav aria-label="Навигация">
         <a href="./">Главная</a>
         <a href="./#account" aria-label="Личный кабинет">Кабинет</a>
+        <a class="nav-inbox" href="./#inbox" aria-label="Уведомления" title="Уведомления"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg><span class="inbox-dot" hidden></span></a>
       </nav>
     </div>
   </header>
@@ -32,13 +33,14 @@
     <p class="intro-subtitle">Сходки игроков Geometry Dash в Москве</p>
   </main>
   <footer class="footer">
-    <div class="frame header-inner footer-inner">
+    <nav class="frame footer-inner" aria-label="Информация и помощь">
       <div class="footer-links">
         <a href="https://t.me/mskmeethub">Чат сообщества</a>
         <a href="./#rules">Информация о сходках</a>
+        <a href="./#access">Доступ на время поездки</a>
       </div>
-      <p class="beta-note"><button type="button" class="link-btn" data-action="bug-report">Сообщить об ошибке</button></p>
-    </div>
+      <button type="button" class="footer-report" data-action="bug-report">Сообщить об ошибке</button>
+    </nav>
   </footer>
 </body>
 </html>

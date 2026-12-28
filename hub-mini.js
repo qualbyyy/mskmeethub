@@ -1,4 +1,4 @@
-import { api, bindBugReport, button, card, counts, detailInfo, dialog, escape, formatDate, legacyEvents, link, main, notice, rsvp, statuses, title } from "./hub-ui.js";
+import { accessForm, accessIntro, accessTitle, api, bindAccessForm, bindBugReport, button, card, counts, detailInfo, dialog, escape, formatDate, inboxList, legacyEvents, link, main, notice, rsvp, statuses, title, updateInboxIcon } from "./hub-ui.js";
 
 const telegram = window.Telegram?.WebApp;
 const group = "https://t.me/mskmeethub";
@@ -9,7 +9,7 @@ const start = telegram?.initDataUnsafe?.start_param || new URLSearchParams(locat
 const hostPrompt = /^(yes|no)_([0-9a-f-]{36})_(\d+)$/.exec(start || "");
 const inviteLink = /^i([0-9a-f-]{36})$/.exec(start || "");
 const createDate = /^create_(\d{4}-\d{2}-\d{2})$/.exec(start || "");
-const fromLink = (start === "create" || createDate) ? "form" : hostPrompt ? `event/${hostPrompt[2]}`
+const fromLink = start === "visit" ? "access" : (start === "create" || createDate) ? "form" : hostPrompt ? `event/${hostPrompt[2]}`
   : inviteLink ? `invite/${inviteLink[1]}` : guid.test(start || "") ? `event/${start}` : "";
 const labels = {
   title: "Название", starts: "Начало", ends: "Окончание", place: "Место", description: "Описание",
@@ -42,6 +42,8 @@ let inFlight = false;
 let generation = 0;
 let hostPromptShown = false;
 let lastTab = "events";
+let access;
+let notifications;
 
 const page = () => (location.hash.slice(1) || fromLink || "events").split("/");
 const eventPath = item => `#event/${item.id}`;
@@ -68,7 +70,7 @@ function parseLocal(value) {
 function updateNav(section) {
   if (["events", "mine", "settings", "manage"].includes(section)) lastTab = section;
   const key = ["form", "profile"].includes(section) ? (lastTab === "manage" ? "manage" : "mine")
-    : ["event", "invite"].includes(section) ? lastTab : section;
+    : ["event", "invite", "access", "inbox"].includes(section) ? lastTab : section;
   for (const item of navigation.querySelectorAll("a")) {
     if (item.hash === `#${key}`) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
@@ -78,12 +80,14 @@ function updateNav(section) {
     if (section === "events") telegram.BackButton.hide();
     else telegram.BackButton.show();
   }
+  updateInboxIcon(me?.notificationCount, section === "inbox");
 }
 
 function memberNotice() {
   if (!telegram?.initData) return notice("Откройте мини-апп из Telegram, чтобы записаться или предложить встречу.");
   if (!me) return "";
-  if (!hasMember()) return notice("Для заявки, записи и списка участников нужно вступить в группу.") + `<div class="actions">${linkToGroup()}</div>`;
+  if (!hasMember()) return notice("Чтобы записаться на встречу или предложить свою, вступите в группу.") +
+    `<div class="actions">${linkToGroup()}${catalog?.temporaryAccess ? link("#access", "Доступ на время поездки") : ""}</div>`;
   return "";
 }
 
@@ -94,7 +98,7 @@ function eventsPage() {
     line() + memberNotice() + `<div class="event-list">
     ${events.map(item => card(item, item.href || eventPath(item))).join("")}
     ${events.length || loading ? "" : "<p class='muted'>Анонсов новых встреч пока нет.</p>"}
-    <div class="actions">${button("open-site", "Афиша встреч и сходок")}${button("bug-report", "Сообщить об ошибке")}</div></div>`;
+    <div class="actions">${button("open-site", "Афиша встреч и сходок")}</div></div>`;
 }
 
 function minePage() {
@@ -125,8 +129,15 @@ function settingsPage() {
     <div class="card stack"><h2>Мой код</h2><p>Передайте его хосту, если он хочет пригласить вас в организаторы.</p>
       <p><strong>${escape(me.code)}</strong></p><div class="actions">${button("copy-code", "Скопировать код")}</div>
     </div>
-    <p class="beta-inline muted compact">Нашли ошибку? <button type="button" class="link-btn" data-action="bug-report">Сообщить об ошибке</button></p>
-  </div>` : `<p class="beta-inline muted compact">Нашли ошибку? <button type="button" class="link-btn" data-action="bug-report">Сообщить об ошибке</button></p>`);
+  </div>` : "") + `<div class="beta-inline"><button type="button" class="btn text" data-action="bug-report">Сообщить об ошибке</button></div>`;
+}
+
+function accessPage() {
+  const content = !telegram?.initData
+    ? `<div class="actions">${link("https://t.me/mskmeethub_bot/meets?startapp=visit", "Открыть в Telegram", true)}</div>`
+    : accessForm(access, { member: hasMember(), loading });
+  main.innerHTML = heading(accessTitle) + `<p class="access-intro muted">${accessIntro}</p>` +
+    (loading ? "" : line()) + content;
 }
 
 function registration(item) {
@@ -354,6 +365,9 @@ function view() {
   if (section === "event" || section === "invite") eventPage();
   else if (section === "mine") minePage();
   else if (section === "settings") settingsPage();
+  else if (section === "access") accessPage();
+  else if (section === "inbox") main.innerHTML = heading("Уведомления") + (loading ? "" : line()) +
+    (telegram?.initData ? inboxList(notifications, { loading, mini: true }) : notice("Откройте мини-апп из Telegram, чтобы увидеть уведомления."));
   else if (section === "manage" && me?.roles?.mod) managePage();
   else if (section === "form") formPage();
   else eventsPage();
@@ -383,13 +397,23 @@ async function load(reset = false) {
     }
     const results = await Promise.allSettled([
       api("calendar", { id: section === "event" && !session ? id : undefined }),
-      session ? apiGet("me") : null
+      session ? apiGet("me") : null,
+      section === "access" && session ? apiGet("visit") : null,
+      section === "inbox" && session ? apiGet("inbox") : null
     ]);
     if (run !== generation) return;
     if (results[0].status === "fulfilled") catalog = results[0].value;
     else if (section === "events" || !session) message = results[0].reason.message;
     if (results[1].status === "fulfilled") me = results[1].value;
     else if (session) message = results[1].reason.message;
+    if (section === "access") {
+      if (results[2].status === "fulfilled") access = results[2].value;
+      else { access = null; message = results[2].reason.message; }
+    }
+    if (section === "inbox") {
+      if (results[3].status === "fulfilled") notifications = results[3].value?.items;
+      else { notifications = null; message = results[3].reason.message; }
+    }
     if (section === "invite" && id) {
       const result = await apiGet("invitation", id);
       if (run !== generation) return;
@@ -488,6 +512,12 @@ async function saveForm(draft, submit) {
 }
 
 async function handleAction(action) {
+  if (action === "read-inbox") {
+    const ids = notifications.filter(item => item.unread).map(item => item.id);
+    notifications = (await apiPost("inbox", { ids })).items;
+    if (me) me.notificationCount = notifications.filter(item => item.unread).length;
+    return;
+  }
   const [name, option, mode] = action.split(":");
   if (name === "copy-code" || name === "copy-invite") {
     const value = name === "copy-code" ? me.code : event.invitations?.find(invite => invite.id === option)?.url;
@@ -761,6 +791,12 @@ telegram?.BackButton?.onClick(() => {
   else go(lastTab);
 });
 bindBugReport({ getSession: () => session, source: "mini" });
+bindAccessForm(main, () => session, result => { access = result; view(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  const [section] = page();
+  if (section === "inbox" || (section === "access" && !main.querySelector("[data-access-form]"))) void load();
+});
 window.addEventListener("hashchange", () => {
   closeHelp();
   for (const modal of document.querySelectorAll("dialog[open]")) modal.close();
