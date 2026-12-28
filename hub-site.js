@@ -1,4 +1,4 @@
-import { accessForm, accessIntro, accessTitle, api, bindAccessForm, bindBugReport, button, card, escape, formatDate, inboxList, infoDate, kinds, legacyEvents, link, main, notice, random, rsvp, statuses, title, updateInboxIcon } from "./hub-ui.js";
+import { accessForm, accessIntro, accessTitle, api, bindAccessForm, bindBugReport, button, card, escape, formatDate, gmdPostLink, inboxList, infoDate, kinds, legacyEvents, link, main, notice, random, rsvp, statuses, title, updateInboxIcon } from "./hub-ui.js";
 
 const sessionKey = "hub.web.session";
 const attemptKey = "hub.web.login";
@@ -218,6 +218,7 @@ function renderDetail() {
   const active = ["open", "search", "reschedule"].includes(event.status);
   const statusText = full ? "Мест нет, есть очередь" : (statuses[event.status] || "");
   const dateText = infoDate(event);
+  const archiveLink = gmdPostLink(event);
   const specs = [
     ["Хост", event.host],
     ["Соорганизаторы", event.cohosts?.join(", ")],
@@ -267,7 +268,8 @@ function renderDetail() {
           : event.status === "planned"
             ? `<div class="aside-cta">${link(group, "Чат сообщества", true)}
                <p class="muted compact">Следите за анонсом точного места и времени в чате сообщества.</p></div>`
-            : `<p class="muted compact">${event.status === "past" ? "Эта встреча уже прошла." : event.status === "cancelled" ? "Эта встреча отменена." : "Запись на эту встречу закрыта."}</p>`}
+            : archiveLink ? `<div class="aside-cta">${archiveLink}</div>`
+              : `<p class="muted compact">${event.status === "past" ? "Эта встреча уже прошла." : event.status === "cancelled" ? "Эта встреча отменена." : "Запись на эту встречу закрыта."}</p>`}
       </aside>
     </div>
   </section>`;

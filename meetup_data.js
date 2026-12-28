@@ -29,6 +29,7 @@ const MEETUP_DATA = {
   pastEvents: [
     {
       id: "past-2026-02-01",
+      gmdPost: 88,
       title: "Первая сходка Хаба",
       kind: "official",
       status: "past",
@@ -38,6 +39,7 @@ const MEETUP_DATA = {
     },
     {
       id: "past-2026-02-13",
+      gmdPost: 140,
       title: "Встреча в Афимолле",
       kind: "meet",
       status: "past",
@@ -48,6 +50,7 @@ const MEETUP_DATA = {
     },
     {
       id: "past-2026-03-15",
+      gmdPost: 308,
       title: "Сходка в Новогиреево",
       kind: "official",
       status: "past",
@@ -58,6 +61,7 @@ const MEETUP_DATA = {
     },
     {
       id: "past-2026-04-12",
+      gmdPost: 508,
       title: "Маршрут до Преображенской площади",
       kind: "official",
       status: "past",
@@ -68,6 +72,7 @@ const MEETUP_DATA = {
     },
     {
       id: "past-2026-05-02",
+      gmdPost: 630,
       title: "Маршрут от Академической до Кремля",
       kind: "official",
       status: "past",
@@ -78,6 +83,7 @@ const MEETUP_DATA = {
     },
     {
       id: "past-2026-06-03",
+      gmdPost: 799,
       title: "Сходка в Авиапарке",
       kind: "official",
       status: "past",
@@ -88,6 +94,7 @@ const MEETUP_DATA = {
     },
     {
       id: "past-2026-06-16",
+      gmdPost: 894,
       title: "Сходка на Славянском бульваре",
       kind: "official",
       status: "past",
@@ -98,6 +105,7 @@ const MEETUP_DATA = {
     },
     {
       id: "past-2026-07-25",
+      gmdPost: 1040,
       title: "Встреча в ТРЦ Филион",
       kind: "meet",
       status: "past",
@@ -108,6 +116,7 @@ const MEETUP_DATA = {
     },
     {
       id: "past-2026-09-20",
+      gmdPost: 1275,
       title: "Маршрут: Парк культуры и Смоленская",
       kind: "official",
       status: "past",
@@ -127,6 +136,7 @@ const MEETUP_DATA = {
     },
     {
       id: "past-2026-10-11",
+      gmdPost: 1340,
       title: "Сходка в Рассказовке",
       kind: "official",
       status: "past",
@@ -137,6 +147,7 @@ const MEETUP_DATA = {
     },
     {
       id: "past-2026-11-08",
+      gmdPost: 1467,
       title: "Сходка в ТРЦ Columbus",
       kind: "official",
       status: "past",
@@ -147,6 +158,7 @@ const MEETUP_DATA = {
     },
     {
       id: "past-2026-12-27",
+      gmdPost: 1491,
       title: "Конец света в Митино",
       kind: "official",
       status: "past",

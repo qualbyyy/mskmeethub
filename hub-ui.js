@@ -31,6 +31,11 @@ export function link(url, label, primary = false) {
   return "";
 }
 
+export function gmdPostLink(event) {
+  return event.status === "past" && Number.isSafeInteger(event.gmdPost) && event.gmdPost > 0
+    ? link(`https://t.me/gmdshodki/${event.gmdPost}`, "Посмотреть в ГМД СХОДКИ") : "";
+}
+
 export const button = (action, label, variant = "") =>
   `<button type="button" class="btn ${variant === true ? "primary" : escape(variant)}" data-action="${escape(action)}">${escape(label)}</button>`;
 export const notice = message => message ? `<p class="notice" role="status">${escape(message)}</p>` : "";
@@ -101,6 +106,7 @@ export function detailInfo(event) {
   const active = ["open", "search", "reschedule"].includes(event.status);
   const statusText = full ? "Мест нет, есть очередь" : (event.status ? statuses[event.status] : "");
   const dateText = infoDate(event);
+  const archiveLink = gmdPostLink(event);
   const specs = [
     ["Хост", event.host],
     ["Соорганизаторы", event.cohosts?.join(", ")],
@@ -137,7 +143,8 @@ export function detailInfo(event) {
   </div>` : ""}
   ${event.description ? `<p class="detail-lead details">${escape(event.description)}</p>` : ""}
   ${specs.length ? `<dl class="detail-specs">${specs.map(([label, value]) =>
-    `<div><dt>${escape(label)}</dt><dd class="details">${escape(value)}</dd></div>`).join("")}</dl>` : ""}`;
+    `<div><dt>${escape(label)}</dt><dd class="details">${escape(value)}</dd></div>`).join("")}</dl>` : ""}
+  ${archiveLink ? `<div class="actions">${archiveLink}</div>` : ""}`;
 }
 
 export function dialog(heading, content, label) {
@@ -348,7 +355,7 @@ export function legacyEvents(data) {
     legacy.push({
       id: item.id, title: item.title, kind: item.kind || "official", status: item.status || "past",
       starts: Math.floor(Date.parse(item.starts) / 1000), place: item.place, host: item.host,
-      description: item.description
+      description: item.description, gmdPost: item.gmdPost
     });
   }
   return legacy;
