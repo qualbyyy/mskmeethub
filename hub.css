@@ -254,7 +254,7 @@ p { overflow-wrap: anywhere; }
 }
 .event-row.has-link:hover { background: #f8f3f5; }
 .event-row.has-link:hover::after { transform: translateX(3px) rotate(45deg); }
-.event-row.has-link:focus-within { outline: 2px solid var(--wine); outline-offset: -2px; }
+.event-row.has-link:has(a:focus-visible) { outline: 2px solid var(--wine); outline-offset: -2px; border-radius: 6px; }
 .event-row.has-link:has(a:focus-visible) a { outline: 0; }
 .event-day { grid-column: 1; grid-row: 1; display: grid; align-self: center; justify-items: start; gap: 4px; color: var(--wine); }
 .event-day strong { font: 400 37px/.9 var(--serif); letter-spacing: -.05em; }
