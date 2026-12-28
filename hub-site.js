@@ -1,4 +1,4 @@
-import { accessForm, accessIntro, accessTitle, api, awardsBanner, backLink, bindAccessForm, bindBugReport, button, card, customDateTimeInput, customSelect, escape, formatDate, gmdPostLink, inboxList, infoDate, kinds, legacyEvents, link, main, mountAwards, notice, random, rsvp, statuses, title, updateInboxIcon, validateCustomControls } from "./hub-ui.js";
+import { accessForm, accessIntro, accessTitle, api, awardsBanner, backLink, bindAccessForm, bindBugReport, button, card, customDateTimeInput, customSelect, escape, formatDate, gmdPostLink, inboxList, infoDate, kinds, legacyEvents, link, main, mountAwards, notice, random, rsvp, statuses, title, updateInboxIcon, validateCustomControls } from "./hub-ui.js?v=20261229-3";
 
 const sessionKey = "hub.web.session";
 const attemptKey = "hub.web.login";

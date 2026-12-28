@@ -199,7 +199,7 @@ export function mountAwards(root, { back, getSession, login, group, mini = false
     }
     if (mode === "live" && data.owner && mini) {
       content.innerHTML = notice("Открываем live-мониторинг…");
-      const adminMod = await import("./hub-awards-admin.js");
+      const adminMod = await import("./hub-awards-admin.js?v=20261229-3");
       if (!content.isConnected || mode !== "live") return;
       stopLive = adminMod.mountAwardsLive(content, {
         getSession,
@@ -212,7 +212,7 @@ export function mountAwards(root, { back, getSession, login, group, mini = false
     }
     if (mode === "edit" && data.owner && data.stage !== "closed") {
       content.innerHTML = notice("Открываем редактор…");
-      const adminMod = await import("./hub-awards-admin.js");
+      const adminMod = await import("./hub-awards-admin.js?v=20261229-3");
       if (!content.isConnected || mode !== "edit") return;
       adminMod.mountAwardsEditor(content, data, {
         getSession,

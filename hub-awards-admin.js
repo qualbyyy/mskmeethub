@@ -1,4 +1,4 @@
-import { api, customSelect, dialog, escape } from "./hub-ui.js";
+import { api, customSelect, dialog, escape } from "./hub-ui.js?v=20261229-3";
 
 const SVG_REFRESH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>';
 const SVG_UP = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>';
@@ -22,19 +22,15 @@ const uid = () => `ae-${++idSeq}`;
 
 export function mountAwardsLive(root, { getSession, onUnauthorized }) {
   root.innerHTML = `<div class="awards-live">
-    <div class="awards-live-head">
+    <div class="awards-live-strip">
       <div class="awards-live-meta">
         <span class="live-pill"><i class="live-dot" aria-hidden="true"></i>Live</span>
         <span class="awards-live-voters" aria-live="polite">Загружаем…</span>
       </div>
       <div class="awards-live-actions">
         <span class="awards-live-updated" aria-live="polite"></span>
-        <button type="button" class="btn secondary awards-live-refresh" data-live-refresh aria-label="Обновить">${SVG_REFRESH}<span>Обновить</span></button>
+        <button type="button" class="btn secondary awards-live-refresh" data-live-refresh aria-label="Обновить" title="Обновить">${SVG_REFRESH}</button>
       </div>
-    </div>
-    <div class="awards-live-tabs" role="tablist" aria-label="Режим отображения">
-      <button type="button" role="tab" aria-selected="true" data-live-tab="detail">По номинации</button>
-      <button type="button" role="tab" aria-selected="false" data-live-tab="summary">Сводка</button>
     </div>
     <p class="notice awards-live-error" role="alert" hidden></p>
     <div class="awards-live-body"></div>
@@ -47,12 +43,11 @@ export function mountAwardsLive(root, { getSession, onUnauthorized }) {
   const errorEl = root.querySelector(".awards-live-error");
   const bodyEl = root.querySelector(".awards-live-body");
 
-  let tab = "detail";
   let selectedTitle = "";
   let latest = null;
   let polling = false;
   let timer = null;
-  let expandedNames = new Set();
+  const expandedNames = new Set();
 
   function stop() {
     clearInterval(timer);
@@ -60,31 +55,25 @@ export function mountAwardsLive(root, { getSession, onUnauthorized }) {
     document.removeEventListener("visibilitychange", onVisibility);
   }
 
-  function renderTabs() {
-    for (const btn of root.querySelectorAll("[data-live-tab]")) {
-      btn.setAttribute("aria-selected", String(btn.dataset.liveTab === tab));
-    }
+  function formatAwardTotal(item) {
+    if (!item.total) return "Голосов пока нет";
+    const base = `${item.total} ${voiceWord(item.total)}`;
+    return item.skipped ? `${base} · пропустили ${item.skipped}` : base;
   }
 
-  function renderSummary(data) {
-    bodyEl.innerHTML = `<div class="awards-live-summary">${data.groups.map(group => `<section class="rules-block">
-      <h2>${escape(group.group)}</h2>
-      <div class="detail-rows">${group.awards.map(item => {
-        const best = item.rankings[0]?.count || 0;
-        const leaders = best ? item.rankings.filter(row => row.count === best) : [];
-        const leaderText = !best
-          ? "Пока нет голосов"
-          : leaders.length > 1
-            ? `Ничья: ${leaders.map(row => row.name).join(", ")}`
-            : leaders[0].name;
-        const shareText = best ? `${best} · ${percent.format(leaders[0].share)}` : "0";
-        return `<button type="button" class="action-row live-summary-row" data-jump-award="${escape(item.title)}">
-          <span class="live-summary-main"><strong>${escape(item.title)}</strong><span class="live-summary-leader">${escape(leaderText)}</span></span>
-          <span class="live-summary-stat"><strong>${escape(shareText)}</strong><span>${item.total} ${voiceWord(item.total)}</span></span>
-          <span class="chevron" aria-hidden="true"></span>
-        </button>`;
-      }).join("")}</div>
-    </section>`).join("")}</div>`;
+  function renderDetailsMarkup(row) {
+    const parts = [];
+    if (row.voters?.length) {
+      parts.push(`<p class="award-live-voters-list"><strong>Проголосовали (${row.voters.length}):</strong> ${escape(row.voters.join(", "))}</p>`);
+    }
+    if (row.description) {
+      parts.push(`<p>${escape(row.description)}</p>`);
+    }
+    return parts.join("");
+  }
+
+  function renderMetricMarkup(row) {
+    return `<span class="award-live-count">${row.count} ${voiceWord(row.count)}</span><strong>${percent.format(row.share)}</strong>`;
   }
 
   function renderDetail(data, { smooth = false } = {}) {
@@ -98,7 +87,7 @@ export function mountAwardsLive(root, { getSession, onUnauthorized }) {
     }
     const current = allAwards.find(item => item.title === selectedTitle) || allAwards[0];
     const best = current.rankings[0]?.count || 0;
-    const orderKey = current.rankings.map(row => row.name).join("\n");
+    const orderKey = current.rankings.map(row => `${row.name}:${row.voters?.length || 0}:${Boolean(row.description)}`).join("\n");
 
     const existingList = smooth && bodyEl.querySelector(".awards-live-detail[data-award]")?.dataset.award === current.title
       ? bodyEl.querySelector(".awards-live-list")
@@ -106,7 +95,7 @@ export function mountAwardsLive(root, { getSession, onUnauthorized }) {
 
     if (existingList && existingList.dataset.order === orderKey) {
       const totalLabel = bodyEl.querySelector(".awards-total");
-      if (totalLabel) totalLabel.textContent = current.total ? `${current.total} ${voiceWord(current.total)}` : "Голосов пока нет";
+      if (totalLabel) totalLabel.textContent = formatAwardTotal(current);
       const rows = existingList.querySelectorAll(".award-result");
       current.rankings.forEach((row, idx) => {
         const li = rows[idx];
@@ -114,9 +103,9 @@ export function mountAwardsLive(root, { getSession, onUnauthorized }) {
         li.classList.toggle("award-winner", Boolean(best && row.count === best));
         li.style.setProperty("--award-share", `${Math.max(0, Math.min(1, Number(row.share) || 0)) * 100}%`);
         const metric = li.querySelector(".award-result-metric");
-        if (metric) {
-          metric.innerHTML = `${row.count ? `<span class="award-live-count">${row.count}</span>` : ""}<strong>${percent.format(row.share)}</strong>`;
-        }
+        if (metric) metric.innerHTML = renderMetricMarkup(row);
+        const drawer = li.querySelector(".award-result-description > div");
+        if (drawer) drawer.innerHTML = renderDetailsMarkup(row);
       });
       return;
     }
@@ -132,21 +121,22 @@ export function mountAwardsLive(root, { getSession, onUnauthorized }) {
           <span class="visually-hidden" id="awards-live-nomination-label">Номинация</span>
           ${customSelect({ id: "awards-live-nomination", name: "live-nomination", value: current.title, options, labelledBy: "awards-live-nomination-label" })}
         </div>
-        <p class="awards-total" aria-live="polite">${current.total ? `${current.total} ${voiceWord(current.total)}` : "Голосов пока нет"}</p>
+        <p class="awards-total" aria-live="polite">${escape(formatAwardTotal(current))}</p>
       </div>
       <div class="awards-rankings awards-live-rankings">
-        <ol class="awards-live-list" data-order="${escape(orderKey)}">${current.rankings.map(({ name, count, share, description }, position) => {
-          const isOpen = expandedNames.has(`${current.title}::${name}`);
-          return `<li class="award-result${best && count === best ? " award-winner" : ""}${smooth ? " is-live-steady" : ""}"
-            style="--award-delay:${Math.min(position, 9) * 45}ms; --award-share:${Math.max(0, Math.min(1, Number(share) || 0)) * 100}%">
+        <ol class="awards-live-list" data-order="${escape(orderKey)}">${current.rankings.map((row, position) => {
+          const hasDetails = Boolean(row.description || row.voters?.length);
+          const isOpen = expandedNames.has(`${current.title}::${row.name}`);
+          return `<li class="award-result${best && row.count === best ? " award-winner" : ""}${smooth ? " is-live-steady" : ""}"
+            style="--award-delay:${Math.min(position, 9) * 45}ms; --award-share:${Math.max(0, Math.min(1, Number(row.share) || 0)) * 100}%">
             <div class="award-result-label">
-              ${description
-                ? `<button type="button" class="award-result-toggle" data-live-name="${escape(name)}" aria-expanded="${isOpen}" aria-controls="live-desc-${position}">${escape(name)} <span class="chevron" aria-hidden="true"></span></button>`
-                : `<span>${escape(name)}</span>`}
-              <span class="award-result-metric">${count ? `<span class="award-live-count">${count}</span>` : ""}<strong>${percent.format(share)}</strong></span>
+              ${hasDetails
+                ? `<button type="button" class="award-result-toggle" data-live-name="${escape(row.name)}" aria-expanded="${isOpen}" aria-controls="live-desc-${position}">${escape(row.name)} <span class="chevron" aria-hidden="true"></span></button>`
+                : `<span>${escape(row.name)}</span>`}
+              <span class="award-result-metric">${renderMetricMarkup(row)}</span>
             </div>
             <div class="award-track" aria-hidden="true"><i></i></div>
-            ${description ? `<div id="live-desc-${position}" class="award-result-description" aria-hidden="${!isOpen}"><div><p>${escape(description)}</p></div></div>` : ""}
+            ${hasDetails ? `<div id="live-desc-${position}" class="award-result-description" aria-hidden="${!isOpen}"><div>${renderDetailsMarkup(row)}</div></div>` : ""}
           </li>`;
         }).join("")}</ol>
       </div>
@@ -162,11 +152,9 @@ export function mountAwardsLive(root, { getSession, onUnauthorized }) {
   function renderData(data, { smooth = false } = {}) {
     latest = data;
     votersEl.textContent = `${data.voters} ${personWord(data.voters)} · ${data.totalBallots} ${voiceWord(data.totalBallots)}`;
-    updatedEl.textContent = `Обновлено в ${timeFmt.format((data.updatedAt || Math.floor(Date.now() / 1000)) * 1000)}`;
+    updatedEl.textContent = timeFmt.format((data.updatedAt || Math.floor(Date.now() / 1000)) * 1000);
     errorEl.hidden = true;
-    renderTabs();
-    if (tab === "summary") renderSummary(data);
-    else renderDetail(data, { smooth });
+    renderDetail(data, { smooth });
   }
 
   async function pull({ silent = false } = {}) {
@@ -198,7 +186,7 @@ export function mountAwardsLive(root, { getSession, onUnauthorized }) {
         errorEl.textContent = error.message;
         errorEl.hidden = false;
       } else {
-        updatedEl.textContent = "Нет связи, пробуем снова…";
+        updatedEl.textContent = "Нет связи…";
       }
     } finally {
       polling = false;
@@ -215,22 +203,8 @@ export function mountAwardsLive(root, { getSession, onUnauthorized }) {
   };
 
   container.addEventListener("click", event => {
-    const tabBtn = event.target.closest("[data-live-tab]");
-    if (tabBtn && tabBtn.dataset.liveTab !== tab) {
-      tab = tabBtn.dataset.liveTab;
-      if (latest) renderData(latest, { smooth: false });
-      return;
-    }
     if (event.target.closest("[data-live-refresh]")) {
       void pull({ silent: false });
-      return;
-    }
-    const jump = event.target.closest("[data-jump-award]");
-    if (jump && latest) {
-      selectedTitle = jump.dataset.jumpAward;
-      tab = "detail";
-      renderData(latest, { smooth: false });
-      window.scrollTo(0, 0);
       return;
     }
     const toggle = event.target.closest(".award-result-toggle");

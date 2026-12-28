@@ -1,4 +1,4 @@
-import { accessForm, accessIntro, accessTitle, api, awardsBanner, backLink, bindAccessForm, bindBugReport, button, card, counts, customDateTimeInput, customSelect, detailInfo, dialog, escape, formatDate, inboxList, legacyEvents, link, main, mountAwards, notice, rsvp, statuses, title, updateInboxIcon, validateCustomControls } from "./hub-ui.js";
+import { accessForm, accessIntro, accessTitle, api, awardsBanner, backLink, bindAccessForm, bindBugReport, button, card, counts, customDateTimeInput, customSelect, detailInfo, dialog, escape, formatDate, inboxList, legacyEvents, link, main, mountAwards, notice, rsvp, statuses, title, updateInboxIcon, validateCustomControls } from "./hub-ui.js?v=20261229-3";
 
 const telegram = window.Telegram?.WebApp;
 const group = "https://t.me/mskmeethub";

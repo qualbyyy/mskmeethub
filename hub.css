@@ -242,45 +242,27 @@ p { overflow-wrap: anywhere; }
 }
 @keyframes livePulse { 0%, 100% { opacity: 1; } 50% { opacity: .4; } }
 @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
-.awards-live { display: grid; gap: 16px; }
-.awards-live-head {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px;
-  padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper);
+.awards-live { display: grid; gap: 12px; }
+.awards-live-strip {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+  padding-bottom: 10px; border-bottom: 1px solid #eee2d5;
 }
-.awards-live-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 14px; font-weight: 550; }
+.awards-live-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 550; color: var(--muted); font-variant-numeric: tabular-nums; }
 .live-pill {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  height: 26px; padding: 0 10px; border-radius: 99px;
-  background: #eaf6ee; color: #196b3b; font-size: 12.5px; font-weight: 600; line-height: 1;
+  height: 24px; padding: 0 9px; border-radius: 99px;
+  background: #eaf6ee; color: #196b3b; font-size: 12px; font-weight: 600; line-height: 1;
 }
-.awards-live-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; flex: 1 1 200px; }
+.awards-live-actions { display: inline-flex; align-items: center; gap: 8px; flex: none; margin-left: auto; }
 .awards-live-updated { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.btn.awards-live-refresh { min-height: 36px; padding: 0 12px; font-size: 13.5px; }
-.awards-live-refresh.is-spinning svg { animation: loaderSpin .7s linear infinite; }
-.awards-live-tabs {
-  display: inline-flex; width: fit-content; gap: 4px; padding: 3px;
-  border: 1px solid var(--line); border-radius: 9px; background: #f7f1f3;
-}
-.awards-live-tabs button {
-  display: inline-flex; align-items: center; justify-content: center;
-  height: 34px; padding: 0 14px; border: 0; border-radius: 6px;
-  background: transparent; color: var(--muted); font-size: 13.5px; font-weight: 550; line-height: 1;
-}
-.awards-live-tabs button[aria-selected="true"] {
-  background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(40, 28, 32, .08);
-}
+.btn.awards-live-refresh { min-height: 32px; min-width: 32px; padding: 0; border-radius: 7px; }
+.btn.awards-live-refresh.is-spinning svg { animation: loaderSpin .7s linear infinite; }
 .award-result-metric { display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; }
-.award-live-count { font-size: 14px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.award-live-count { font-size: 13px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+.award-live-voters-list { color: var(--ink) !important; }
+.award-live-voters-list strong { font-weight: 600; color: #744016; }
 .awards-live-rankings .award-track i { transition: width .45s cubic-bezier(.22, 1, .36, 1); }
 .awards-live-rankings .award-result.is-live-steady .award-track i { animation: none; }
-.awards-live-summary .rules-block:first-child { padding-top: 0; border-top: 0; }
-.live-summary-row { gap: 12px; padding-block: 11px; }
-.live-summary-main { display: grid; gap: 2px; min-width: 0; flex: 1; }
-.live-summary-main strong { font-weight: 550; color: var(--ink); overflow-wrap: anywhere; }
-.live-summary-leader { font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; }
-.live-summary-stat { display: grid; justify-items: end; gap: 2px; flex: none; font-variant-numeric: tabular-nums; }
-.live-summary-stat strong { font-size: 14px; font-weight: 600; color: #744016; }
-.live-summary-stat span { font-size: 12px; color: var(--muted); }
 .awards-editor { display: grid; gap: 16px; }
 .ae-intro { display: grid; gap: 12px; }
 .ae-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
