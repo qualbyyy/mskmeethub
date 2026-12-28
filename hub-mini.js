@@ -237,6 +237,10 @@ function moderation(item) {
       <div class="actions">${button(`moderate:approve:${edit ? "edit" : "new"}`, "Одобрить", true)}
       ${button(`moderate:changes:${edit ? "edit" : "new"}`, "Запросить уточнение")}
       ${button(`moderate:reject:${edit ? "edit" : "new"}`, "Отклонить")}</div>` : ""}
+    ${item.roles.owner ? `<div class="actions">
+      <a class="btn" href="#form/${item.id}">Редактировать сразу</a>
+      ${button("owner-kind", item.kind === "official" ? "Сделать встречей" : "Сделать сходкой")}
+      ${button("owner-delete", "Удалить навсегда", "text danger")}</div>` : ""}
     ${item.roles.owner && item.status === "open" && item.kind === "meet" ? `<p>${counts(item)}</p><div class="actions">
       ${button("official", "Взять ответственность и повысить", true)}
       ${button("invite:official", "Предложить ответственность участнику")}
@@ -298,8 +302,9 @@ function formPage() {
   }
   const editing = event && ["open", "search", "reschedule"].includes(event.status);
   const copying = event?.status === "rejected";
-  const editable = !event || editing || copying || ["draft", "expired", "changes"].includes(event.status);
-  const label = editing ? "Изменения встречи" : copying ? "Копия заявки" : "Предложить встречу";
+  const isOwner = !!me?.roles?.owner;
+  const editable = isOwner || !event || editing || copying || ["draft", "expired", "changes"].includes(event.status);
+  const label = editing || (isOwner && event) ? "Изменения встречи" : copying ? "Копия заявки" : "Предложить встречу";
   if (!hasMember() || !editable) {
     main.innerHTML = heading(label) + line() + memberNotice() + (!editable ? notice("Эта заявка уже на проверке.") : "");
     return;
@@ -317,10 +322,14 @@ function formPage() {
     return;
   }
   const share = formRecovery?.showHost ?? event?.showHost ?? false;
+  const chosenKind = formRecovery?.kind ?? event?.kind ?? "meet";
   main.innerHTML = heading(label) + line() + `<form id="event-form" class="card stack">
-    <p class="muted">${editing ? "Изменения проверит администрация. Для новой даты нужно минимум 48 часов и согласие хоста."
-      : "Подайте заявку хотя бы за 48 часов. Одновременно можно проверять одну заявку. Новую заявку можно отправлять раз в час. Черновики и уточнения доступны сразу."}</p>
-    ${editing ? "" : "<p class='muted'>Вы будете хостом. Если планы изменятся, предупредите минимум за сутки. Без согласившейся замены встреча переносится.</p>"}
+    <p class="muted">${isOwner
+      ? "Режим владельца: можно публиковать и редактировать любую встречу сразу без 48 часов и модерации."
+      : editing ? "Изменения проверит администрация. Для новой даты нужно минимум 48 часов и согласие хоста."
+        : "Подайте заявку хотя бы за 48 часов. Одновременно можно проверять одну заявку. Новую заявку можно отправлять раз в час. Черновики и уточнения доступны сразу."}</p>
+    ${editing || isOwner ? "" : "<p class='muted'>Вы будете хостом. Если планы изменятся, предупредите минимум за сутки. Без согласившейся замены встреча переносится.</p>"}
+    ${isOwner ? `<label class="field"><span>Тип события</span><select name="kind"><option value="meet"${chosenKind === "meet" ? " selected" : ""}>Встреча</option><option value="official"${chosenKind === "official" ? " selected" : ""}>Официальная сходка</option></select></label>` : ""}
     ${field("title", "text", "maxlength='100'")}
     <p class="compact muted">Время московское.</p>
     <div class="form-row dates">${field("starts", "datetime-local", "min='2026-01-01T00:00' max='2099-12-31T23:59'")}${field("ends", "datetime-local", "min='2026-01-01T00:00' max='2099-12-31T23:59'")}</div>
@@ -330,8 +339,10 @@ function formPage() {
     <div class="form-row">${field("age", "text", "maxlength='70'")}${field("cost", "text", "maxlength='100'")}</div>
     ${field("conditions", "text", "maxlength='250'")}${field("limit", "number", "min='5' step='1'")}
     <p class="compact muted">Без лимита оставьте поле пустым.</p>
-    ${editing ? "" : `<div class="check-row"><label class="check"><input type="checkbox" name="showHost" ${share ? "checked" : ""}><span>Показывать моё имя как хоста в публичной карточке</span></label>${helpButton("showHost")}</div>`}
-    <div class="actions"><button class="btn primary">Предпросмотр</button>
+    ${editing && !isOwner ? "" : `<div class="check-row"><label class="check"><input type="checkbox" name="showHost" ${share ? "checked" : ""}><span>Показывать моё имя как хоста в публичной карточке</span></label>${helpButton("showHost")}</div>`}
+    <div class="actions">
+      ${isOwner ? button(event ? "owner-save" : "owner-publish", event ? "Сохранить сразу" : "Опубликовать сразу", true) : ""}
+      <button class="btn${isOwner ? "" : " primary"}">Предпросмотр</button>
       ${editing ? "" : button("draft", "Сохранить черновик")}${event?.status === "draft" ? button("discard", "Удалить черновик") : ""}
       <a class="btn" href="#mine">К моим встречам</a></div>
   </form>`;
@@ -428,6 +439,7 @@ function readForm() {
   const data = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, typeof v === "string" ? v.trim() : v]));
   return {
     showHost: data.showHost === "on",
+    kind: data.kind === "official" ? "official" : "meet",
     data: { ...data, starts: parseLocal(data.starts), ends: parseLocal(data.ends),
       limit: data.limit ? Number(data.limit) : null }
   };
@@ -513,6 +525,32 @@ async function handleAction(action) {
     if (!await dialog("Удалить черновик?", "", "Удалить")) return;
     await doAction("discard");
     go("mine");
+    return;
+  }
+  if (name === "owner-publish" || name === "owner-save") {
+    const draft = preview || readForm();
+    formRecovery = draft;
+    if (!["title", "starts", "place", "description"].every(k => draft.data[k])) {
+      throw new Error("Укажите название, дату, место и описание.");
+    }
+    const saved = await doAction(name === "owner-publish" ? "ownerPublish" : "ownerEdit", draft, name === "owner-save" ? event : null);
+    event = saved;
+    preview = null;
+    formRecovery = null;
+    message = name === "owner-publish" ? "Опубликовано сразу." : "Изменения сохранены сразу.";
+    go(`event/${saved.id}`);
+    return;
+  }
+  if (name === "owner-kind") {
+    event = await doAction("ownerKind");
+    message = event.kind === "official" ? "Теперь это официальная сходка." : "Теперь это обычная встреча.";
+    return;
+  }
+  if (name === "owner-delete") {
+    if (!await dialog("Удалить встречу навсегда?", "<p>Событие, записи и очередь будут удалены без возможности восстановления.</p>", "Удалить")) return;
+    await doAction("ownerDelete", { confirm: true });
+    message = "Встреча удалена.";
+    go("events");
     return;
   }
   if (name === "draft" || name === "submit-form") {

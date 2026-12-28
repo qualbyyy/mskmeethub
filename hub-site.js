@@ -27,6 +27,7 @@ let generation = 0;
 let busy = false;
 let proposeIntent = false;
 let proposeDate = "";
+let webDraft = null;
 let lastView = "";
 
 const accountPage = () => location.hash === "#account";
@@ -265,6 +266,44 @@ function renderDetail() {
   </section>`;
 }
 
+const parseLocal = value => value ? Math.floor(Date.parse(`${value}+03:00`) / 1000) : null;
+const formatLocal = value => value ? new Date((value + 3 * 3600) * 1000).toISOString().slice(0, 16) : "";
+
+function renderProposeForm() {
+  const d = webDraft?.data || {};
+  const isOwner = !!me?.roles?.owner;
+  const chosenKind = webDraft?.kind || "meet";
+  const startsVal = d.starts ? formatLocal(d.starts) : (proposeDate ? `${proposeDate}T14:00` : "");
+  const endsVal = d.ends ? formatLocal(d.ends) : "";
+  return `<form id="web-propose-form" class="card stack account-grid">
+    <h2>Предложить встречу</h2>
+    <p class="muted compact">${isOwner
+      ? "Режим владельца: можно опубликовать сразу без 48 часов и модерации."
+      : 'Заявку нужно подать минимум за 48 часов до начала. После проверки она появится в календаре и в теме "Встречи".'}</p>
+    ${isOwner ? `<label class="field"><span>Тип события</span><select name="kind"><option value="meet"${chosenKind === "meet" ? " selected" : ""}>Встреча</option><option value="official"${chosenKind === "official" ? " selected" : ""}>Официальная сходка</option></select></label>` : ""}
+    <label class="field"><span>Название</span><input name="title" maxlength="100" required value="${escape(d.title || "")}" placeholder="Например: Прогулка в Сокольниках"></label>
+    <div class="form-row dates">
+      <label class="field"><span>Начало</span><input name="starts" type="datetime-local" min="2026-01-01T00:00" max="2099-12-31T23:59" required value="${escape(startsVal)}"></label>
+      <label class="field"><span>Окончание</span><input name="ends" type="datetime-local" min="2026-01-01T00:00" max="2099-12-31T23:59" value="${escape(endsVal)}"></label>
+    </div>
+    <label class="field"><span>Место</span><input name="place" maxlength="180" required value="${escape(d.place || "")}" placeholder="Парк, ТЦ или метро (общественное место)"></label>
+    <label class="field"><span>Описание</span><textarea name="description" maxlength="800" required placeholder="Чем займётесь, что взять с собой и где именно встречаетесь">${escape(d.description || "")}</textarea></label>
+    <div class="form-row">
+      <label class="field"><span>Возрастные условия</span><input name="age" maxlength="70" value="${escape(d.age || "")}" placeholder="Например: 14+"></label>
+      <label class="field"><span>Примерные расходы (на 1 чел.)</span><input name="cost" maxlength="100" value="${escape(d.cost || "")}" placeholder="Кофе, билет или Бесплатно"></label>
+    </div>
+    <label class="field"><span>Другие условия</span><input name="conditions" maxlength="250" value="${escape(d.conditions || "")}" placeholder="Необязательно"></label>
+    <label class="field"><span>Лимит мест</span><input name="limit" type="number" min="5" step="1" value="${escape(d.limit ?? "")}" placeholder="Оставьте пустым, если без лимита"></label>
+    <label class="check"><input type="checkbox" name="showHost" ${webDraft?.showHost ? "checked" : ""}><span>Показывать моё имя как хоста в публичной карточке</span></label>
+    <div class="actions">
+      ${isOwner ? button("web-owner-publish", "Опубликовать сразу", true) : ""}
+      <button type="submit" class="btn${isOwner ? "" : " primary"}" data-submit="submit">Отправить на проверку</button>
+      ${button("web-draft", "Сохранить черновик")}
+      ${button("web-cancel-form", "Отмена", "secondary")}
+    </div>
+  </form>`;
+}
+
 function renderAccount() {
   const pending = attempt();
   let content;
@@ -278,12 +317,7 @@ function renderAccount() {
     const createUrl = me.mini
       ? `${me.mini}?startapp=create${proposeDate ? `_${proposeDate}` : ""}`
       : (catalog?.create || group);
-    const proposeBanner = proposeIntent
-      ? `<div class="notice stack"><p>${proposeDate
-        ? `Дата <strong>${escape(dayLabel.format(new Date(proposeDate)))}</strong> подставится в форму автоматически.`
-        : "Готово! Заполните заявку на новую встречу в мини-аппе Telegram."}</p>
-        <div class="actions">${link(createUrl, "Открыть форму заявки", true)}</div></div>`
-      : "";
+    const proposeSection = proposeIntent && me.member ? renderProposeForm() : "";
     content = `<div class="profile-card">
         <div class="home-account-user">
           ${avatarMarkup(me, "lg")}
@@ -294,11 +328,11 @@ function renderAccount() {
         </div>
         ${button("logout", "Выйти", "secondary")}
       </div>
-      ${proposeBanner}
       ${me.member ? "" : notice("Для новых заявок и записи нужно вступить в Telegram-группу хаба.")}
+      ${proposeSection}
       <section class="section"><h2>Мои записи</h2><div class="event-list account-grid">${registrations.map(row).join("") || "<p class='muted'>Записей пока нет.</p>"}</div></section>
       <section class="section"><h2>Мои заявки и встречи</h2><div class="event-list account-grid">${applications.map(row).join("") || "<p class='muted'>Заявок пока нет.</p>"}</div>
-      <div class="actions account-grid">${link(createUrl, "Предложить встречу", true)}${me.mini ? link(me.mini, "Открыть мини-апп") : ""}</div></section>`;
+      <div class="actions account-grid">${me.member && !proposeIntent ? button("open-web-form", "Предложить встречу", true) : ""}${me.mini ? link(me.mini, "Открыть мини-апп") : link(createUrl, "Открыть в Telegram")}</div></section>`;
   } else if (pending && safeAuthUrl(pending.url)) {
     content = `<div class="account-guest stack"><h2>Подтвердите в Telegram</h2><p>Сверьте код <strong>${escape(pending.code)}</strong> с сообщением от бота. После подтверждения вернитесь в эту вкладку.</p>
       <div class="actions"><a class="btn primary" href="${escape(safeAuthUrl(pending.url))}" target="_blank" rel="noopener noreferrer">Открыть Telegram</a>
@@ -481,6 +515,31 @@ main.addEventListener("click", async event => {
   const control = event.target.closest("[data-action]");
   if (!control || busy) return;
   const { action } = control.dataset;
+  if (action === "open-web-form") {
+    proposeIntent = true;
+    proposeDate = "";
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (action === "web-cancel-form") {
+    proposeIntent = false;
+    proposeDate = "";
+    webDraft = null;
+    message = "";
+    render();
+    return;
+  }
+  if (action === "web-owner-publish") {
+    const form = main.querySelector("#web-propose-form");
+    if (form) void submitWebForm(form, "ownerPublish");
+    return;
+  }
+  if (action === "web-draft") {
+    const form = main.querySelector("#web-propose-form");
+    if (form) void submitWebForm(form, "draft");
+    return;
+  }
   if (action === "propose") {
     event.preventDefault();
     proposeIntent = true;
@@ -561,6 +620,79 @@ main.addEventListener("click", async event => {
     busy = false;
     render();
   }
+});
+
+async function submitWebForm(form, mode) {
+  if (busy) return;
+  const shouldSubmit = mode === "submit" || mode === "ownerPublish";
+  const raw = Object.fromEntries(new FormData(form));
+  const cleaned = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, typeof v === "string" ? v.trim() : v]));
+  const data = {
+    title: cleaned.title || "",
+    starts: parseLocal(cleaned.starts),
+    ends: parseLocal(cleaned.ends),
+    place: cleaned.place || "",
+    description: cleaned.description || "",
+    age: cleaned.age || "",
+    cost: cleaned.cost || "",
+    conditions: cleaned.conditions || "",
+    limit: cleaned.limit ? Number(cleaned.limit) : null
+  };
+  const payload = { showHost: cleaned.showHost === "on", kind: cleaned.kind === "official" ? "official" : "meet", data };
+  webDraft = payload;
+  if (shouldSubmit && !["title", "starts", "place", "description"].every(k => data[k])) {
+    message = "Укажите название, дату начала, место и описание.";
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (data.ends && data.starts && data.ends <= data.starts) {
+    message = "Время окончания должно быть позже начала.";
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (data.limit !== null && (!Number.isInteger(data.limit) || data.limit < 5)) {
+    message = "Лимит мест должен быть целым числом от 5.";
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+  busy = true;
+  message = "";
+  render();
+  try {
+    if (mode === "ownerPublish") {
+      await api("action", { session: session(), data: { action: "ownerPublish", ...payload } });
+    } else {
+      const saved = await api("action", { session: session(), data: { action: "draft", ...payload } });
+      if (mode === "submit") {
+        await api("action", { session: session(), data: { action: "submit", id: saved.id, version: saved.version } });
+      }
+    }
+    proposeIntent = false;
+    proposeDate = "";
+    webDraft = null;
+    const fresh = await api("me", { session: session() });
+    saveProfile(fresh);
+    message = mode === "ownerPublish" ? "Встреча опубликована сразу." : mode === "submit" ? "Заявка отправлена на проверку." : "Черновик сохранён.";
+  } catch (error) {
+    if (error.status === 401) {
+      clearSession();
+      saveProfile(null);
+    }
+    message = error.message;
+  } finally {
+    busy = false;
+    render();
+    window.scrollTo(0, 0);
+  }
+}
+
+main.addEventListener("submit", event => {
+  if (event.target.id !== "web-propose-form") return;
+  event.preventDefault();
+  void submitWebForm(event.target, "submit");
 });
 
 let touchStartX = 0;
