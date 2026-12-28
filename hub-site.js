@@ -102,7 +102,7 @@ function monthGrid(value, events, today) {
     if (!["past", "cancelled"].includes(event.status)) entry.upcoming = true;
     byDate.set(date, entry);
   }
-  const weeks = Array.from({ length: Math.ceil((offset + end) / 7) }, (_, week) =>
+  const weeks = Array.from({ length: 6 }, (_, week) =>
     `<tr>${Array.from({ length: 7 }, (_, column) => {
       const number = week * 7 + column + 1 - offset;
       if (number < 1 || number > end) return "<td></td>";
