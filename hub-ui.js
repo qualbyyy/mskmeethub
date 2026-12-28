@@ -116,20 +116,26 @@ function awardsRankings(root, groups) {
   draw();
 }
 
-export function mountAwards(root, { back, getSession, login, group, onLogin, onUnauthorized, authError } = {}) {
+export function mountAwards(root, { back, getSession, login, group, mini = false, initialMode = "", onLogin, onUnauthorized, authError } = {}) {
   root.innerHTML = `<section class="event-detail awards-screen">
     ${backLink(back, "На главную")}
     <div class="awards-heading">
       <img src="./assets/spasskaya.svg" alt="" width="84" height="84">
       <div><h1 tabindex="-1">ХСМ'26</h1><p>Премия Хаба сходок Москвы</p></div>
     </div>
+    <div class="awards-owner-slot" hidden></div>
     <div class="awards-content" aria-busy="true">${notice("Загружаем премию…")}</div>
   </section>`;
+  const ownerSlot = root.querySelector(".awards-owner-slot");
   const content = root.querySelector(".awards-content");
   const loginAction = () => login ? `<a class="btn primary" href="${escape(login)}" data-awards-login>Войти через Telegram</a>` : "";
   let closeTimer;
   let closesAt = 0;
   let stage = "";
+  let currentData = null;
+  let mode = ["live", "edit"].includes(initialMode) ? initialMode : "main";
+  let editorDirty = false;
+  let stopLive = null;
 
   content.addEventListener("click", event => {
     if (event.target.closest("[data-awards-login]")) onLogin?.();
@@ -139,6 +145,8 @@ export function mountAwards(root, { back, getSession, login, group, onLogin, onU
     if (!content.isConnected) {
       document.removeEventListener("visibilitychange", onVisible);
       clearTimeout(closeTimer);
+      stopLive?.();
+      stopLive = null;
       return;
     }
     if (!document.hidden && stage === "open" && closesAt && Date.now() / 1000 >= closesAt) {
@@ -147,11 +155,102 @@ export function mountAwards(root, { back, getSession, login, group, onLogin, onU
   };
   document.addEventListener("visibilitychange", onVisible);
 
-  function preview(message, action = "") {
+  function preview(message, action = "", previewGroups = null) {
+    const blocks = Array.isArray(previewGroups) && previewGroups.length
+      ? previewGroups.map(item => [item.group, item.titles])
+      : awardNominations;
     content.innerHTML = `<p class="award-time">Итоги ${awardTime}</p>${notice(message)}${action ? `<div class="actions">${action}</div>` : ""}
-      <div class="rules-list">${awardNominations.map(([category, titles]) => `<section class="rules-block">
-      <h2>${category}</h2><ul>${titles.map(title => `<li>${title}</li>`).join("")}</ul></section>`).join("")}</div>`;
+      <div class="rules-list">${blocks.map(([category, titles]) => `<section class="rules-block">
+      <h2>${escape(category)}</h2><ul>${titles.map(title => `<li>${escape(title)}</li>`).join("")}</ul></section>`).join("")}</div>`;
   }
+
+  function renderOwnerBar(data) {
+    const canLive = Boolean(data?.owner && mini);
+    const canEdit = Boolean(data?.owner && data.stage !== "closed");
+    if (!canLive && !canEdit) {
+      ownerSlot.hidden = true;
+      ownerSlot.innerHTML = "";
+      return;
+    }
+    if (mode === "live" && !canLive) mode = "main";
+    if (mode === "edit" && !canEdit) mode = "main";
+    ownerSlot.hidden = false;
+    ownerSlot.innerHTML = `<div class="awards-owner-bar" role="tablist" aria-label="Режим владельца">
+      <button type="button" role="tab" aria-selected="${mode === "main"}" data-owner-mode="main">${data.stage === "closed" ? "Итоги" : "Голосование"}</button>
+      ${canLive ? `<button type="button" role="tab" aria-selected="${mode === "live"}" data-owner-mode="live"><i class="live-dot" aria-hidden="true"></i>Live</button>` : ""}
+      ${canEdit ? `<button type="button" role="tab" aria-selected="${mode === "edit"}" data-owner-mode="edit">Редактор</button>` : ""}
+    </div>`;
+  }
+
+  async function renderActiveMode() {
+    if (!content.isConnected || !currentData) return;
+    stopLive?.();
+    stopLive = null;
+    editorDirty = false;
+    const data = currentData;
+    renderOwnerBar(data);
+    const heading = root.querySelector(".awards-heading");
+    if (data.stage === "closed" && mode === "main") {
+      heading.querySelector("h1").textContent = "Итоги ХСМ'26";
+      heading.querySelector("p").innerHTML = awardTime;
+    } else {
+      heading.querySelector("h1").textContent = "ХСМ'26";
+      heading.querySelector("p").textContent = "Премия Хаба сходок Москвы";
+    }
+    if (mode === "live" && data.owner && mini) {
+      content.innerHTML = notice("Открываем live-мониторинг…");
+      const adminMod = await import("./hub-awards-admin.js");
+      if (!content.isConnected || mode !== "live") return;
+      stopLive = adminMod.mountAwardsLive(content, {
+        getSession,
+        onUnauthorized: () => {
+          onUnauthorized?.();
+          preview("Сеанс закончился. Переоткройте мини-апп в Telegram.");
+        }
+      });
+      return;
+    }
+    if (mode === "edit" && data.owner && data.stage !== "closed") {
+      content.innerHTML = notice("Открываем редактор…");
+      const adminMod = await import("./hub-awards-admin.js");
+      if (!content.isConnected || mode !== "edit") return;
+      adminMod.mountAwardsEditor(content, data, {
+        getSession,
+        onDirtyChange: flag => { editorDirty = flag; },
+        onSaved: fresh => { currentData = fresh; },
+        onUnauthorized: () => {
+          onUnauthorized?.();
+          preview(login ? "Сеанс закончился. Войдите через Telegram." : "Сеанс закончился. Переоткройте мини-апп в Telegram.", loginAction());
+        }
+      });
+      return;
+    }
+    if (data.stage === "closed") {
+      awardsRankings(content, data.groups);
+    } else if (data.stage === "open") {
+      if (data.groups) voting(data);
+      else preview(login ? "Войдите через Telegram, чтобы проголосовать." : (authError || "Откройте мини-апп из Telegram, чтобы проголосовать."), loginAction(), data.preview);
+    } else {
+      preview("Готовим список кандидатов.");
+    }
+  }
+
+  ownerSlot.addEventListener("click", async event => {
+    const btn = event.target.closest("[data-owner-mode]");
+    if (!btn) return;
+    const nextMode = btn.dataset.ownerMode;
+    if (nextMode === mode) return;
+    if (mode === "edit" && editorDirty) {
+      const ok = await dialog(
+        "Есть несохранённые правки",
+        "<p>Если переключить вкладку сейчас, несохранённые изменения в редакторе потеряются.</p>",
+        "Переключить"
+      );
+      if (!ok) return;
+    }
+    mode = nextMode;
+    void renderActiveMode();
+  });
 
   function voting(data) {
     let votes = data.votes || {};
@@ -222,6 +321,7 @@ export function mountAwards(root, { back, getSession, login, group, onLogin, onU
         const result = await api("awards", { session: getSession(), data: { changes } });
         if (!content.isConnected) return;
         votes = result.votes;
+        if (currentData) currentData = { ...currentData, votes };
         for (const input of inputs) {
           if (input.value === submitted.get(input.name)) setCustomControlValue(input, votes[input.name] || "", { dispatch: false });
           showDescription(input);
@@ -248,21 +348,18 @@ export function mountAwards(root, { back, getSession, login, group, onLogin, onU
     try {
       const data = await api("awards", { session: getSession() });
       if (!content.isConnected) return;
+      currentData = data;
       stage = data.stage;
       closesAt = data.closesAt || 0;
-      if (data.stage === "closed") {
-        const heading = root.querySelector(".awards-heading");
-        heading.querySelector("h1").textContent = "Итоги ХСМ'26";
-        heading.querySelector("p").innerHTML = awardTime;
-        awardsRankings(content, data.groups);
-      } else if (data.stage === "open") {
-        if (data.groups) voting(data);
-        else preview(login ? "Войдите через Telegram, чтобы проголосовать." : (authError || "Откройте мини-апп из Telegram, чтобы проголосовать."), loginAction());
+      await renderActiveMode();
+      if (data.stage === "open") {
         const delay = Math.min(2147483647, Math.max(1000, (data.closesAt - data.now) * 1000 + 150));
         closeTimer = setTimeout(load, delay);
-      } else preview("Готовим список кандидатов.");
+      }
     } catch (error) {
       if (!content.isConnected) return;
+      ownerSlot.hidden = true;
+      ownerSlot.innerHTML = "";
       if (error.status === 403) preview(error.message, link(group, "Открыть группу", true));
       else if (error.status === 401) {
         onUnauthorized?.();
@@ -275,14 +372,16 @@ export function mountAwards(root, { back, getSession, login, group, onLogin, onU
   void load();
 }
 
-export async function api(route, { id, query, data, session } = {}) {
+export async function api(route, { id, query, data, session, silent = false } = {}) {
   const url = new URL(API);
   url.search = new URLSearchParams({ route, ...(id ? { id } : {}), ...query });
   const headers = new Headers();
   if (session) headers.set("Authorization", `Bearer ${session}`);
   if (data) headers.set("Content-Type", "application/json");
-  activeRequests++;
-  updateLoader();
+  if (!silent) {
+    activeRequests++;
+    updateLoader();
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 12000);
   try {
@@ -299,8 +398,10 @@ export async function api(route, { id, query, data, session } = {}) {
     return result;
   } finally {
     clearTimeout(timer);
-    activeRequests--;
-    updateLoader();
+    if (!silent) {
+      activeRequests--;
+      updateLoader();
+    }
   }
 }
 

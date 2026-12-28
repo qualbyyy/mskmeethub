@@ -37,7 +37,7 @@ const accessPage = () => location.hash === "#access";
 const inboxPage = () => location.hash === "#inbox";
 const accountPage = () => location.hash === "#account" || accessPage() || inboxPage();
 const rulesPage = () => location.hash === "#rules";
-const awardsPage = () => location.hash === "#awards";
+const awardsPage = () => location.hash === "#awards" || location.hash === "#awards/edit";
 const session = () => {
   try {
     const persistent = localStorage.getItem(sessionKey);
@@ -480,6 +480,7 @@ function render() {
     getSession: session,
     login: "./#account",
     group,
+    initialMode: location.hash === "#awards/edit" ? "edit" : "",
     onLogin: () => setAwardsReturn(true),
     onUnauthorized: () => {
       clearSession();

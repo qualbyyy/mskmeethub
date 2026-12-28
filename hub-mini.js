@@ -9,7 +9,7 @@ const start = telegram?.initDataUnsafe?.start_param || new URLSearchParams(locat
 const hostPrompt = /^(yes|no)_([0-9a-f-]{36})_(\d+)$/.exec(start || "");
 const inviteLink = /^i([0-9a-f-]{36})$/.exec(start || "");
 const createDate = /^create_(\d{4}-\d{2}-\d{2})$/.exec(start || "");
-const fromLink = start === "awards" ? "awards" : start === "visit" ? "access" : (start === "create" || createDate) ? "form" : hostPrompt ? `event/${hostPrompt[2]}`
+const fromLink = start === "awards_live" ? "awards/live" : start === "awards_edit" ? "awards/edit" : start === "awards" ? "awards" : start === "visit" ? "access" : (start === "create" || createDate) ? "form" : hostPrompt ? `event/${hostPrompt[2]}`
   : inviteLink ? `invite/${inviteLink[1]}` : guid.test(start || "") ? `event/${start}` : "";
 const labels = {
   title: "Название", starts: "Начало", ends: "Окончание", place: "Место", description: "Описание",
@@ -295,7 +295,11 @@ function managePage() {
     ["Активные", entries.filter(item => ["open", "search", "reschedule", "started"].includes(item.status))],
     ["Завершённые", entries.filter(item => ["expired", "past", "cancelled"].includes(item.status))]
   ];
-  main.innerHTML = heading("Управление") + line() + sections.map(([label, items]) =>
+  const awardsManage = me?.roles?.owner ? `<section class="section"><div class="section-head"><h2>Премия ХСМ'26</h2></div><div class="detail-rows">
+    <a class="action-row" href="#awards/live"><span>Ход голосования (Live)</span><span class="chevron" aria-hidden="true"></span></a>
+    <a class="action-row" href="#awards/edit"><span>Редактор номинаций и кандидатов</span><span class="chevron" aria-hidden="true"></span></a>
+  </div></section>` : "";
+  main.innerHTML = heading("Управление") + line() + awardsManage + sections.map(([label, items]) =>
     `<section class="section"><div class="section-head"><h2>${label}</h2></div><div class="event-list">
     ${items.map(item => card(item, eventPath(item), item.threshold === "pending" ? notice("Можно рассмотреть статус сходки.") : "")).join("") || "<p class='muted'>Пока пусто.</p>"}
     </div></section>`).join("");
@@ -386,9 +390,11 @@ function view() {
   else if (section === "awards") {
     if (loading) main.innerHTML = heading("ХСМ'26");
     else mountAwards(main, {
-      back: "#events",
+      back: lastTab === "manage" ? "#manage" : "#events",
       getSession: () => session,
       group: catalog?.group || group,
+      mini: true,
+      initialMode: page()[1] || "",
       authError: telegram?.initData && !session ? (message || "Переоткройте мини-апп в Telegram, чтобы проголосовать.") : "",
       onUnauthorized: () => { session = null; }
     });
