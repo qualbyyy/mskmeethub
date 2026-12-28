@@ -28,7 +28,7 @@ export const button = (action, label, variant = "") =>
 export const notice = message => message ? `<p class="notice" role="status">${escape(message)}</p>` : "";
 export const formatDate = seconds => new Intl.DateTimeFormat("ru-RU", {
   dateStyle: "long", timeStyle: "short", timeZone: "Europe/Moscow"
-}).format(seconds * 1000) + " МСК";
+}).format(seconds * 1000);
 export const infoDate = event => event.dateLabel || (event.starts && event.status !== "reschedule" ? formatDate(event.starts) : "");
 export const counts = event => typeof event.going === "number" ? `Пойдут: ${event.going}${event.limit ? ` из ${event.limit}` : ""} · Возможно: ${event.maybe}` : "";
 export const title = event => event.title || "Без названия";
@@ -58,7 +58,7 @@ const timeLabel = new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2
 
 export function card(event, url, extra = "") {
   const date = event.starts && event.status !== "reschedule" ? new Date(event.starts * 1000) : null;
-  const schedule = date && !event.dateLabel ? `${timeLabel.format(date)} МСК` : "";
+  const schedule = date && !event.dateLabel ? timeLabel.format(date) : "";
   const context = [schedule, event.place].filter(Boolean);
   const full = event.status === "open" && event.limit && event.going >= event.limit;
   const count = typeof event.going === "number" && (event.going || event.maybe);
