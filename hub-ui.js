@@ -48,6 +48,233 @@ export const counts = event => typeof event.going === "number" ? `Пойдут: 
 export const title = event => event.title || "Без названия";
 export const random = () => crypto.randomUUID().replaceAll("-", "");
 
+const awardNominations = [
+  ["Участники", ["Завоз года", "Открытие года", "Камбэк года", "Дуэт года", "Организатор года", "Человек года", "Жир года", "Пидор года"]],
+  ["События", ["Сходка года", "Район года", "Провал года", "Событие года"]],
+  ["Локальный лор", ["Мем года", "Цитата года"]]
+];
+const awardTime = `<time datetime="2027-01-02T22:00:00+03:00">2 января в 22:00 МСК</time>`;
+
+export function awardsBanner(href, stage) {
+  const label = stage === "closed" ? "Итоги премии" : stage === "open" ? "Голосование открыто" : "Премия сообщества";
+  return `<a class="awards-banner" href="${escape(href)}">
+    <img src="./assets/spasskaya.svg" width="76" height="76" alt="">
+    <div><h2>ХСМ'26</h2><p>${label}</p></div>
+    <span class="chevron" aria-hidden="true"></span>
+  </a>`;
+}
+
+function awardMeetupDetails(name, summary = "Что было на сходке") {
+  const meetup = globalThis.MEETUP_DATA?.awardMeetups?.[name];
+  if (!meetup?.story) return "";
+  return `<details class="award-meetup-details">
+    <summary>${escape(summary)}</summary>
+    <p>${escape(meetup.story)}</p>
+  </details>`;
+}
+
+function awardsRankings(root, groups) {
+  const nominations = groups.flatMap(group => group.awards);
+  if (!nominations.length) return;
+  let index = 0;
+  const options = groups.flatMap(group => group.awards.map(item => ({
+    value: String(index++),
+    label: item.title,
+    group: group.group
+  })));
+  root.innerHTML = `<div class="awards-results-head"><div class="awards-nomination">
+    <span class="visually-hidden" id="awards-nomination-label">Номинация</span>
+    ${customSelect({ id: "awards-nomination", name: "nomination", value: "0", options, labelledBy: "awards-nomination-label" })}
+    </div><p class="awards-total" aria-live="polite"></p></div>
+    <div class="awards-rankings"></div>`;
+  const selector = root.querySelector('input[name="nomination"]');
+  const panel = root.querySelector(".awards-rankings");
+  const totalLabel = root.querySelector(".awards-total");
+  const plural = new Intl.PluralRules("ru-RU");
+  const percent = new Intl.NumberFormat("ru-RU", { style: "percent", maximumFractionDigits: 1 });
+  const draw = () => {
+    const { total, rankings } = nominations[Number(selector.value) || 0];
+    const best = rankings[0]?.count || 0;
+    const voices = { one: "голос", few: "голоса", many: "голосов", other: "голоса" };
+    totalLabel.textContent = total ? `${total} ${voices[plural.select(total)]}` : "Голосов пока нет";
+    panel.innerHTML = `<ol>${rankings.map(({ name, count, share, description }, position) => `<li class="award-result${best && count === best ? " award-winner" : ""}"
+        style="--award-delay:${Math.min(position, 9) * 55}ms; --award-share:${Math.max(0, Math.min(1, Number(share) || 0)) * 100}%">
+        <div class="award-result-label">${description ? `<button type="button" class="award-result-toggle" aria-expanded="false" aria-controls="award-description-${position}">${escape(name)} <span class="chevron" aria-hidden="true"></span></button>` : `<span>${escape(name)}</span>`}<strong>${percent.format(share)}</strong></div>
+        <div class="award-track" aria-hidden="true"><i></i></div>
+        ${description ? `<div id="award-description-${position}" class="award-result-description" aria-hidden="true"><div><p>${escape(description)}</p></div></div>` : ""}
+        ${description ? "" : awardMeetupDetails(name)}
+      </li>`).join("")}</ol>`;
+  };
+  panel.addEventListener("click", event => {
+    const toggle = event.target.closest(".award-result-toggle");
+    if (!toggle) return;
+    const expanded = toggle.getAttribute("aria-expanded") !== "true";
+    toggle.setAttribute("aria-expanded", String(expanded));
+    toggle.closest(".award-result").querySelector(".award-result-description").setAttribute("aria-hidden", String(!expanded));
+  });
+  selector.addEventListener("change", draw);
+  draw();
+}
+
+export function mountAwards(root, { back, getSession, login, group, onLogin, onUnauthorized, authError } = {}) {
+  root.innerHTML = `<section class="event-detail awards-screen">
+    ${backLink(back, "На главную")}
+    <div class="awards-heading">
+      <img src="./assets/spasskaya.svg" alt="" width="84" height="84">
+      <div><h1 tabindex="-1">ХСМ'26</h1><p>Премия Хаба сходок Москвы</p></div>
+    </div>
+    <div class="awards-content" aria-busy="true">${notice("Загружаем премию…")}</div>
+  </section>`;
+  const content = root.querySelector(".awards-content");
+  const loginAction = () => login ? `<a class="btn primary" href="${escape(login)}" data-awards-login>Войти через Telegram</a>` : "";
+  let closeTimer;
+  let closesAt = 0;
+  let stage = "";
+
+  content.addEventListener("click", event => {
+    if (event.target.closest("[data-awards-login]")) onLogin?.();
+  });
+
+  const onVisible = () => {
+    if (!content.isConnected) {
+      document.removeEventListener("visibilitychange", onVisible);
+      clearTimeout(closeTimer);
+      return;
+    }
+    if (!document.hidden && stage === "open" && closesAt && Date.now() / 1000 >= closesAt) {
+      void load();
+    }
+  };
+  document.addEventListener("visibilitychange", onVisible);
+
+  function preview(message, action = "") {
+    content.innerHTML = `<p class="award-time">Итоги ${awardTime}</p>${notice(message)}${action ? `<div class="actions">${action}</div>` : ""}
+      <div class="rules-list">${awardNominations.map(([category, titles]) => `<section class="rules-block">
+      <h2>${category}</h2><ul>${titles.map(title => `<li>${title}</li>`).join("")}</ul></section>`).join("")}</div>`;
+  }
+
+  function voting(data) {
+    let votes = data.votes || {};
+    let fieldSeq = 0;
+    content.innerHTML = `<p class="award-time">Итоги ${awardTime}</p>
+      <p>Можно выбрать по одному кандидату в каждой номинации и изменить выбор до закрытия.</p>
+      <form class="award-vote"><div class="rules-list">
+      ${data.groups.map(group => {
+        const wide = group.awards.some(item => item.candidates.some(c => c.length > 36) || Object.values(item.descriptions || {}).some(d => d.length > 140));
+        return `<section class="rules-block"><h2>${escape(group.group)}</h2>
+        <div class="award-fields${wide ? " is-wide" : ""}">${group.awards.filter(item => item.candidates.length).map(item => {
+          const descriptions = item.descriptions || {};
+          const guide = item.candidates.filter(name => !Object.hasOwn(descriptions, name)).map(name => awardMeetupDetails(name, name)).join("");
+          const fieldId = `award-field-${fieldSeq++}`;
+          return `<div class="award-field">
+            <div class="awards-select">
+              <label class="awards-select-label" for="${fieldId}">${escape(item.title)}</label>
+              ${customSelect({
+                id: fieldId,
+                name: item.title,
+                value: votes[item.title] || "",
+                placeholder: "Пропустить",
+                options: [
+                  { value: "", label: "Пропустить" },
+                  ...item.candidates.map(candidate => ({ value: candidate, label: candidate }))
+                ]
+              })}
+            </div>
+            <p class="award-candidate-description" aria-live="polite" hidden></p>
+            ${guide ? `<details class="award-meetup-details award-meetup-guide"><summary>Что было на сходках</summary>${guide}</details>` : ""}
+          </div>`;
+        }).join("")}</div></section>`;
+      }).join("")}</div>
+      <div class="award-save"><button class="btn primary" type="submit">Сохранить голоса</button><p role="status"></p></div></form>`;
+    const form = content.querySelector("form");
+    const save = form.querySelector('button[type="submit"]');
+    const message = form.querySelector('[role="status"]');
+    const nominations = new Map(data.groups.flatMap(group => group.awards.map(item => [item.title, item])));
+    const inputs = [...form.querySelectorAll('[data-custom-control="select"] input[type="hidden"]')];
+    function showDescription(input) {
+      const descriptions = nominations.get(input.name)?.descriptions || {};
+      const description = Object.hasOwn(descriptions, input.value) ? descriptions[input.value] : "";
+      const output = input.closest(".award-field").querySelector(".award-candidate-description");
+      output.textContent = description;
+      output.hidden = !description;
+    }
+    for (const input of inputs) {
+      showDescription(input);
+      input.addEventListener("change", () => {
+        showDescription(input);
+        const hasChanges = inputs.some(el => (votes[el.name] || "") !== el.value);
+        message.textContent = hasChanges ? "Есть несохранённые изменения." : "";
+      });
+    }
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (save.disabled) return;
+      const submitted = new FormData(form);
+      const changes = Object.fromEntries([...submitted].filter(([title, candidate]) => (votes[title] || "") !== candidate)
+        .map(([title, candidate]) => [title, candidate || null]));
+      if (!Object.keys(changes).length) {
+        message.textContent = Object.keys(votes).length ? "Нет новых изменений." : "Выберите хотя бы одного кандидата.";
+        return;
+      }
+      save.disabled = true;
+      message.textContent = "Сохраняем…";
+      try {
+        const result = await api("awards", { session: getSession(), data: { changes } });
+        if (!content.isConnected) return;
+        votes = result.votes;
+        for (const input of inputs) {
+          if (input.value === submitted.get(input.name)) setCustomControlValue(input, votes[input.name] || "", { dispatch: false });
+          showDescription(input);
+        }
+        const unsaved = inputs.some(el => (votes[el.name] || "") !== el.value);
+        message.textContent = unsaved ? "Часть голосов сохранена. Нажмите ещё раз, чтобы сохранить новые изменения." : "Голоса сохранены.";
+      } catch (error) {
+        if (!content.isConnected) return;
+        if (error.status === 409) void load();
+        else if (error.status === 403) preview(error.message, link(group, "Открыть группу", true));
+        else if (error.status === 401) {
+          onUnauthorized?.();
+          preview(login ? "Сеанс закончился. Войдите через Telegram, чтобы сохранить голоса." : "Сеанс закончился. Переоткройте мини-апп в Telegram.", loginAction());
+        } else message.textContent = error.message;
+      } finally {
+        save.disabled = false;
+      }
+    });
+  }
+
+  async function load() {
+    if (!content.isConnected) return;
+    clearTimeout(closeTimer);
+    try {
+      const data = await api("awards", { session: getSession() });
+      if (!content.isConnected) return;
+      stage = data.stage;
+      closesAt = data.closesAt || 0;
+      if (data.stage === "closed") {
+        const heading = root.querySelector(".awards-heading");
+        heading.querySelector("h1").textContent = "Итоги ХСМ'26";
+        heading.querySelector("p").innerHTML = awardTime;
+        awardsRankings(content, data.groups);
+      } else if (data.stage === "open") {
+        if (data.groups) voting(data);
+        else preview(login ? "Войдите через Telegram, чтобы проголосовать." : (authError || "Откройте мини-апп из Telegram, чтобы проголосовать."), loginAction());
+        const delay = Math.min(2147483647, Math.max(1000, (data.closesAt - data.now) * 1000 + 150));
+        closeTimer = setTimeout(load, delay);
+      } else preview("Готовим список кандидатов.");
+    } catch (error) {
+      if (!content.isConnected) return;
+      if (error.status === 403) preview(error.message, link(group, "Открыть группу", true));
+      else if (error.status === 401) {
+        onUnauthorized?.();
+        preview(login ? "Войдите через Telegram, чтобы проголосовать." : "Сеанс закончился. Переоткройте мини-апп в Telegram.", loginAction());
+      } else preview(error.message);
+    } finally {
+      content.removeAttribute("aria-busy");
+    }
+  }
+  void load();
+}
+
 export async function api(route, { id, query, data, session } = {}) {
   const url = new URL(API);
   url.search = new URLSearchParams({ route, ...(id ? { id } : {}), ...query });
@@ -273,7 +500,7 @@ export function openBugReport({ session, source = "site" } = {}) {
 
 function bugReportPage(source) {
   const screen = location.hash.slice(1).split("/")[0];
-  const screens = ["settings", "events", "mine", "manage", "form", "profile", "event", "invite", "account", "rules", "access", "inbox"];
+  const screens = ["settings", "events", "mine", "manage", "form", "profile", "event", "invite", "account", "rules", "access", "inbox", "awards"];
   return `${source}:${screens.includes(screen) ? screen : new URLSearchParams(location.search).has("event") ? "event" : "home"}`;
 }
 
@@ -488,10 +715,14 @@ function controlDisplay(wrap, value) {
   return { text: value || placeholder, isPlaceholder: !value };
 }
 
-export function customSelect({ id = "", name, value = "", options = [], placeholder = "Выбрать", required = false, disabled = false } = {}) {
+export function customSelect({ id = "", name, value = "", options = [], placeholder = "Выбрать", required = false, disabled = false, labelledBy = "" } = {}) {
   const normalized = options.map(opt => Array.isArray(opt)
     ? { value: String(opt[0] ?? ""), label: String(opt[1] ?? "") }
-    : { value: String(opt?.value ?? ""), label: String(opt?.label ?? "") });
+    : {
+      value: String(opt?.value ?? ""),
+      label: String(opt?.label ?? ""),
+      ...(opt?.group ? { group: String(opt.group) } : {})
+    });
   const initial = String(value ?? "");
   const match = normalized.find(opt => opt.value === initial);
   const effectiveValue = match ? match.value : (normalized[0]?.value ?? "");
@@ -499,7 +730,7 @@ export function customSelect({ id = "", name, value = "", options = [], placehol
   const isPlaceholder = effectiveValue === "" && normalized.some(opt => opt.value !== "");
   return `<div class="cc-control cc-select" data-custom-control="select" data-placeholder="${escape(placeholder)}" data-options="${escape(JSON.stringify(normalized))}"${required ? ' data-required="true"' : ""}>
     <input type="hidden" name="${escape(name)}" value="${escape(effectiveValue)}"${required ? " required" : ""}${disabled ? " disabled" : ""}>
-    <button type="button" class="cc-trigger"${id ? ` id="${escape(id)}"` : ""} role="combobox" aria-haspopup="listbox" aria-expanded="false"${disabled ? " disabled" : ""}>
+    <button type="button" class="cc-trigger"${id ? ` id="${escape(id)}"` : ""}${labelledBy ? ` aria-labelledby="${escape(labelledBy)}"` : ""} role="combobox" aria-haspopup="listbox" aria-expanded="false"${disabled ? " disabled" : ""}>
       <span class="cc-value${isPlaceholder ? " is-placeholder" : ""}">${escape(display)}</span>
       <span class="cc-icon cc-chevron" aria-hidden="true">${SVG_CHEVRON}</span>
     </button>
@@ -640,8 +871,30 @@ function positionPopover(trigger, pop, { matchWidth = false } = {}) {
   const vh = window.innerHeight;
   const rect = trigger.getBoundingClientRect();
   if (matchWidth) {
-    const w = Math.min(Math.max(rect.width, 196), vw - margin * 2);
+    const w = Math.min(Math.max(rect.width, 240), vw - margin * 2);
     pop.style.width = `${Math.round(w)}px`;
+  }
+  const spaceBelow = Math.max(0, vh - rect.bottom - margin - gap);
+  const spaceAbove = Math.max(0, rect.top - margin - gap);
+  if (matchWidth) {
+    pop.style.maxHeight = `${Math.max(160, vh - margin * 2)}px`;
+    const naturalH = pop.getBoundingClientRect().height;
+    const placeBelow = spaceBelow >= Math.min(naturalH, 320) || spaceBelow >= spaceAbove;
+    const available = placeBelow ? spaceBelow : spaceAbove;
+    const capped = Math.max(140, Math.min(360, available));
+    pop.style.maxHeight = `${Math.round(capped)}px`;
+    const popRect = pop.getBoundingClientRect();
+    const popW = Math.min(popRect.width, vw - margin * 2);
+    const popH = Math.min(popRect.height, capped);
+    let left = rect.left;
+    if (left + popW > vw - margin) left = rect.right - popW;
+    left = Math.max(margin, Math.min(left, vw - popW - margin));
+    const top = placeBelow
+      ? Math.min(rect.bottom + gap, vh - popH - margin)
+      : Math.max(margin, rect.top - popH - gap);
+    pop.style.left = `${Math.round(left)}px`;
+    pop.style.top = `${Math.round(top)}px`;
+    return;
   }
   pop.style.maxHeight = `${Math.max(180, vh - margin * 2)}px`;
   const popRect = pop.getBoundingClientRect();
@@ -650,8 +903,6 @@ function positionPopover(trigger, pop, { matchWidth = false } = {}) {
   let left = rect.left;
   if (left + popW > vw - margin) left = rect.right - popW;
   left = Math.max(margin, Math.min(left, vw - popW - margin));
-  const spaceBelow = vh - rect.bottom - margin - gap;
-  const spaceAbove = rect.top - margin - gap;
   let top;
   if (spaceBelow >= popH || spaceBelow >= spaceAbove) {
     top = rect.bottom + gap;
@@ -690,9 +941,13 @@ function resolveInitialMonth(wrap, input, today) {
 function renderSelectPopover(state) {
   const { pop, options, input } = state;
   const current = input.value;
+  let lastGroup = "";
   pop.innerHTML = `<div class="cc-listbox" role="listbox">${options.map((opt, idx) => {
     const selected = opt.value === current;
-    return `<button type="button" role="option" class="cc-option${idx === state.activeIndex ? " is-active" : ""}" data-cc-index="${idx}" aria-selected="${selected}" tabindex="-1">
+    const heading = opt.group && opt.group !== lastGroup
+      ? `<div class="cc-group-label" role="presentation">${escape(lastGroup = opt.group)}</div>`
+      : "";
+    return `${heading}<button type="button" role="option" class="cc-option${idx === state.activeIndex ? " is-active" : ""}" data-cc-index="${idx}" aria-selected="${selected}" tabindex="-1">
       <span>${escape(opt.label)}</span>${selected ? `<span class="cc-check" aria-hidden="true">${SVG_CHECK}</span>` : ""}
     </button>`;
   }).join("")}</div>`;
@@ -964,7 +1219,8 @@ function handlePopoverClick(event) {
 function bindCustomControlEvents() {
   document.addEventListener("pointerdown", event => {
     if (!activePopover) return;
-    if (activePopover.pop.contains(event.target) || activePopover.trigger.contains(event.target)) return;
+    const label = event.target.closest?.("label");
+    if (activePopover.pop.contains(event.target) || activePopover.trigger.contains(event.target) || label?.control === activePopover.trigger) return;
     const hostDialog = activePopover.pop.closest("dialog");
     if (hostDialog) {
       dismissedPopoverDialog = hostDialog;

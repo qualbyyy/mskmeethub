@@ -1,4 +1,4 @@
-import { accessForm, accessIntro, accessTitle, api, backLink, bindAccessForm, bindBugReport, button, card, counts, customDateTimeInput, customSelect, detailInfo, dialog, escape, formatDate, inboxList, legacyEvents, link, main, notice, rsvp, statuses, title, updateInboxIcon, validateCustomControls } from "./hub-ui.js";
+import { accessForm, accessIntro, accessTitle, api, awardsBanner, backLink, bindAccessForm, bindBugReport, button, card, counts, customDateTimeInput, customSelect, detailInfo, dialog, escape, formatDate, inboxList, legacyEvents, link, main, mountAwards, notice, rsvp, statuses, title, updateInboxIcon, validateCustomControls } from "./hub-ui.js";
 
 const telegram = window.Telegram?.WebApp;
 const group = "https://t.me/mskmeethub";
@@ -9,7 +9,7 @@ const start = telegram?.initDataUnsafe?.start_param || new URLSearchParams(locat
 const hostPrompt = /^(yes|no)_([0-9a-f-]{36})_(\d+)$/.exec(start || "");
 const inviteLink = /^i([0-9a-f-]{36})$/.exec(start || "");
 const createDate = /^create_(\d{4}-\d{2}-\d{2})$/.exec(start || "");
-const fromLink = start === "visit" ? "access" : (start === "create" || createDate) ? "form" : hostPrompt ? `event/${hostPrompt[2]}`
+const fromLink = start === "awards" ? "awards" : start === "visit" ? "access" : (start === "create" || createDate) ? "form" : hostPrompt ? `event/${hostPrompt[2]}`
   : inviteLink ? `invite/${inviteLink[1]}` : guid.test(start || "") ? `event/${start}` : "";
 const labels = {
   title: "Название", starts: "Начало", ends: "Окончание", place: "Место", description: "Описание",
@@ -79,7 +79,7 @@ function parseLocal(value) {
 function updateNav(section) {
   if (["events", "mine", "settings", "manage"].includes(section)) lastTab = section;
   const key = ["form", "profile"].includes(section) ? (lastTab === "manage" ? "manage" : "mine")
-    : ["event", "invite", "access", "inbox"].includes(section) ? lastTab : section;
+    : ["event", "invite", "access", "inbox", "awards"].includes(section) ? lastTab : section;
   for (const item of navigation.querySelectorAll("a")) {
     if (item.hash === `#${key}`) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
@@ -104,7 +104,7 @@ function eventsPage() {
   const events = [...(catalog?.events || []), ...legacy].filter(item => !isFinal(item)).sort((a, b) =>
     (a.status === "reschedule" ? Infinity : a.starts || Infinity) - (b.status === "reschedule" ? Infinity : b.starts || Infinity));
   main.innerHTML = heading("События", hasMember() ? '<a class="btn primary" href="#form">Предложить встречу</a>' : "") +
-    line() + memberNotice() + `<div class="event-list">
+    awardsBanner("#awards", catalog?.awardsStage) + line() + memberNotice() + `<div class="event-list">
     ${events.map(item => card(item, item.href || eventPath(item))).join("")}
     ${events.length || loading ? "" : "<p class='muted'>Анонсов новых встреч пока нет.</p>"}
     <div class="actions">${button("open-site", "Афиша встреч и сходок")}</div></div>`;
@@ -383,6 +383,16 @@ function view() {
   else if (section === "mine") minePage();
   else if (section === "settings") settingsPage();
   else if (section === "access") accessPage();
+  else if (section === "awards") {
+    if (loading) main.innerHTML = heading("ХСМ'26");
+    else mountAwards(main, {
+      back: "#events",
+      getSession: () => session,
+      group: catalog?.group || group,
+      authError: telegram?.initData && !session ? (message || "Переоткройте мини-апп в Telegram, чтобы проголосовать.") : "",
+      onUnauthorized: () => { session = null; }
+    });
+  }
   else if (section === "inbox") main.innerHTML = heading("Уведомления") + (loading ? "" : line()) +
     (telegram?.initData ? inboxList(notifications, { mini: true }) : notice("Откройте мини-апп из Telegram, чтобы увидеть уведомления."));
   else if (section === "manage" && me?.roles?.mod) managePage();
@@ -412,6 +422,7 @@ async function load(reset = false) {
         if (run === generation) message = error.message;
       }
     }
+    if (section === "awards") return;
     const results = await Promise.allSettled([
       api("calendar", { id: section === "event" && !session ? id : undefined }),
       session ? apiGet("me") : null,

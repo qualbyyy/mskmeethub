@@ -1,8 +1,9 @@
-import { accessForm, accessIntro, accessTitle, api, backLink, bindAccessForm, bindBugReport, button, card, customDateTimeInput, customSelect, escape, formatDate, gmdPostLink, inboxList, infoDate, kinds, legacyEvents, link, main, notice, random, rsvp, statuses, title, updateInboxIcon, validateCustomControls } from "./hub-ui.js";
+import { accessForm, accessIntro, accessTitle, api, awardsBanner, backLink, bindAccessForm, bindBugReport, button, card, customDateTimeInput, customSelect, escape, formatDate, gmdPostLink, inboxList, infoDate, kinds, legacyEvents, link, main, mountAwards, notice, random, rsvp, statuses, title, updateInboxIcon, validateCustomControls } from "./hub-ui.js";
 
 const sessionKey = "hub.web.session";
 const attemptKey = "hub.web.login";
 const profileKey = "hub.web.me";
+const awardsReturnKey = "hub.web.awardsReturn";
 const group = "https://t.me/mskmeethub";
 const legacy = legacyEvents(MEETUP_DATA);
 
@@ -36,9 +37,14 @@ const accessPage = () => location.hash === "#access";
 const inboxPage = () => location.hash === "#inbox";
 const accountPage = () => location.hash === "#account" || accessPage() || inboxPage();
 const rulesPage = () => location.hash === "#rules";
+const awardsPage = () => location.hash === "#awards";
 const session = () => {
-  try { return localStorage.getItem(sessionKey) || sessionStorage.getItem(sessionKey); }
-  catch { return sessionStorage.getItem(sessionKey); }
+  try {
+    const persistent = localStorage.getItem(sessionKey);
+    if (persistent) return persistent;
+  } catch { /* Storage is unavailable in an embedded browser. */ }
+  try { return sessionStorage.getItem(sessionKey); }
+  catch { return null; }
 };
 const saveSession = value => {
   try { localStorage.setItem(sessionKey, value); } catch { /* fallback */ }
@@ -59,6 +65,16 @@ const saveProfile = profile => {
 const attempt = () => {
   try { return JSON.parse(sessionStorage.getItem(attemptKey)); }
   catch { return null; }
+};
+const wantsAwardsReturn = () => {
+  try { return sessionStorage.getItem(awardsReturnKey) === "1"; }
+  catch { return false; }
+};
+const setAwardsReturn = value => {
+  try {
+    if (value) sessionStorage.setItem(awardsReturnKey, "1");
+    else sessionStorage.removeItem(awardsReturnKey);
+  } catch { /* fallback */ }
 };
 const eventId = () => new URLSearchParams(location.search).get("event");
 const eventURL = event => event.href || `./?event=${encodeURIComponent(event.id)}`;
@@ -173,6 +189,7 @@ function renderCalendar() {
         <div class="actions">${link(eventURL(featured), "Подробнее")}</div>
       </div>
     </section>
+    ${awardsBanner("./#awards", catalog?.awardsStage)}
     <section class="section calendar" id="calendar" aria-labelledby="calendar-title">
       <h2 id="calendar-title">Календарь</h2>
       <div class="filter-bar">
@@ -380,9 +397,11 @@ function renderAccount() {
       ? `<p class="muted">Загружаем кабинет…</p>`
       : `<div class="actions">${button("retry", "Обновить")}${button("logout", "Выйти", "secondary")}</div>`;
   } else {
-    content = `<div class="account-guest stack"><p>${inbox ? "Войдите через Telegram, чтобы увидеть уведомления о своих встречах и заявках." : visiting ? "Войдите через Telegram, чтобы привязать заявку к вашему аккаунту." : proposeIntent
-      ? "Чтобы предложить свою встречу, войдите через Telegram. После подтверждения откроется форма заявки."
-      : "Привяжите Telegram, чтобы увидеть свои записи, заявки и предлагать новые встречи."}</p>
+    content = `<div class="account-guest stack"><p>${inbox ? "Войдите через Telegram, чтобы увидеть уведомления о своих встречах и заявках." : visiting ? "Войдите через Telegram, чтобы привязать заявку к вашему аккаунту." : wantsAwardsReturn()
+      ? "Войдите через Telegram, чтобы проголосовать в премии ХСМ'26. После подтверждения откроется бюллетень."
+      : proposeIntent
+        ? "Чтобы предложить свою встречу, войдите через Telegram. После подтверждения откроется форма заявки."
+        : "Привяжите Telegram, чтобы увидеть свои записи, заявки и предлагать новые встречи."}</p>
       <div class="actions">${button("begin", "Войти через Telegram", true)}</div></div>`;
   }
   main.innerHTML = `<section class="section narrow${visiting ? " access-page" : ""}"><div class="section-head"><h1>${visiting ? accessTitle : inbox ? "Уведомления" : "Личный кабинет"}</h1></div>
@@ -433,7 +452,7 @@ function renderHeader() {
   for (const item of document.querySelectorAll(".header nav a")) {
     if (item.hash === "#inbox") continue;
     const isAccount = item.hash === "#account";
-    if (!rulesPage() && !accessPage() && !inboxPage() && (isAccount ? accountPage() : !accountPage())) item.setAttribute("aria-current", "page");
+    if (!rulesPage() && !awardsPage() && !accessPage() && !inboxPage() && (isAccount ? accountPage() : !accountPage())) item.setAttribute("aria-current", "page");
     else item.removeAttribute("aria-current");
     if (isAccount) {
       if (me) {
@@ -452,10 +471,22 @@ function renderHeader() {
 
 function render() {
   renderHeader();
-  const nextView = rulesPage() ? "rules" : accountPage() ? location.hash : eventId() ? "detail" : "calendar";
+  const nextView = rulesPage() ? "rules" : awardsPage() ? "awards" : accountPage() ? location.hash : eventId() ? "detail" : "calendar";
   const animate = lastView !== "" && lastView !== nextView;
   lastView = nextView;
   if (nextView === "rules") renderRules();
+  else if (nextView === "awards") mountAwards(main, {
+    back: "./",
+    getSession: session,
+    login: "./#account",
+    group,
+    onLogin: () => setAwardsReturn(true),
+    onUnauthorized: () => {
+      clearSession();
+      saveProfile(null);
+      renderHeader();
+    }
+  });
   else if (accountPage()) renderAccount();
   else if (nextView === "detail") renderDetail();
   else renderCalendar();
@@ -484,6 +515,11 @@ async function poll() {
     if (result.session) {
       saveSession(result.session);
       sessionStorage.removeItem(attemptKey);
+      if (wantsAwardsReturn()) {
+        setAwardsReturn(false);
+        location.hash = "#awards";
+        return;
+      }
       if (accountPage()) await load();
     }
   } catch (error) {
@@ -501,6 +537,7 @@ async function poll() {
 }
 
 async function load(quiet = false) {
+  if (quiet && awardsPage()) return;
   const run = ++generation;
   const account = accountPage();
   const visiting = accessPage();
@@ -511,7 +548,7 @@ async function load(quiet = false) {
     render();
   }
   const localEvent = eventId() && legacy.find(item => item.id === eventId());
-  if (rules || (localEvent && !account)) {
+  if (rules || awardsPage() || (localEvent && !account)) {
     if (session() && !me) {
       api("me", { session: session() }).then(profile => {
         if (run !== generation) return;
@@ -544,7 +581,7 @@ async function load(quiet = false) {
       access = visitStatus;
       notifications = mailbox?.items;
     } else {
-      const unchanged = quiet && JSON.stringify(catalog?.events) === JSON.stringify(result.events);
+      const unchanged = quiet && catalog?.awardsStage === result.awardsStage && JSON.stringify(catalog?.events) === JSON.stringify(result.events);
       catalog = result;
       if (session()) {
         api("me", { session: session() }).then(profile => {
@@ -667,6 +704,7 @@ main.addEventListener("click", async event => {
       void poll();
     } else if (action === "abort") {
       sessionStorage.removeItem(attemptKey);
+      setAwardsReturn(false);
       clearTimeout(pollTimer);
       message = "";
     } else if (action === "logout") {
@@ -815,9 +853,11 @@ function changeRoute() {
   if (location.hash !== "#account") {
     proposeIntent = false;
     proposeDate = "";
+    if (!awardsPage()) setAwardsReturn(false);
   }
-  if (rulesPage() || accountPage() || !location.hash) window.scrollTo(0, 0);
+  if (rulesPage() || awardsPage() || accountPage() || !location.hash) window.scrollTo(0, 0);
   void load();
+  if (awardsPage()) main.querySelector("h1")?.focus({ preventScroll: true });
 }
 
 window.addEventListener("hashchange", changeRoute);
