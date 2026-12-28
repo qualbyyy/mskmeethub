@@ -1,4 +1,4 @@
-import { accessForm, accessIntro, accessTitle, api, backLink, bindAccessForm, bindBugReport, button, card, counts, detailInfo, dialog, escape, formatDate, inboxList, legacyEvents, link, main, notice, rsvp, statuses, title, updateInboxIcon } from "./hub-ui.js";
+import { accessForm, accessIntro, accessTitle, api, backLink, bindAccessForm, bindBugReport, button, card, counts, customDateTimeInput, customSelect, detailInfo, dialog, escape, formatDate, inboxList, legacyEvents, link, main, notice, rsvp, statuses, title, updateInboxIcon, validateCustomControls } from "./hub-ui.js";
 
 const telegram = window.Telegram?.WebApp;
 const group = "https://t.me/mskmeethub";
@@ -311,9 +311,11 @@ function field(key, kind = "text", options = "") {
   const value = preview?.data[key] ?? formRecovery?.data[key] ?? (event?.edit?.data || event || {})[key] ?? defaultStarts;
   const id = `field-${key}`;
   const ph = fieldPlaceholders[key] ? ` placeholder="${escape(fieldPlaceholders[key])}"` : "";
-  const content = kind === "textarea"
-    ? `<textarea id="${id}" name="${key}" ${options}${ph}>${escape(value)}</textarea>`
-    : `<input id="${id}" name="${key}" type="${kind}" value="${escape(kind === "datetime-local" ? formatLocal(value) : value)}" ${options}${ph}>`;
+  const content = kind === "datetime"
+    ? customDateTimeInput({ id, name: key, value: formatLocal(value), ...(typeof options === "object" && options ? options : {}) })
+    : kind === "textarea"
+      ? `<textarea id="${id}" name="${key}" ${options}${ph}>${escape(value)}</textarea>`
+      : `<input id="${id}" name="${key}" type="${kind}" value="${escape(value)}" ${options}${ph}>`;
   return `<div class="field"><div class="field-head"><label for="${id}">${labels[key]}</label>${helpButton(key)}</div>${content}</div>`;
 }
 
@@ -345,15 +347,22 @@ function formPage() {
   }
   const share = formRecovery?.showHost ?? event?.showHost ?? false;
   const chosenKind = formRecovery?.kind ?? event?.kind ?? "meet";
-  main.innerHTML = heading(label) + line() + `<form id="event-form" class="card stack">
+  main.innerHTML = heading(label) + line() + `<form id="event-form" class="card stack" novalidate>
     <p class="muted">${isOwner
       ? "Режим владельца: публикация и правки сразу, без правила 48 часов и проверки."
       : editing ? "Правки проверит админ. Для новой даты нужно минимум 48 часов и согласие хоста."
         : "Подайте заявку минимум за 48 часов. Как хост, вы отвечаете за проведение; если планы изменятся, предупредите за сутки."}</p>
-    ${isOwner ? `<label class="field"><span>Тип события</span><select name="kind"><option value="meet"${chosenKind === "meet" ? " selected" : ""}>Встреча</option><option value="official"${chosenKind === "official" ? " selected" : ""}>Официальная сходка</option></select></label>` : ""}
+    ${isOwner ? `<label class="field"><span>Тип события</span>${customSelect({
+      name: "kind",
+      value: chosenKind,
+      options: [
+        { value: "meet", label: "Встреча" },
+        { value: "official", label: "Официальная сходка" }
+      ]
+    })}</label>` : ""}
     ${field("title", "text", "maxlength='100'")}
     <p class="compact muted">Время московское.</p>
-    <div class="form-row dates">${field("starts", "datetime-local", "min='2026-01-01T00:00' max='2099-12-31T23:59'")}${field("ends", "datetime-local", "min='2026-01-01T00:00' max='2099-12-31T23:59'")}</div>
+    <div class="form-row dates">${field("starts", "datetime", { min: "2026-01-01T00:00", max: "2099-12-31T23:59", required: true })}${field("ends", "datetime", { min: "2026-01-01T00:00", max: "2099-12-31T23:59", anchorInput: "starts" })}</div>
     ${field("place", "text", "maxlength='180'")}
     ${field("description", "textarea", "maxlength='800'")}
     <div class="form-row">${field("age", "text", "maxlength='70'")}${field("cost", "text", "maxlength='100'")}</div>
@@ -481,9 +490,16 @@ main.addEventListener("submit", post => {
   if (post.target.id !== "event-form") return;
   post.preventDefault();
   const draft = readForm();
+  const customCheck = validateCustomControls(post.target, { focus: false });
+  let invalidCustom = false;
   if (!["title", "starts", "place", "description"].every(key => draft.data[key])) {
     formRecovery = draft;
     message = "Укажите название, дату, место и описание.";
+    invalidCustom = !draft.data.starts || !customCheck.valid;
+  } else if (!customCheck.valid) {
+    formRecovery = draft;
+    message = customCheck.message;
+    invalidCustom = true;
   } else if (draft.data.ends && draft.data.ends <= draft.data.starts) {
     formRecovery = draft;
     message = "Время окончания должно быть позже начала.";
@@ -496,7 +512,11 @@ main.addEventListener("submit", post => {
     formRecovery = draft;
   }
   view();
-  window.scrollTo(0, 0);
+  if (invalidCustom) {
+    validateCustomControls(main.querySelector("#event-form"));
+  } else {
+    window.scrollTo(0, 0);
+  }
 });
 
 function doAction(action, extra = {}, item = event) {
@@ -566,10 +586,18 @@ async function handleAction(action) {
     return;
   }
   if (name === "owner-publish" || name === "owner-save") {
+    const formEl = document.querySelector("#event-form");
+    const customCheck = preview ? { valid: true, message: "" } : validateCustomControls(formEl, { focus: false });
     const draft = preview || readForm();
     formRecovery = draft;
     if (!["title", "starts", "place", "description"].every(k => draft.data[k])) {
       throw new Error("Укажите название, дату, место и описание.");
+    }
+    if (!customCheck.valid) {
+      throw new Error(customCheck.message);
+    }
+    if (draft.data.ends && draft.data.ends <= draft.data.starts) {
+      throw new Error("Время окончания должно быть позже начала.");
     }
     const saved = await doAction(name === "owner-publish" ? "ownerPublish" : "ownerEdit", draft, name === "owner-save" ? event : null);
     event = saved;
@@ -614,7 +642,15 @@ async function handleAction(action) {
     const kind = { helper: "соорганизатора", host: "нового хоста", official: "ответственного за сходку" }[option];
     const profile = await dialog(`Выбрать ${kind}`,
       `<p>Попросите участника открыть бота и передать код из настроек.</p>
-      ${event.helpers?.length ? `<label class="field"><span>Принятые соорганизаторы</span><select name="helper"><option value="">Выбрать</option>${event.helpers.map(helper => `<option value="${escape(helper.id)}">${escape(helper.name || helper.id)}</option>`).join("")}</select></label>` : ""}
+      ${event.helpers?.length ? `<label class="field"><span>Принятые соорганизаторы</span>${customSelect({
+        name: "helper",
+        value: "",
+        placeholder: "Выбрать",
+        options: [
+          { value: "", label: "Выбрать" },
+          ...event.helpers.map(helper => ({ value: helper.id, label: helper.name || helper.id }))
+        ]
+      })}</label>` : ""}
       <label class="field"><span>Код из настроек</span><input name="code" inputmode="numeric" maxlength="16"></label>`, "Найти");
     if (!profile) return;
     const user = await apiGet("lookup", event.id, { code: profile.code.trim() || profile.helper || "" });
@@ -705,6 +741,8 @@ main.addEventListener("click", async click => {
       if (["people", "people-next"].includes(control.dataset.action)) {
         (main.querySelector(`[data-action="${control.dataset.action}"]`) ||
           main.querySelector('[data-action="people"]'))?.focus({ preventScroll: true });
+      } else if (message && ["owner-publish", "owner-save"].includes(control.dataset.action)) {
+        validateCustomControls(main.querySelector("#event-form"));
       }
     }
   }

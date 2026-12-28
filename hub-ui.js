@@ -16,7 +16,7 @@ export const statuses = {
   rejected: "Отклонена", expired: "Дата прошла", planned: "Детали уточняются"
 };
 export const kinds = { meet: "Встреча", official: "Сходка" };
-export const rsvp = { going: "Вы записаны", maybe: "Возможно, пойдёте", queue: "Вы в очереди" };
+export const rsvp = { going: "Вы записаны", maybe: "Возможно пойдёте", queue: "Вы в очереди" };
 export const backLink = (href, label) => `<a class="back" href="${escape(href)}">${escape(label)}</a>`;
 export const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -155,6 +155,15 @@ function bindDialogDismiss(node, closeValue) {
     return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
   };
   node.addEventListener("pointerdown", event => {
+    if (dismissedPopoverDialog === node) {
+      dismissedPopoverDialog = null;
+      startedOutside = false;
+      return;
+    }
+    if (activePopover && node.contains(activePopover.pop)) {
+      startedOutside = false;
+      return;
+    }
     startedOutside = event.target === node && isOutside(event);
   });
   node.addEventListener("click", event => {
@@ -163,6 +172,11 @@ function bindDialogDismiss(node, closeValue) {
   });
   node.addEventListener("cancel", event => {
     event.preventDefault();
+    if (dismissedPopoverDialog === node || (activePopover && node.contains(activePopover.pop))) {
+      dismissedPopoverDialog = null;
+      closeCustomPopovers({ focusTrigger: true });
+      return;
+    }
     node.close(closeValue);
   });
 }
@@ -173,9 +187,11 @@ export function dialog(heading, content, label) {
   node.innerHTML = `<form method="dialog" class="stack"><h2>${escape(heading)}</h2>${content}
     <div class="actions"><button class="btn primary" value="yes">${escape(label)}</button><button class="btn" value="no" formnovalidate>Отмена</button></div></form>`;
   bindDialogDismiss(node, "no");
+  enhanceCustomControls(node);
   document.body.append(node);
   node.showModal();
   return new Promise(resolve => node.addEventListener("close", () => {
+    closeCustomPopovers({ container: node });
     const form = new FormData(node.querySelector("form"));
     resolve(node.returnValue === "yes" ? Object.fromEntries(form) : null);
     node.remove();
@@ -235,7 +251,7 @@ export function openBugReport({ session, source = "site" } = {}) {
         }
       });
       form.innerHTML = `<h2>Сообщение отправлено</h2>
-        <p class="muted">Спасибо, сообщение дошло. Посмотрим и поправим.</p>
+        <p class="muted">Спасибо! Мы получили отчёт об ошибке и разберёмся.</p>
         <div class="actions"><button type="button" class="btn primary" data-close>Готово</button></div>`;
       form.querySelector("[data-close]")?.focus();
     } catch (error) {
@@ -285,12 +301,12 @@ export function accessForm(access, { member, loading } = {}) {
       <div class="actions">${link(group, "Открыть группу", true)}</div></section>`;
   }
   if (member) return notice("Вы уже в группе. Временный доступ вам не нужен.");
-  const today = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "Europe/Moscow" }).format(Date.now());
-  return `<form class="access-panel stack" data-access-form>
+  const today = todayMsk();
+  return `<form class="access-panel stack" data-access-form novalidate>
     ${state === "declined" ? notice("Владелец отклонил прошлую заявку. Можно выбрать другие даты.") : ""}
     <div class="access-dates">
-      <label class="field"><span>Первый день</span><input required type="date" name="first" min="${today}"></label>
-      <label class="field"><span>Последний день</span><input required type="date" name="last" min="${today}"></label>
+      <label class="field"><span>Первый день</span>${customDateInput({ name: "first", min: today, required: true })}</label>
+      <label class="field"><span>Последний день</span>${customDateInput({ name: "last", min: today, required: true, anchorInput: "first" })}</label>
     </div>
     <p class="muted">Последний день включительно, время московское.</p>
     <p class="notice" data-access-error role="alert" hidden></p>
@@ -309,7 +325,7 @@ export function bindAccessForm(root, getSession, onSuccess) {
       const result = await api("visit", { session: getSession(), data });
       if (panel.isConnected) {
         onSuccess(result);
-        (root.querySelector(".access-panel h2") || root.querySelector(".access-panel input"))?.focus();
+        (root.querySelector(".access-panel h2") || root.querySelector(".access-panel .cc-trigger, .access-panel input"))?.focus();
       }
     } catch (error) {
       errorLine.textContent = error.message;
@@ -321,7 +337,13 @@ export function bindAccessForm(root, getSession, onSuccess) {
   root.addEventListener("change", event => {
     const first = event.target;
     if (first.name === "first" && first.form?.matches("[data-access-form]")) {
-      first.form.elements.last.min = first.value || first.min;
+      const last = first.form.elements.last;
+      if (!last) return;
+      const nextMin = first.value || first.min;
+      last.min = nextMin;
+      if (last.value && nextMin && last.value < nextMin) {
+        setCustomControlValue(last, "");
+      }
     }
   });
   root.addEventListener("click", event => {
@@ -332,7 +354,25 @@ export function bindAccessForm(root, getSession, onSuccess) {
     const form = event.target;
     if (!form.matches("[data-access-form]")) return;
     event.preventDefault();
-    void refresh(form.querySelector('[type="submit"]'), Object.fromEntries(new FormData(form)));
+    const errorLine = form.querySelector("[data-access-error]");
+    const check = validateCustomControls(form);
+    if (!check.valid) {
+      if (errorLine) {
+        errorLine.textContent = check.message;
+        errorLine.hidden = false;
+      }
+      return;
+    }
+    const payload = Object.fromEntries(new FormData(form));
+    if (payload.first && payload.last && payload.last < payload.first) {
+      if (errorLine) {
+        errorLine.textContent = "Последний день не может быть раньше первого.";
+        errorLine.hidden = false;
+      }
+      form.elements.last?.closest("[data-custom-control]")?.querySelector(".cc-trigger")?.focus();
+      return;
+    }
+    void refresh(form.querySelector('[type="submit"]'), payload);
   });
 }
 
@@ -387,3 +427,653 @@ export function legacyEvents(data) {
   }
   return legacy;
 }
+
+const SVG_CHEVRON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+const SVG_CALENDAR = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+const SVG_CHECK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+const SVG_PREV = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>';
+const SVG_NEXT = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
+const SVG_MINUS = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+const SVG_PLUS = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+
+const ccMonthFmt = new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric", timeZone: "UTC" });
+const ccDateFmt = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const ccWeekdays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+const ccTimePresets = ["12:00", "14:00", "16:00", "18:00"];
+const pad2 = value => String(value).padStart(2, "0");
+const todayMsk = () => new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "Europe/Moscow" }).format(Date.now());
+const isIsoDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value || "");
+const isIsoDateTime = value => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value || "");
+
+function formatIsoDate(value) {
+  if (!isIsoDate(value)) return "";
+  const [y, m, d] = value.split("-").map(Number);
+  return ccDateFmt.format(new Date(Date.UTC(y, m - 1, d))).replace(/\s*г\.$/, "");
+}
+
+function formatIsoDateTime(value) {
+  if (!isIsoDateTime(value)) return "";
+  const [datePart, timePart] = value.split("T");
+  return `${formatIsoDate(datePart)}, ${timePart}`;
+}
+
+function parseSelectOptions(wrap) {
+  try {
+    const parsed = JSON.parse(wrap.dataset.options || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch { return []; }
+}
+
+function controlDisplay(wrap, value) {
+  const kind = wrap.dataset.customControl;
+  const placeholder = wrap.dataset.placeholder || "";
+  if (kind === "select") {
+    const options = parseSelectOptions(wrap);
+    const match = options.find(opt => String(opt.value) === String(value ?? ""));
+    if (match) return { text: match.label, isPlaceholder: match.value === "" && options.some(opt => opt.value !== "") };
+    return { text: placeholder || "Выбрать", isPlaceholder: true };
+  }
+  if (kind === "date") {
+    const formatted = formatIsoDate(value);
+    return formatted ? { text: formatted, isPlaceholder: false } : { text: placeholder || "Выберите дату", isPlaceholder: true };
+  }
+  if (kind === "datetime") {
+    const formatted = formatIsoDateTime(value);
+    return formatted ? { text: formatted, isPlaceholder: false } : { text: placeholder || "Выберите дату и время", isPlaceholder: true };
+  }
+  return { text: value || placeholder, isPlaceholder: !value };
+}
+
+export function customSelect({ id = "", name, value = "", options = [], placeholder = "Выбрать", required = false, disabled = false } = {}) {
+  const normalized = options.map(opt => Array.isArray(opt)
+    ? { value: String(opt[0] ?? ""), label: String(opt[1] ?? "") }
+    : { value: String(opt?.value ?? ""), label: String(opt?.label ?? "") });
+  const initial = String(value ?? "");
+  const match = normalized.find(opt => opt.value === initial);
+  const effectiveValue = match ? match.value : (normalized[0]?.value ?? "");
+  const display = match ? match.label : (normalized[0]?.label ?? placeholder);
+  const isPlaceholder = effectiveValue === "" && normalized.some(opt => opt.value !== "");
+  return `<div class="cc-control cc-select" data-custom-control="select" data-placeholder="${escape(placeholder)}" data-options="${escape(JSON.stringify(normalized))}"${required ? ' data-required="true"' : ""}>
+    <input type="hidden" name="${escape(name)}" value="${escape(effectiveValue)}"${required ? " required" : ""}${disabled ? " disabled" : ""}>
+    <button type="button" class="cc-trigger"${id ? ` id="${escape(id)}"` : ""} role="combobox" aria-haspopup="listbox" aria-expanded="false"${disabled ? " disabled" : ""}>
+      <span class="cc-value${isPlaceholder ? " is-placeholder" : ""}">${escape(display)}</span>
+      <span class="cc-icon cc-chevron" aria-hidden="true">${SVG_CHEVRON}</span>
+    </button>
+    <p class="cc-error" role="alert" hidden></p>
+  </div>`;
+}
+
+export function customDateInput({ id = "", name, value = "", min = "", max = "", placeholder = "Выберите дату", required = false, disabled = false, anchorInput = "" } = {}) {
+  const clean = isIsoDate(value) ? value : "";
+  const formatted = formatIsoDate(clean);
+  return `<div class="cc-control cc-date" data-custom-control="date" data-placeholder="${escape(placeholder)}"${required ? ' data-required="true"' : ""}${anchorInput ? ` data-anchor-input="${escape(anchorInput)}"` : ""}>
+    <input type="hidden" name="${escape(name)}" value="${escape(clean)}"${min ? ` min="${escape(min)}"` : ""}${max ? ` max="${escape(max)}"` : ""}${required ? " required" : ""}${disabled ? " disabled" : ""}>
+    <button type="button" class="cc-trigger"${id ? ` id="${escape(id)}"` : ""} aria-haspopup="dialog" aria-expanded="false"${disabled ? " disabled" : ""}>
+      <span class="cc-value${formatted ? "" : " is-placeholder"}">${escape(formatted || placeholder)}</span>
+      <span class="cc-icon" aria-hidden="true">${SVG_CALENDAR}</span>
+    </button>
+    <p class="cc-error" role="alert" hidden></p>
+  </div>`;
+}
+
+export function customDateTimeInput({ id = "", name, value = "", min = "", max = "", placeholder = "Выберите дату и время", required = false, disabled = false, anchorInput = "" } = {}) {
+  const clean = isIsoDateTime(value) ? value : "";
+  const formatted = formatIsoDateTime(clean);
+  return `<div class="cc-control cc-datetime" data-custom-control="datetime" data-placeholder="${escape(placeholder)}"${required ? ' data-required="true"' : ""}${anchorInput ? ` data-anchor-input="${escape(anchorInput)}"` : ""}>
+    <input type="hidden" name="${escape(name)}" value="${escape(clean)}"${min ? ` min="${escape(min)}"` : ""}${max ? ` max="${escape(max)}"` : ""}${required ? " required" : ""}${disabled ? " disabled" : ""}>
+    <button type="button" class="cc-trigger"${id ? ` id="${escape(id)}"` : ""} aria-haspopup="dialog" aria-expanded="false"${disabled ? " disabled" : ""}>
+      <span class="cc-value${formatted ? "" : " is-placeholder"}">${escape(formatted || placeholder)}</span>
+      <span class="cc-icon" aria-hidden="true">${SVG_CALENDAR}</span>
+    </button>
+    <p class="cc-error" role="alert" hidden></p>
+  </div>`;
+}
+
+function setControlError(wrap, text) {
+  const trigger = wrap.querySelector(".cc-trigger");
+  const err = wrap.querySelector(".cc-error");
+  if (text) {
+    wrap.classList.add("is-invalid");
+    trigger?.setAttribute("aria-invalid", "true");
+    if (err) {
+      err.textContent = text;
+      err.hidden = false;
+    }
+  } else {
+    wrap.classList.remove("is-invalid");
+    trigger?.removeAttribute("aria-invalid");
+    if (err) {
+      err.textContent = "";
+      err.hidden = true;
+    }
+  }
+}
+
+export function setCustomControlValue(input, nextValue, { dispatch = true } = {}) {
+  const wrap = input?.closest("[data-custom-control]");
+  if (!wrap) return;
+  const value = String(nextValue ?? "");
+  const changed = input.value !== value;
+  input.value = value;
+  const display = controlDisplay(wrap, value);
+  const label = wrap.querySelector(".cc-value");
+  if (label) {
+    label.textContent = display.text;
+    label.classList.toggle("is-placeholder", display.isPlaceholder);
+  }
+  setControlError(wrap, "");
+  if (dispatch && changed) {
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+}
+
+export function enhanceCustomControls(root = document) {
+  if (!root) return;
+  for (const wrap of root.querySelectorAll("[data-custom-control]")) {
+    const input = wrap.querySelector('input[type="hidden"]');
+    if (!input) continue;
+    const display = controlDisplay(wrap, input.value);
+    const label = wrap.querySelector(".cc-value");
+    if (label) {
+      label.textContent = display.text;
+      label.classList.toggle("is-placeholder", display.isPlaceholder);
+    }
+  }
+}
+
+export function validateCustomControls(form, { focus = true, onlyRequired = false } = {}) {
+  if (!form) return { valid: true, message: "", firstInvalid: null };
+  let firstInvalid = null;
+  let firstMessage = "";
+  for (const wrap of form.querySelectorAll("[data-custom-control]")) {
+    const input = wrap.querySelector('input[type="hidden"]');
+    const trigger = wrap.querySelector(".cc-trigger");
+    if (!input || input.disabled) continue;
+    const kind = wrap.dataset.customControl;
+    const required = wrap.dataset.required === "true" || input.hasAttribute("required");
+    const value = input.value.trim();
+    const min = input.min || input.getAttribute("min") || "";
+    const max = input.max || input.getAttribute("max") || "";
+    let error = "";
+    if (required && !value) {
+      error = kind === "select" ? "Выберите вариант." : kind === "datetime" ? "Укажите дату и время." : "Выберите дату.";
+    } else if (!onlyRequired && value) {
+      if (kind === "date" && !isIsoDate(value)) error = "Укажите корректную дату.";
+      else if (kind === "datetime" && !isIsoDateTime(value)) error = "Укажите корректные дату и время.";
+      else if (min && value < min) error = kind === "datetime" ? `Не раньше ${formatIsoDateTime(min)}.` : `Не раньше ${formatIsoDate(min)}.`;
+      else if (max && value > max) error = kind === "datetime" ? `Не позже ${formatIsoDateTime(max)}.` : `Не позже ${formatIsoDate(max)}.`;
+    }
+    setControlError(wrap, error);
+    if (error && !firstInvalid) {
+      firstInvalid = trigger;
+      firstMessage = error;
+    }
+  }
+  if (firstInvalid && focus) firstInvalid.focus();
+  return { valid: !firstInvalid, message: firstMessage, firstInvalid };
+}
+
+let activePopover = null;
+let dismissedPopoverDialog = null;
+let popoverIdSeq = 0;
+
+export function closeCustomPopovers({ focusTrigger = false, container = null } = {}) {
+  if (!activePopover) return;
+  if (container && !container.contains(activePopover.pop) && !container.contains(activePopover.trigger)) return;
+  const { trigger, pop } = activePopover;
+  activePopover = null;
+  trigger.setAttribute("aria-expanded", "false");
+  trigger.removeAttribute("aria-controls");
+  pop.remove();
+  if (focusTrigger && trigger.isConnected) trigger.focus();
+}
+
+function positionPopover(trigger, pop, { matchWidth = false } = {}) {
+  const margin = 8;
+  const gap = 6;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const rect = trigger.getBoundingClientRect();
+  if (matchWidth) {
+    const w = Math.min(Math.max(rect.width, 196), vw - margin * 2);
+    pop.style.width = `${Math.round(w)}px`;
+  }
+  pop.style.maxHeight = `${Math.max(180, vh - margin * 2)}px`;
+  const popRect = pop.getBoundingClientRect();
+  const popW = Math.min(popRect.width, vw - margin * 2);
+  const popH = Math.min(popRect.height, vh - margin * 2);
+  let left = rect.left;
+  if (left + popW > vw - margin) left = rect.right - popW;
+  left = Math.max(margin, Math.min(left, vw - popW - margin));
+  const spaceBelow = vh - rect.bottom - margin - gap;
+  const spaceAbove = rect.top - margin - gap;
+  let top;
+  if (spaceBelow >= popH || spaceBelow >= spaceAbove) {
+    top = rect.bottom + gap;
+    if (top + popH > vh - margin) top = Math.max(margin, vh - popH - margin);
+  } else {
+    top = rect.top - popH - gap;
+    if (top < margin) top = margin;
+  }
+  pop.style.left = `${Math.round(left)}px`;
+  pop.style.top = `${Math.round(top)}px`;
+}
+
+function clampDateTime(iso, min, max) {
+  if (!isIsoDateTime(iso)) return iso;
+  let next = iso;
+  if (min && isIsoDateTime(min) && next < min) next = min;
+  if (max && isIsoDateTime(max) && next > max) next = max;
+  return next;
+}
+
+function resolveInitialMonth(wrap, input, today) {
+  const valueDate = input.value?.slice(0, 10);
+  if (isIsoDate(valueDate)) return valueDate.slice(0, 7);
+  const anchorName = wrap.dataset.anchorInput;
+  if (anchorName && input.form?.elements?.[anchorName]?.value) {
+    const anchorDate = input.form.elements[anchorName].value.slice(0, 10);
+    if (isIsoDate(anchorDate)) return anchorDate.slice(0, 7);
+  }
+  const minDate = (input.min || input.getAttribute("min") || "").slice(0, 10);
+  if (isIsoDate(minDate) && minDate > today) return minDate.slice(0, 7);
+  const maxDate = (input.max || input.getAttribute("max") || "").slice(0, 10);
+  if (isIsoDate(maxDate) && maxDate < today) return maxDate.slice(0, 7);
+  return today.slice(0, 7);
+}
+
+function renderSelectPopover(state) {
+  const { pop, options, input } = state;
+  const current = input.value;
+  pop.innerHTML = `<div class="cc-listbox" role="listbox">${options.map((opt, idx) => {
+    const selected = opt.value === current;
+    return `<button type="button" role="option" class="cc-option${idx === state.activeIndex ? " is-active" : ""}" data-cc-index="${idx}" aria-selected="${selected}" tabindex="-1">
+      <span>${escape(opt.label)}</span>${selected ? `<span class="cc-check" aria-hidden="true">${SVG_CHECK}</span>` : ""}
+    </button>`;
+  }).join("")}</div>`;
+}
+
+function renderCalendarPopover(state) {
+  const { pop, input, kind, viewMonth } = state;
+  const today = todayMsk();
+  const minRaw = input.min || input.getAttribute("min") || "";
+  const maxRaw = input.max || input.getAttribute("max") || "";
+  const minDate = minRaw.slice(0, 10);
+  const maxDate = maxRaw.slice(0, 10);
+  const required = state.wrap.dataset.required === "true" || input.hasAttribute("required");
+  const selectedDate = input.value ? input.value.slice(0, 10) : "";
+  const [year, monthNum] = viewMonth.split("-").map(Number);
+  const first = new Date(Date.UTC(year, monthNum - 1, 1));
+  const offset = (first.getUTCDay() + 6) % 7;
+  const daysInMonth = new Date(Date.UTC(year, monthNum, 0)).getUTCDate();
+  const prevEnd = new Date(Date.UTC(year, monthNum - 1, 0)).toISOString().slice(0, 10);
+  const nextStart = new Date(Date.UTC(year, monthNum, 1)).toISOString().slice(0, 10);
+  const prevDisabled = isIsoDate(minDate) && prevEnd < minDate;
+  const nextDisabled = isIsoDate(maxDate) && nextStart > maxDate;
+  const todayDisabled = (isIsoDate(minDate) && today < minDate) || (isIsoDate(maxDate) && today > maxDate);
+
+  const cells = [];
+  for (let i = 0; i < offset; i++) cells.push('<span class="cc-cal-blank" aria-hidden="true"></span>');
+  for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+    const iso = `${viewMonth}-${pad2(dayNum)}`;
+    const disabled = (isIsoDate(minDate) && iso < minDate) || (isIsoDate(maxDate) && iso > maxDate);
+    const selected = iso === selectedDate;
+    const isToday = iso === today;
+    cells.push(`<button type="button" class="cc-cal-day${isToday ? " is-today" : ""}" data-cc-day="${iso}" aria-selected="${selected}"${disabled ? " disabled" : ""}><span>${dayNum}</span></button>`);
+  }
+
+  let timeMarkup = "";
+  if (kind === "datetime") {
+    const [hh, mm] = (isIsoDateTime(input.value) ? input.value.slice(11, 16) : state.time || "14:00").split(":");
+    const currentHM = `${hh}:${mm}`;
+    let gridMarkup = "";
+    if (state.timePanel === "hour") {
+      gridMarkup = `<div class="cc-time-panel" role="group" aria-label="Часы">${Array.from({ length: 24 }, (_, h) => {
+        const label = pad2(h);
+        return `<button type="button" class="cc-time-cell" data-cc-hour="${label}" aria-selected="${label === hh}">${label}</button>`;
+      }).join("")}</div>`;
+    } else if (state.timePanel === "minute") {
+      gridMarkup = `<div class="cc-time-panel is-minutes" role="group" aria-label="Минуты">${Array.from({ length: 12 }, (_, idx) => {
+        const label = pad2(idx * 5);
+        return `<button type="button" class="cc-time-cell" data-cc-minute="${label}" aria-selected="${label === mm}">${label}</button>`;
+      }).join("")}</div>`;
+    }
+    timeMarkup = `<div class="cc-time">
+      <div class="cc-time-bar">
+        <span class="cc-time-label">Время (МСК)</span>
+        <div class="cc-time-steppers">
+          <div class="cc-time-group">
+            <button type="button" class="cc-step-btn" data-cc-step="hour:-1" aria-label="Час назад">${SVG_MINUS}</button>
+            <button type="button" class="cc-time-readout" data-cc-time-panel="hour" aria-expanded="${state.timePanel === "hour"}" aria-label="Выбрать час">${hh}</button>
+            <button type="button" class="cc-step-btn" data-cc-step="hour:1" aria-label="Час вперёд">${SVG_PLUS}</button>
+          </div>
+          <span class="cc-time-sep" aria-hidden="true">:</span>
+          <div class="cc-time-group">
+            <button type="button" class="cc-step-btn" data-cc-step="minute:-5" aria-label="На 5 минут назад">${SVG_MINUS}</button>
+            <button type="button" class="cc-time-readout" data-cc-time-panel="minute" aria-expanded="${state.timePanel === "minute"}" aria-label="Выбрать минуты">${mm}</button>
+            <button type="button" class="cc-step-btn" data-cc-step="minute:5" aria-label="На 5 минут вперёд">${SVG_PLUS}</button>
+          </div>
+        </div>
+      </div>
+      ${gridMarkup}
+      <div class="cc-time-presets">${ccTimePresets.map(preset =>
+        `<button type="button" class="cc-preset" data-cc-preset="${preset}" aria-pressed="${preset === currentHM && !!selectedDate}">${preset}</button>`
+      ).join("")}</div>
+    </div>`;
+  }
+
+  const canClear = !required && !!input.value;
+  pop.innerHTML = `<div class="cc-picker" role="dialog" aria-label="${kind === "datetime" ? "Выбор даты и времени" : "Выбор даты"}">
+    <div class="cc-cal-head">
+      <button type="button" class="cc-cal-nav" data-cc-month="-1" aria-label="Предыдущий месяц"${prevDisabled ? " disabled" : ""}>${SVG_PREV}</button>
+      <div class="cc-cal-title">${escape(ccMonthFmt.format(first).replace(/\s*г\.$/, ""))}</div>
+      <button type="button" class="cc-cal-nav" data-cc-month="1" aria-label="Следующий месяц"${nextDisabled ? " disabled" : ""}>${SVG_NEXT}</button>
+    </div>
+    <div class="cc-cal-weekdays">${ccWeekdays.map(day => `<span>${day}</span>`).join("")}</div>
+    <div class="cc-cal-grid">${cells.join("")}</div>
+    ${timeMarkup}
+    <div class="cc-cal-foot">
+      <div class="cc-cal-foot-left">
+        <button type="button" class="btn text cc-foot-btn" data-cc-today${todayDisabled ? " disabled" : ""}>Сегодня</button>
+        ${canClear ? '<button type="button" class="btn text cc-foot-btn" data-cc-clear>Очистить</button>' : ""}
+      </div>
+      ${kind === "datetime" ? '<button type="button" class="btn primary cc-foot-btn" data-cc-done>Готово</button>' : ""}
+    </div>
+  </div>`;
+}
+
+function openCustomPopover(wrap, { initialIndex } = {}) {
+  const trigger = wrap.querySelector(".cc-trigger");
+  const input = wrap.querySelector('input[type="hidden"]');
+  if (!trigger || !input || trigger.disabled || input.disabled) return;
+  if (activePopover?.trigger === trigger) {
+    closeCustomPopovers();
+    return;
+  }
+  closeCustomPopovers();
+  const kind = wrap.dataset.customControl;
+  const pop = document.createElement("div");
+  pop.className = "cc-popover";
+  pop.id = `cc-pop-${++popoverIdSeq}`;
+  const host = trigger.closest("dialog") || document.body;
+  host.append(pop);
+  trigger.setAttribute("aria-expanded", "true");
+  trigger.setAttribute("aria-controls", pop.id);
+
+  if (kind === "select") {
+    const options = parseSelectOptions(wrap);
+    const currentIdx = Math.max(0, options.findIndex(opt => opt.value === input.value));
+    const state = { wrap, trigger, input, pop, kind, options, activeIndex: initialIndex ?? currentIdx };
+    activePopover = state;
+    renderSelectPopover(state);
+    positionPopover(trigger, pop, { matchWidth: true });
+    const activeBtn = pop.querySelector(`[data-cc-index="${state.activeIndex}"]`);
+    activeBtn?.focus({ preventScroll: true });
+    activeBtn?.scrollIntoView({ block: "nearest" });
+  } else {
+    const today = todayMsk();
+    const state = {
+      wrap, trigger, input, pop, kind,
+      viewMonth: resolveInitialMonth(wrap, input, today),
+      time: isIsoDateTime(input.value) ? input.value.slice(11, 16) : "14:00",
+      timePanel: ""
+    };
+    activePopover = state;
+    renderCalendarPopover(state);
+    positionPopover(trigger, pop);
+    const target = pop.querySelector('.cc-cal-day[aria-selected="true"]') || pop.querySelector(".cc-cal-day:not(:disabled)") || pop.querySelector(".cc-cal-nav:not(:disabled)");
+    target?.focus({ preventScroll: true });
+  }
+}
+
+function applyDateTime(state, dateIso, timeStr) {
+  const minRaw = state.input.min || state.input.getAttribute("min") || "";
+  const maxRaw = state.input.max || state.input.getAttribute("max") || "";
+  const clamped = clampDateTime(`${dateIso}T${timeStr}`, minRaw, maxRaw);
+  state.time = clamped.slice(11, 16);
+  state.viewMonth = clamped.slice(0, 7);
+  setCustomControlValue(state.input, clamped);
+}
+
+function defaultDateForTimeEdit(state) {
+  const current = state.input.value?.slice(0, 10);
+  if (isIsoDate(current)) return current;
+  const anchorName = state.wrap.dataset.anchorInput;
+  const anchorDate = anchorName && state.input.form?.elements?.[anchorName]?.value?.slice(0, 10);
+  const base = isIsoDate(anchorDate) ? anchorDate : todayMsk();
+  const minDate = (state.input.min || state.input.getAttribute("min") || "").slice(0, 10);
+  const maxDate = (state.input.max || state.input.getAttribute("max") || "").slice(0, 10);
+  if (isIsoDate(minDate) && base < minDate) return minDate;
+  if (isIsoDate(maxDate) && base > maxDate) return maxDate;
+  return base;
+}
+
+function handlePopoverClick(event) {
+  if (!activePopover) return;
+  const state = activePopover;
+  const target = event.target.closest("button");
+  if (!target || !state.pop.contains(target)) return;
+  event.preventDefault();
+  event.stopPropagation();
+
+  if (state.kind === "select" && target.dataset.ccIndex !== undefined) {
+    const opt = state.options[Number(target.dataset.ccIndex)];
+    if (opt) setCustomControlValue(state.input, opt.value);
+    closeCustomPopovers({ focusTrigger: true });
+    return;
+  }
+
+  if (target.dataset.ccMonth !== undefined) {
+    const delta = Number(target.dataset.ccMonth);
+    const [y, m] = state.viewMonth.split("-").map(Number);
+    const next = new Date(Date.UTC(y, m - 1 + delta, 1));
+    state.viewMonth = `${next.getUTCFullYear()}-${pad2(next.getUTCMonth() + 1)}`;
+    renderCalendarPopover(state);
+    positionPopover(state.trigger, state.pop);
+    state.pop.querySelector(`[data-cc-month="${delta}"]`)?.focus({ preventScroll: true });
+    return;
+  }
+
+  if (target.dataset.ccDay) {
+    if (state.kind === "date") {
+      setCustomControlValue(state.input, target.dataset.ccDay);
+      closeCustomPopovers({ focusTrigger: true });
+    } else {
+      applyDateTime(state, target.dataset.ccDay, state.time || "14:00");
+      renderCalendarPopover(state);
+      positionPopover(state.trigger, state.pop);
+    }
+    return;
+  }
+
+  if (target.hasAttribute("data-cc-today")) {
+    const today = todayMsk();
+    if (state.kind === "date") {
+      setCustomControlValue(state.input, today);
+      closeCustomPopovers({ focusTrigger: true });
+    } else {
+      applyDateTime(state, today, state.time || "14:00");
+      renderCalendarPopover(state);
+      positionPopover(state.trigger, state.pop);
+    }
+    return;
+  }
+
+  if (target.hasAttribute("data-cc-clear")) {
+    setCustomControlValue(state.input, "");
+    closeCustomPopovers({ focusTrigger: true });
+    return;
+  }
+
+  if (target.hasAttribute("data-cc-done")) {
+    closeCustomPopovers({ focusTrigger: true });
+    return;
+  }
+
+  if (target.dataset.ccTimePanel) {
+    const panel = target.dataset.ccTimePanel;
+    state.timePanel = state.timePanel === panel ? "" : panel;
+    renderCalendarPopover(state);
+    positionPopover(state.trigger, state.pop);
+    return;
+  }
+
+  if (target.dataset.ccStep) {
+    const [unit, rawDelta] = target.dataset.ccStep.split(":");
+    const delta = Number(rawDelta);
+    let [h, m] = (state.time || "14:00").split(":").map(Number);
+    if (unit === "hour") h = (h + delta + 24) % 24;
+    else m = (m + delta + 60) % 60;
+    applyDateTime(state, defaultDateForTimeEdit(state), `${pad2(h)}:${pad2(m)}`);
+    renderCalendarPopover(state);
+    positionPopover(state.trigger, state.pop);
+    return;
+  }
+
+  if (target.dataset.ccHour !== undefined) {
+    const [, m] = (state.time || "14:00").split(":");
+    state.timePanel = "";
+    applyDateTime(state, defaultDateForTimeEdit(state), `${target.dataset.ccHour}:${m}`);
+    renderCalendarPopover(state);
+    positionPopover(state.trigger, state.pop);
+    return;
+  }
+
+  if (target.dataset.ccMinute !== undefined) {
+    const [h] = (state.time || "14:00").split(":");
+    state.timePanel = "";
+    applyDateTime(state, defaultDateForTimeEdit(state), `${h}:${target.dataset.ccMinute}`);
+    renderCalendarPopover(state);
+    positionPopover(state.trigger, state.pop);
+    return;
+  }
+
+  if (target.dataset.ccPreset) {
+    state.timePanel = "";
+    applyDateTime(state, defaultDateForTimeEdit(state), target.dataset.ccPreset);
+    renderCalendarPopover(state);
+    positionPopover(state.trigger, state.pop);
+  }
+}
+
+function bindCustomControlEvents() {
+  document.addEventListener("pointerdown", event => {
+    if (!activePopover) return;
+    if (activePopover.pop.contains(event.target) || activePopover.trigger.contains(event.target)) return;
+    const hostDialog = activePopover.pop.closest("dialog");
+    if (hostDialog) {
+      dismissedPopoverDialog = hostDialog;
+      setTimeout(() => { if (dismissedPopoverDialog === hostDialog) dismissedPopoverDialog = null; }, 0);
+    }
+    closeCustomPopovers();
+  }, true);
+
+  document.addEventListener("click", event => {
+    if (activePopover && activePopover.pop.contains(event.target)) {
+      handlePopoverClick(event);
+      return;
+    }
+    const trigger = event.target.closest(".cc-trigger");
+    if (!trigger) return;
+    const wrap = trigger.closest("[data-custom-control]");
+    if (!wrap) return;
+    event.preventDefault();
+    openCustomPopover(wrap);
+  });
+
+  document.addEventListener("keydown", event => {
+    if (activePopover) {
+      const state = activePopover;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        const hostDialog = state.pop.closest("dialog");
+        if (hostDialog) {
+          dismissedPopoverDialog = hostDialog;
+          setTimeout(() => { if (dismissedPopoverDialog === hostDialog) dismissedPopoverDialog = null; }, 0);
+        }
+        closeCustomPopovers({ focusTrigger: true });
+        return;
+      }
+      if (event.key === "Tab") {
+        closeCustomPopovers();
+        return;
+      }
+      if (state.kind === "select") {
+        const count = state.options.length;
+        if (!count) return;
+        if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+          event.preventDefault();
+          if (event.key === "ArrowDown") state.activeIndex = (state.activeIndex + 1) % count;
+          else if (event.key === "ArrowUp") state.activeIndex = (state.activeIndex - 1 + count) % count;
+          else if (event.key === "Home") state.activeIndex = 0;
+          else state.activeIndex = count - 1;
+          for (const btn of state.pop.querySelectorAll(".cc-option")) {
+            const active = Number(btn.dataset.ccIndex) === state.activeIndex;
+            btn.classList.toggle("is-active", active);
+            if (active) {
+              btn.focus({ preventScroll: true });
+              btn.scrollIntoView({ block: "nearest" });
+            }
+          }
+          return;
+        }
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          const opt = state.options[state.activeIndex];
+          if (opt) setCustomControlValue(state.input, opt.value);
+          closeCustomPopovers({ focusTrigger: true });
+          return;
+        }
+      }
+      return;
+    }
+
+    const trigger = event.target.closest?.(".cc-trigger");
+    if (!trigger) return;
+    const wrap = trigger.closest("[data-custom-control]");
+    if (!wrap) return;
+    if (["ArrowDown", "ArrowUp"].includes(event.key)) {
+      event.preventDefault();
+      if (wrap.dataset.customControl === "select") {
+        const options = parseSelectOptions(wrap);
+        const input = wrap.querySelector('input[type="hidden"]');
+        const currentIdx = Math.max(0, options.findIndex(opt => opt.value === input?.value));
+        const nextIdx = event.key === "ArrowDown" ? Math.min(options.length - 1, currentIdx) : Math.max(0, currentIdx);
+        openCustomPopover(wrap, { initialIndex: nextIdx });
+      } else {
+        openCustomPopover(wrap);
+      }
+    }
+  }, true);
+
+  window.addEventListener("scroll", event => {
+    if (!activePopover) return;
+    if (activePopover.pop.contains(event.target)) return;
+    if (!activePopover.trigger.isConnected) {
+      closeCustomPopovers();
+      return;
+    }
+    const rect = activePopover.trigger.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > window.innerHeight) {
+      closeCustomPopovers();
+      return;
+    }
+    positionPopover(activePopover.trigger, activePopover.pop, { matchWidth: activePopover.kind === "select" });
+  }, true);
+
+  window.addEventListener("resize", () => {
+    if (!activePopover) return;
+    if (!activePopover.trigger.isConnected) {
+      closeCustomPopovers();
+      return;
+    }
+    positionPopover(activePopover.trigger, activePopover.pop, { matchWidth: activePopover.kind === "select" });
+  });
+
+  window.addEventListener("hashchange", () => closeCustomPopovers());
+  window.addEventListener("popstate", () => closeCustomPopovers());
+}
+
+if (typeof document !== "undefined") bindCustomControlEvents();

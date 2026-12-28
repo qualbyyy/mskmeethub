@@ -1,4 +1,4 @@
-import { accessForm, accessIntro, accessTitle, api, backLink, bindAccessForm, bindBugReport, button, card, escape, formatDate, gmdPostLink, inboxList, infoDate, kinds, legacyEvents, link, main, notice, random, rsvp, statuses, title, updateInboxIcon } from "./hub-ui.js";
+import { accessForm, accessIntro, accessTitle, api, backLink, bindAccessForm, bindBugReport, button, card, customDateTimeInput, customSelect, escape, formatDate, gmdPostLink, inboxList, infoDate, kinds, legacyEvents, link, main, notice, random, rsvp, statuses, title, updateInboxIcon, validateCustomControls } from "./hub-ui.js";
 
 const sessionKey = "hub.web.session";
 const attemptKey = "hub.web.login";
@@ -285,16 +285,38 @@ function renderProposeForm() {
   const startsVal = d.starts ? formatLocal(d.starts) : (proposeDate ? `${proposeDate}T14:00` : "");
   const endsVal = d.ends ? formatLocal(d.ends) : "";
   const disabled = busy ? " disabled" : "";
-  return `<form id="web-propose-form" class="card stack account-grid">
+  return `<form id="web-propose-form" class="card stack account-grid" novalidate>
     <h2>Предложить встречу</h2>
     <p class="muted compact">${isOwner
       ? "Режим владельца: публикация сразу, без правила 48 часов и проверки."
       : 'Заявку нужно подать минимум за 48 часов до начала. После проверки она появится в календаре и в теме "Встречи".'}</p>
-    ${isOwner ? `<label class="field"><span>Тип события</span><select name="kind"><option value="meet"${chosenKind === "meet" ? " selected" : ""}>Встреча</option><option value="official"${chosenKind === "official" ? " selected" : ""}>Официальная сходка</option></select></label>` : ""}
+    ${isOwner ? `<label class="field"><span>Тип события</span>${customSelect({
+      name: "kind",
+      value: chosenKind,
+      disabled: busy,
+      options: [
+        { value: "meet", label: "Встреча" },
+        { value: "official", label: "Официальная сходка" }
+      ]
+    })}</label>` : ""}
     <label class="field"><span>Название</span><input name="title" maxlength="100" required value="${escape(d.title || "")}" placeholder="Например: Прогулка в Сокольниках"></label>
     <div class="form-row dates">
-      <label class="field"><span>Начало</span><input name="starts" type="datetime-local" min="2026-01-01T00:00" max="2099-12-31T23:59" required value="${escape(startsVal)}"></label>
-      <label class="field"><span>Окончание</span><input name="ends" type="datetime-local" min="2026-01-01T00:00" max="2099-12-31T23:59" value="${escape(endsVal)}"></label>
+      <label class="field"><span>Начало</span>${customDateTimeInput({
+        name: "starts",
+        value: startsVal,
+        min: "2026-01-01T00:00",
+        max: "2099-12-31T23:59",
+        required: true,
+        disabled: busy
+      })}</label>
+      <label class="field"><span>Окончание</span>${customDateTimeInput({
+        name: "ends",
+        value: endsVal,
+        min: "2026-01-01T00:00",
+        max: "2099-12-31T23:59",
+        anchorInput: "starts",
+        disabled: busy
+      })}</label>
     </div>
     <label class="field"><span>Место</span><input name="place" maxlength="180" required value="${escape(d.place || "")}" placeholder="Парк, ТЦ или метро (общественное место)"></label>
     <label class="field"><span>Описание</span><textarea name="description" maxlength="800" required placeholder="Чем займётесь, что взять с собой и где именно встречаетесь">${escape(d.description || "")}</textarea></label>
@@ -383,7 +405,7 @@ function renderRules() {
         <ul>
           <li>Уважайте личные границы других участников: не навязывайте общение, если человек не настроен.</li>
           <li>Приходите вовремя. Если опаздываете или планы поменялись, снимите запись или предупредите организатора.</li>
-          <li>Без агрессии, дебоша и порчи имущества. За серьёзные нарушения сразу бан.</li>
+          <li>Ведите себя адекватно: никакой агрессии, дебоша и порчи имущества. За серьёзные нарушения следует бан без апелляции.</li>
           <li>В чате без NSFW, спама, флуда, политики, религии и несогласованной рекламы.</li>
         </ul>
       </section>
@@ -689,10 +711,20 @@ async function submitWebForm(form, mode) {
   };
   const payload = { showHost: cleaned.showHost === "on", kind: cleaned.kind === "official" ? "official" : "meet", data };
   webDraft = payload;
-  if (shouldSubmit && !["title", "starts", "place", "description"].every(k => data[k])) {
-    message = "Укажите название, дату начала, место и описание.";
+  const customCheck = validateCustomControls(form, { focus: false, onlyRequired: false });
+  if (shouldSubmit && (!["title", "starts", "place", "description"].every(k => data[k]) || !customCheck.valid)) {
+    message = ["title", "starts", "place", "description"].every(k => data[k]) ? customCheck.message : "Укажите название, дату начала, место и описание.";
     render();
-    window.scrollTo(0, 0);
+    const nextForm = main.querySelector("#web-propose-form");
+    const nextCheck = validateCustomControls(nextForm, { focus: false });
+    const missingField = ["title", "starts", "place", "description"].find(k => !data[k]);
+    if (missingField === "starts" || !nextCheck.valid) {
+      nextCheck.firstInvalid?.focus();
+    } else if (missingField) {
+      nextForm?.elements?.[missingField]?.focus();
+    } else {
+      window.scrollTo(0, 0);
+    }
     return;
   }
   if (data.ends && data.starts && data.ends <= data.starts) {
@@ -724,7 +756,7 @@ async function submitWebForm(form, mode) {
     webDraft = null;
     const fresh = await api("me", { session: session() });
     saveProfile(fresh);
-    message = mode === "ownerPublish" ? "Встреча опубликована." : mode === "submit" ? "Заявка отправлена на проверку." : "Черновик сохранён.";
+    message = mode === "ownerPublish" ? "Встреча опубликована сразу." : mode === "submit" ? "Заявка отправлена на проверку." : "Черновик сохранён.";
   } catch (error) {
     if (error.status === 401) {
       clearSession();
