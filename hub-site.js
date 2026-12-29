@@ -23,6 +23,8 @@ let message = "";
 let accountLoading = false;
 let pollTimer;
 let polling = false;
+let cancellingLogin = false;
+let loginMessage = "";
 let generation = 0;
 let busy = false;
 let proposeIntent = false;
@@ -66,6 +68,7 @@ const attempt = () => {
   try { return JSON.parse(sessionStorage.getItem(attemptKey)); }
   catch { return null; }
 };
+const loginRequest = ({ challenge, proof }) => ({ data: { challenge, proof }, silent: true });
 const wantsAwardsReturn = () => {
   try { return sessionStorage.getItem(awardsReturnKey) === "1"; }
   catch { return false; }
@@ -390,7 +393,9 @@ function renderAccount() {
       <div class="actions account-grid">${me.member && !proposeIntent ? button("open-web-form", "Предложить встречу", true) : ""}${me.mini ? link(me.mini, "Открыть мини-апп") : link(createUrl, "Открыть в Telegram")}</div></section>`;
   } else if (pending && safeAuthUrl(pending.url)) {
     content = `<div class="account-guest stack"><h2>Подтвердите в Telegram</h2><p>Сверьте код <strong>${escape(pending.code)}</strong> с сообщением от бота. После подтверждения вернитесь в эту вкладку.</p>
+      ${notice(loginMessage)}
       <div class="actions"><a class="btn primary" href="${escape(safeAuthUrl(pending.url))}" target="_blank" rel="noopener noreferrer">Открыть Telegram</a>
+        ${button("check-login", "Проверить вход")}
         ${button("abort", "Начать заново", "secondary")}</div></div>`;
   } else if (session()) {
     content = accountLoading
@@ -505,14 +510,14 @@ main.addEventListener("animationend", event => {
 });
 
 async function poll() {
-  if (polling) return;
+  if (polling || cancellingLogin) return;
   clearTimeout(pollTimer);
   const pending = attempt();
   if (!accountPage() || !pending) return;
   polling = true;
   try {
-    const result = await api("claim", { data: { challenge: pending.challenge, proof: pending.proof } });
-    if (attempt()?.challenge !== pending.challenge) return;
+    const result = await api("claim", loginRequest(pending));
+    if (cancellingLogin || attempt()?.challenge !== pending.challenge) return;
     if (result.session) {
       saveSession(result.session);
       sessionStorage.removeItem(attemptKey);
@@ -522,18 +527,26 @@ async function poll() {
         return;
       }
       if (accountPage()) await load();
+    } else if (loginMessage) {
+      loginMessage = "";
+      if (accountPage()) render();
     }
   } catch (error) {
-    if (error.status === 401 && attempt()?.challenge === pending.challenge) {
+    if (cancellingLogin || attempt()?.challenge !== pending.challenge) return;
+    if (error.status === 401 || (pending.retryUntil && Date.now() >= pending.retryUntil)) {
       sessionStorage.removeItem(attemptKey);
+      loginMessage = "";
+      message = error.status === 401 ? error.message : "Не удалось завершить вход. Начните заново, когда появится связь.";
       if (accountPage()) {
-        message = error.message;
         render();
       }
+    } else if (!loginMessage) {
+      loginMessage = "Пока не удаётся проверить вход. Сайт повторит запрос. Можно нажать «Проверить вход».";
+      if (accountPage()) render();
     }
   } finally {
     polling = false;
-    if (accountPage() && attempt()) pollTimer = setTimeout(poll, 2500);
+    if (!cancellingLogin && accountPage() && !document.hidden && attempt()) pollTimer = setTimeout(poll, loginMessage ? 5000 : 2500);
   }
 }
 
@@ -619,6 +632,10 @@ main.addEventListener("click", async event => {
   const control = event.target.closest("[data-action]");
   if (!control || busy) return;
   const { action } = control.dataset;
+  if (action === "check-login") {
+    void poll();
+    return;
+  }
   if (action === "open-web-form") {
     proposeIntent = true;
     proposeDate = "";
@@ -698,15 +715,19 @@ main.addEventListener("click", async event => {
       const response = await api("begin", { data: { proof } });
       const authUrl = safeAuthUrl(response.url);
       if (!authUrl) throw new Error("Некорректная ссылка входа.");
-      sessionStorage.setItem(attemptKey, JSON.stringify({ ...response, url: authUrl, proof }));
+      sessionStorage.setItem(attemptKey, JSON.stringify({ ...response, url: authUrl, proof, retryUntil: Date.now() + 600000 }));
       message = "";
+      loginMessage = "";
       render();
       if (telegramTab && !telegramTab.closed) telegramTab.location.replace(authUrl);
       void poll();
     } else if (action === "abort") {
-      sessionStorage.removeItem(attemptKey);
-      setAwardsReturn(false);
+      cancellingLogin = true;
       clearTimeout(pollTimer);
+      const pending = attempt();
+      if (pending) await api("cancelLogin", loginRequest(pending));
+      sessionStorage.removeItem(attemptKey);
+      loginMessage = "";
       message = "";
     } else if (action === "logout") {
       try { await api("logout", { data: {}, session: session() }); }
@@ -725,10 +746,12 @@ main.addEventListener("click", async event => {
     }
   } catch (error) {
     if (telegramTab && !telegramTab.closed) telegramTab.close();
-    message = error.message;
+    message = action === "abort" ? "Не удалось отменить вход. Проверьте связь и попробуйте ещё раз." : error.message;
   } finally {
+    cancellingLogin = false;
     busy = false;
     render();
+    if (action === "abort" && attempt() && !polling) pollTimer = setTimeout(poll, 2500);
   }
 });
 
@@ -875,13 +898,17 @@ document.addEventListener("click", event => {
   history.pushState(null, "", anchor.href);
   changeRoute();
 });
+function resumeLogin() {
+  if (!document.hidden && accountPage() && attempt()) void poll();
+}
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) {
-    if (accessPage() && main.querySelector("[data-access-form]")) return;
-    if (attempt() && accountPage()) void poll();
-    else void load(!accountPage());
-  }
+  if (document.hidden || main.querySelector("[data-access-form], #web-propose-form")) return;
+  if (accountPage() && attempt()) resumeLogin();
+  else void load(!accountPage());
 });
+window.addEventListener("focus", resumeLogin);
+window.addEventListener("pageshow", resumeLogin);
+window.addEventListener("online", resumeLogin);
 setInterval(() => { if (!document.hidden && !accountPage()) void load(true); }, 30000);
 
 if (new URLSearchParams(location.search).has("status")) location.replace(`./meetup.html${location.search}${location.hash}`);
