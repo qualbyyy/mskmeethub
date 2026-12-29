@@ -1,4 +1,4 @@
-import { accessForm, accessIntro, accessTitle, api, awardsBanner, backLink, bindAccessForm, bindBugReport, button, card, counts, customDateTimeInput, customSelect, detailInfo, dialog, escape, formatDate, inboxList, legacyEvents, link, main, mountAwards, notice, rsvp, statuses, title, updateInboxIcon, validateCustomControls } from "./hub-ui.js?v=20261229-3";
+import { accessForm, accessIntro, accessTitle, api, awardsBanner, backLink, bindAccessForm, bindBugReport, button, card, counts, customDateTimeInput, customSelect, detailInfo, dialog, escape, formatDate, inboxList, legacyEvents, link, main, mountAwards, notice, rsvp, statuses, title, updateInboxIcon, validateCustomControls } from "./hub-ui.js?v=20261229-5";
 
 const telegram = window.Telegram?.WebApp;
 const group = "https://t.me/mskmeethub";
@@ -312,7 +312,8 @@ function helpButton(key) {
 
 function field(key, kind = "text", options = "") {
   const defaultStarts = key === "starts" && !event && createDate ? parseLocal(`${createDate[1]}T14:00`) : null;
-  const value = preview?.data[key] ?? formRecovery?.data[key] ?? (event?.edit?.data || event || {})[key] ?? defaultStarts;
+  const edited = formRecovery?.data;
+  const value = edited && Object.hasOwn(edited, key) ? edited[key] : (event?.edit?.data || event || {})[key] ?? defaultStarts;
   const id = `field-${key}`;
   const ph = fieldPlaceholders[key] ? ` placeholder="${escape(fieldPlaceholders[key])}"` : "";
   const content = kind === "datetime"
@@ -544,6 +545,7 @@ async function saveForm(draft, submit) {
   const current = event?.status === "rejected" ? null : event;
   const isEdit = current && ["open", "search", "reschedule"].includes(current.status);
   if (isEdit) return doAction("edit", draft, current);
+  if (submit && !current) return doAction("submit", draft, null);
   const saved = await doAction("draft", draft, current);
   event = saved;
   if (!submit) return saved;
@@ -744,7 +746,9 @@ main.addEventListener("click", async click => {
     if (error.status === 401) session = null;
     if (control.dataset.action === "submit-form") preview = null;
     message = error.message;
-    if (["version", "refresh", "full"].includes(error.code) && event?.id) {
+    if (error.code === "version" && control.dataset.action === "owner-save") {
+      preview = null;
+    } else if (["version", "refresh", "full"].includes(error.code) && event?.id) {
       formRecovery ||= readForm() || preview;
       preview = null;
       try { event = await apiGet("event", event.id); } catch { /* Keep the current view available. */ }

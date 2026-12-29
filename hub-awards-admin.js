@@ -1,4 +1,4 @@
-import { api, customSelect, dialog, escape } from "./hub-ui.js?v=20261229-3";
+import { api, customSelect, dialog, escape } from "./hub-ui.js?v=20261229-5";
 
 const SVG_REFRESH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>';
 const SVG_UP = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>';
@@ -86,6 +86,12 @@ export function mountAwardsLive(root, { getSession, onUnauthorized }) {
       selectedTitle = allAwards[0].title;
     }
     const current = allAwards.find(item => item.title === selectedTitle) || allAwards[0];
+    const options = data.groups.flatMap(group => group.awards.map(item => ({
+      value: item.title,
+      label: item.title,
+      group: group.group
+    })));
+    const optionsKey = JSON.stringify(options);
     const best = current.rankings[0]?.count || 0;
     const orderKey = current.rankings.map(row => `${row.name}:${row.voters?.length || 0}:${Boolean(row.description)}`).join("\n");
 
@@ -93,7 +99,7 @@ export function mountAwardsLive(root, { getSession, onUnauthorized }) {
       ? bodyEl.querySelector(".awards-live-list")
       : null;
 
-    if (existingList && existingList.dataset.order === orderKey) {
+    if (existingList && existingList.dataset.order === orderKey && existingList.dataset.options === optionsKey) {
       const totalLabel = bodyEl.querySelector(".awards-total");
       if (totalLabel) totalLabel.textContent = formatAwardTotal(current);
       const rows = existingList.querySelectorAll(".award-result");
@@ -110,11 +116,6 @@ export function mountAwardsLive(root, { getSession, onUnauthorized }) {
       return;
     }
 
-    const options = data.groups.flatMap(group => group.awards.map(item => ({
-      value: item.title,
-      label: item.title,
-      group: group.group
-    })));
     bodyEl.innerHTML = `<div class="awards-live-detail" data-award="${escape(current.title)}">
       <div class="awards-results-head">
         <div class="awards-nomination">
@@ -124,7 +125,7 @@ export function mountAwardsLive(root, { getSession, onUnauthorized }) {
         <p class="awards-total" aria-live="polite">${escape(formatAwardTotal(current))}</p>
       </div>
       <div class="awards-rankings awards-live-rankings">
-        <ol class="awards-live-list" data-order="${escape(orderKey)}">${current.rankings.map((row, position) => {
+        <ol class="awards-live-list" data-order="${escape(orderKey)}" data-options="${escape(optionsKey)}">${current.rankings.map((row, position) => {
           const hasDetails = Boolean(row.description || row.voters?.length);
           const isOpen = expandedNames.has(`${current.title}::${row.name}`);
           return `<li class="award-result${best && row.count === best ? " award-winner" : ""}${smooth ? " is-live-steady" : ""}"
@@ -289,9 +290,19 @@ export function mountAwardsEditor(root, initialData, { getSession, onSaved, onUn
       status.classList.toggle("is-error", statusIsError);
     }
     const resetBtn = host.querySelector("[data-ae-reset]");
-    if (resetBtn) resetBtn.hidden = !dirty;
+    if (resetBtn) {
+      resetBtn.hidden = !dirty;
+      resetBtn.disabled = saving;
+    }
     const saveBtn = host.querySelector("[data-ae-save]");
     if (saveBtn) saveBtn.disabled = saving;
+    const editorGroups = host.querySelector(".ae-groups");
+    if (editorGroups && editorGroups.inert !== saving) {
+      editorGroups.inert = saving;
+      for (const input of editorGroups.querySelectorAll('input:not([type="hidden"]), textarea')) input.readOnly = saving;
+    }
+    const addGroup = host.querySelector("[data-ae-add-group]");
+    if (addGroup) addGroup.disabled = saving;
   }
 
   function buildPayload() {
@@ -300,6 +311,8 @@ export function mountAwardsEditor(root, initialData, { getSession, onSaved, onUn
     const awardRenames = [];
     const candidateRenames = [];
     const groups = [];
+    const previous = new Map(baseData.groups.flatMap(group => group.awards.map(award => [award.title, award.candidates])));
+    const retainedAwards = new Set();
     let totalCandidates = 0;
 
     if (!draft.length) throw new Error("Добавьте хотя бы один раздел.");
@@ -317,7 +330,9 @@ export function mountAwardsEditor(root, initialData, { getSession, onSaved, onUn
         if (awardItem.origTitle && awardItem.origTitle !== title) {
           awardRenames.push({ from: awardItem.origTitle, to: title });
         }
+        if (awardItem.origTitle) retainedAwards.add(awardItem.origTitle);
         const seenCandidates = new Set();
+        const retainedCandidates = new Set();
         const candidates = [];
         const descriptions = {};
         for (const cand of awardItem.candidates) {
@@ -330,12 +345,19 @@ export function mountAwardsEditor(root, initialData, { getSession, onSaved, onUn
           if (awardItem.origTitle && cand.origName && cand.origName !== name) {
             candidateRenames.push({ award: title, from: cand.origName, to: name });
           }
+          if (cand.origName) retainedCandidates.add(cand.origName);
           const desc = cand.description.trim();
           if (desc) descriptions[name] = desc;
+        }
+        for (const name of previous.get(awardItem.origTitle) || []) {
+          if (!retainedCandidates.has(name)) candidateRenames.push({ award: title, from: name, to: null });
         }
         awards.push(Object.keys(descriptions).length ? { title, candidates, descriptions } : { title, candidates });
       }
       groups.push({ group: groupName, awards });
+    }
+    for (const title of previous.keys()) {
+      if (!retainedAwards.has(title)) awardRenames.push({ from: title, to: null });
     }
     if (!totalCandidates) throw new Error("Добавьте хотя бы одного кандидата.");
     return {
@@ -468,6 +490,7 @@ export function mountAwardsEditor(root, initialData, { getSession, onSaved, onUn
   }
 
   host.addEventListener("input", event => {
+    if (saving) return;
     const target = event.target;
     if (target.dataset.groupName) {
       const groupEntry = findGroup(target.dataset.groupName);
@@ -517,6 +540,7 @@ export function mountAwardsEditor(root, initialData, { getSession, onSaved, onUn
   });
 
   host.addEventListener("change", event => {
+    if (saving) return;
     const target = event.target;
     if (target.type === "hidden" && target.name?.startsWith("group-")) {
       const awardId = target.name.slice(6);
@@ -533,7 +557,7 @@ export function mountAwardsEditor(root, initialData, { getSession, onSaved, onUn
   });
 
   host.addEventListener("keydown", event => {
-    if (event.key !== "Enter") return;
+    if (saving || event.key !== "Enter") return;
     const box = event.target.closest?.("[data-add-box]");
     if (!box) return;
     event.preventDefault();
@@ -541,6 +565,7 @@ export function mountAwardsEditor(root, initialData, { getSession, onSaved, onUn
   });
 
   host.addEventListener("click", async event => {
+    if (saving) return;
     const addGroupBtn = event.target.closest("[data-ae-add-group]");
     if (addGroupBtn) {
       const next = { id: uid(), group: "", awards: [] };

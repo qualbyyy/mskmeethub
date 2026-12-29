@@ -1,4 +1,4 @@
-import { accessForm, accessIntro, accessTitle, api, awardsBanner, backLink, bindAccessForm, bindBugReport, button, card, customDateTimeInput, customSelect, escape, formatDate, gmdPostLink, inboxList, infoDate, kinds, legacyEvents, link, main, mountAwards, notice, random, rsvp, statuses, title, updateInboxIcon, validateCustomControls } from "./hub-ui.js?v=20261229-3";
+import { accessForm, accessIntro, accessTitle, api, awardsBanner, backLink, bindAccessForm, bindBugReport, button, card, customDateTimeInput, customSelect, escape, formatDate, gmdPostLink, inboxList, infoDate, kinds, legacyEvents, link, main, mountAwards, notice, random, rsvp, statuses, title, updateInboxIcon, validateCustomControls } from "./hub-ui.js?v=20261229-5";
 
 const sessionKey = "hub.web.session";
 const attemptKey = "hub.web.login";
@@ -518,6 +518,9 @@ async function poll() {
   try {
     const result = await api("claim", loginRequest(pending));
     if (cancellingLogin || attempt()?.challenge !== pending.challenge) return;
+    if (result?.session !== null && !/^[a-f0-9]{32}$/.test(result?.session || "")) {
+      throw new Error("Не удалось прочитать ответ входа.");
+    }
     if (result.session) {
       saveSession(result.session);
       sessionStorage.removeItem(attemptKey);
@@ -533,7 +536,8 @@ async function poll() {
     }
   } catch (error) {
     if (cancellingLogin || attempt()?.challenge !== pending.challenge) return;
-    if (error.status === 401 || (pending.retryUntil && Date.now() >= pending.retryUntil)) {
+    const retryUntil = pending.retryUntil || (pending.expires * 1000 + 300000);
+    if (error.status === 401 || Date.now() >= retryUntil) {
       sessionStorage.removeItem(attemptKey);
       loginMessage = "";
       message = error.status === 401 ? error.message : "Не удалось завершить вход. Начните заново, когда появится связь.";
@@ -623,6 +627,10 @@ async function load(quiet = false) {
       saveProfile(null);
     }
     message = error.message;
+  }
+  if (account && me?.member && main.querySelector("#web-propose-form")) {
+    renderHeader();
+    return;
   }
   render();
   if (account) void poll();
@@ -805,14 +813,7 @@ async function submitWebForm(form, mode) {
   message = "";
   render();
   try {
-    if (mode === "ownerPublish") {
-      await api("action", { session: session(), data: { action: "ownerPublish", ...payload } });
-    } else {
-      const saved = await api("action", { session: session(), data: { action: "draft", ...payload } });
-      if (mode === "submit") {
-        await api("action", { session: session(), data: { action: "submit", id: saved.id, version: saved.version } });
-      }
-    }
+    await api("action", { session: session(), data: { action: mode, ...payload } });
     proposeIntent = false;
     proposeDate = "";
     webDraft = null;

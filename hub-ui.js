@@ -133,6 +133,8 @@ export function mountAwards(root, { back, getSession, login, group, mini = false
   let closesAt = 0;
   let stage = "";
   let currentData = null;
+  let dataSession;
+  let loadRevision = 0;
   let mode = ["live", "edit"].includes(initialMode) ? initialMode : "main";
   let editorDirty = false;
   let stopLive = null;
@@ -182,7 +184,7 @@ export function mountAwards(root, { back, getSession, login, group, mini = false
     </div>`;
   }
 
-  async function renderActiveMode() {
+  async function renderActiveMode(voteMessage = "") {
     if (!content.isConnected || !currentData) return;
     stopLive?.();
     stopLive = null;
@@ -199,7 +201,7 @@ export function mountAwards(root, { back, getSession, login, group, mini = false
     }
     if (mode === "live" && data.owner && mini) {
       content.innerHTML = notice("Открываем live-мониторинг…");
-      const adminMod = await import("./hub-awards-admin.js?v=20261229-3");
+      const adminMod = await import("./hub-awards-admin.js?v=20261229-5");
       if (!content.isConnected || mode !== "live") return;
       stopLive = adminMod.mountAwardsLive(content, {
         getSession,
@@ -212,7 +214,7 @@ export function mountAwards(root, { back, getSession, login, group, mini = false
     }
     if (mode === "edit" && data.owner && data.stage !== "closed") {
       content.innerHTML = notice("Открываем редактор…");
-      const adminMod = await import("./hub-awards-admin.js?v=20261229-3");
+      const adminMod = await import("./hub-awards-admin.js?v=20261229-5");
       if (!content.isConnected || mode !== "edit") return;
       adminMod.mountAwardsEditor(content, data, {
         getSession,
@@ -228,7 +230,7 @@ export function mountAwards(root, { back, getSession, login, group, mini = false
     if (data.stage === "closed") {
       awardsRankings(content, data.groups);
     } else if (data.stage === "open") {
-      if (data.groups) voting(data);
+      if (data.groups) voting(data, voteMessage);
       else preview(login ? "Войдите через Telegram, чтобы проголосовать." : (authError || "Откройте мини-апп из Telegram, чтобы проголосовать."), loginAction(), data.preview);
     } else {
       preview("Готовим список кандидатов.");
@@ -252,7 +254,8 @@ export function mountAwards(root, { back, getSession, login, group, mini = false
     void renderActiveMode();
   });
 
-  function voting(data) {
+  function voting(data, voteMessage) {
+    const ballotSession = dataSession;
     let votes = data.votes || {};
     let fieldSeq = 0;
     content.innerHTML = `<p class="award-time">Итоги ${awardTime}</p>
@@ -288,6 +291,7 @@ export function mountAwards(root, { back, getSession, login, group, mini = false
     const form = content.querySelector("form");
     const save = form.querySelector('button[type="submit"]');
     const message = form.querySelector('[role="status"]');
+    message.textContent = voteMessage;
     const nominations = new Map(data.groups.flatMap(group => group.awards.map(item => [item.title, item])));
     const inputs = [...form.querySelectorAll('[data-custom-control="select"] input[type="hidden"]')];
     function showDescription(input) {
@@ -308,6 +312,10 @@ export function mountAwards(root, { back, getSession, login, group, mini = false
     form.addEventListener("submit", async event => {
       event.preventDefault();
       if (save.disabled) return;
+      if (getSession() !== ballotSession) {
+        void load("Аккаунт изменился. Проверьте, от чьего имени голосуете.", form);
+        return;
+      }
       const submitted = new FormData(form);
       const changes = Object.fromEntries([...submitted].filter(([title, candidate]) => (votes[title] || "") !== candidate)
         .map(([title, candidate]) => [title, candidate || null]));
@@ -318,8 +326,12 @@ export function mountAwards(root, { back, getSession, login, group, mini = false
       save.disabled = true;
       message.textContent = "Сохраняем…";
       try {
-        const result = await api("awards", { session: getSession(), data: { changes } });
-        if (!content.isConnected) return;
+        const result = await api("awards", { session: ballotSession, data: { changes, ballotVersion: data.ballotVersion } });
+        if (!form.isConnected) return;
+        if (getSession() !== ballotSession) {
+          void load("Аккаунт изменился. Проверьте, от чьего имени голосуете.", form);
+          return;
+        }
         votes = result.votes;
         if (currentData) currentData = { ...currentData, votes };
         for (const input of inputs) {
@@ -329,8 +341,9 @@ export function mountAwards(root, { back, getSession, login, group, mini = false
         const unsaved = inputs.some(el => (votes[el.name] || "") !== el.value);
         message.textContent = unsaved ? "Часть голосов сохранена. Нажмите ещё раз, чтобы сохранить новые изменения." : "Голоса сохранены.";
       } catch (error) {
-        if (!content.isConnected) return;
-        if (error.status === 409) void load();
+        if (!form.isConnected) return;
+        if (getSession() !== ballotSession) void load("Аккаунт изменился. Проверьте, от чьего имени голосуете.", form);
+        else if (error.status === 409) void load(error.code === "ballot" ? error.message : "", form);
         else if (error.status === 403) preview(error.message, link(group, "Открыть группу", true));
         else if (error.status === 401) {
           onUnauthorized?.();
@@ -342,22 +355,34 @@ export function mountAwards(root, { back, getSession, login, group, mini = false
     });
   }
 
-  async function load() {
+  async function load(voteMessage = "", voteSource = null) {
     if (!content.isConnected) return;
-    clearTimeout(closeTimer);
+    const revision = ++loadRevision;
+    const requestSession = getSession();
+    const current = () => revision === loadRevision && content.isConnected && (!voteSource || voteSource.isConnected);
     try {
-      const data = await api("awards", { session: getSession() });
-      if (!content.isConnected) return;
+      const data = await api("awards", { session: requestSession });
+      if (!current()) return;
+      if (requestSession !== getSession()) {
+        void load(voteMessage, voteSource);
+        return;
+      }
+      clearTimeout(closeTimer);
+      dataSession = requestSession;
       currentData = data;
       stage = data.stage;
       closesAt = data.closesAt || 0;
-      await renderActiveMode();
+      await renderActiveMode(voteMessage);
       if (data.stage === "open") {
         const delay = Math.min(2147483647, Math.max(1000, (data.closesAt - data.now) * 1000 + 150));
         closeTimer = setTimeout(load, delay);
       }
     } catch (error) {
-      if (!content.isConnected) return;
+      if (!current()) return;
+      if (requestSession !== getSession()) {
+        void load(voteMessage, voteSource);
+        return;
+      }
       ownerSlot.hidden = true;
       ownerSlot.innerHTML = "";
       if (error.status === 403) preview(error.message, link(group, "Открыть группу", true));
